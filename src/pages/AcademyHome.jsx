@@ -18,13 +18,11 @@ import {
   ArrowRight, ArrowUpRight, Briefcase, Building2, Check, Globe,
   GraduationCap, MessagesSquare, Scale, Search, Sparkles,
 } from 'lucide-react'
-import { plans } from '../data/plans'
 import markWhite from '../assets/mark-white.png'
 import Explorer from '../components/academy/Explorer'
 import Reveal from '../components/academy/Reveal'
 import Rotator from '../components/academy/Rotator'
 import SectionHead from '../components/academy/SectionHead'
-import Tier from '../components/academy/Tier'
 
 const outcomes = [
   'Write a research question you can actually answer.',
@@ -274,35 +272,8 @@ function Home() {
         </div>
       </section>
 
-      {/* ---------------- 04 PACKAGES (a glimpse) ---------------- */}
+      {/* ---------------- 04 OUR THINKING ---------------- */}
       <section className="band band--surface">
-        <div className="wrap">
-          <SectionHead
-            no="04"
-            label="Packages"
-            to="/packages"
-            go="Compare all"
-            title={<>Start free. Upgrade when it is <em>worth it</em>.</>}
-            lead="No trial that quietly becomes a subscription."
-          />
-
-          <div className="tiers">
-            {plans.map((plan, i) => (
-              <Tier key={plan.id} plan={plan} compact delay={i * 90} />
-            ))}
-          </div>
-
-          <Reveal className="tiers-foot">
-            <p>Universities and organisations are priced separately.</p>
-            <Link className="btn btn--solid" to="/packages">
-              Compare all packages<span className="arw">&rarr;</span>
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ---------------- 05 OUR THINKING ---------------- */}
-      <section className="band band--tint">
         <div className="wrap">
           <Reveal className="quote">
             <span className="mark" aria-hidden="true">&ldquo;</span>
