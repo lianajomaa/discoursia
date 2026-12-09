@@ -56,3 +56,4 @@ written so that moving to an API changes that one file.
 ## Working style
 Explain changes in plain words. Run `npm run build` before any commit.
 Show me what will change before large edits.
+Never push without asking me first. A push to main deploys to the live site.
