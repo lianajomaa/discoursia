@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Supabase keys live only in .env.local (never committed)
+.env
+.env.local
+.env.*.local

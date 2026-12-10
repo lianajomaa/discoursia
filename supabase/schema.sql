@@ -1,0 +1,1396 @@
+-- =====================================================================
+-- DISCOURSIA DATABASE SCHEMA
+-- ---------------------------------------------------------------------
+-- Run this whole file once in the Supabase SQL Editor on a new project.
+-- It is safe to run again: tables are only created if missing, and the
+-- functions, triggers and policies are replaced with these versions.
+--
+-- Security lives here, in row level security (RLS), not in React.
+-- Every table in the public schema has RLS on. A table with RLS on and no
+-- matching policy returns nothing and accepts nothing.
+--
+-- Order of this file:
+--   1. Tables            4. Row level security policies
+--   2. Helper functions  5. Privileges (who may touch which columns)
+--   3. Triggers          6. Storage buckets and their policies
+-- =====================================================================
+
+
+-- =====================================================================
+-- 1. TABLES
+-- =====================================================================
+
+-- One row per account. Created automatically when someone signs up.
+create table if not exists public.profiles (
+  id          uuid primary key references auth.users (id) on delete cascade,
+  full_name   text not null default '' check (char_length(full_name) <= 120),
+  email       text check (email is null or char_length(email) <= 320),
+  phone       text check (phone is null or char_length(phone) <= 30),
+  track       text not null default 'student' check (track in ('student', 'professional')),
+  role        text not null default 'student' check (role in ('student', 'admin')),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+-- Packages shown on /packages. Prices in KWD with three decimals.
+create table if not exists public.plans (
+  id                    text primary key
+                        check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(id) <= 60),
+  name                  text not null check (char_length(name) between 1 and 80),
+  price_kwd             numeric(10,3) not null default 0 check (price_kwd >= 0),
+  tagline               text not null default '' check (char_length(tagline) <= 300),
+  features              jsonb not null default '[]' check (jsonb_typeof(features) = 'array'),
+  not_included          jsonb not null default '[]' check (jsonb_typeof(not_included) = 'array'),
+  cta                   text not null default '' check (char_length(cta) <= 60),
+  badge                 text check (badge is null or char_length(badge) <= 40),
+  highlighted           boolean not null default false,
+  -- how many courses the plan unlocks: 0 = none, null = all of them
+  course_limit          integer check (course_limit is null or course_limit >= 0),
+  includes_certificate  boolean not null default false,
+  is_active             boolean not null default true,
+  sort_order            integer not null default 0,
+  created_at            timestamptz not null default now(),
+  updated_at            timestamptz not null default now()
+);
+
+create table if not exists public.courses (
+  id                       uuid primary key default gen_random_uuid(),
+  slug                     text not null unique
+                           check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) <= 80),
+  audience                 text not null check (audience in ('students', 'professionals')),
+  title                    text not null check (char_length(title) between 1 and 200),
+  subtitle                 text not null default '' check (char_length(subtitle) <= 300),
+  description              text not null default '' check (char_length(description) <= 2000),
+  long_description         text not null default '' check (char_length(long_description) <= 10000),
+  level                    text not null default '' check (char_length(level) <= 60),
+  duration                 text not null default '' check (char_length(duration) <= 60),
+  duration_hours           numeric(5,1) check (duration_hours is null or duration_hours >= 0),
+  has_certificate          boolean not null default true,
+  outcomes                 jsonb not null default '[]' check (jsonb_typeof(outcomes) = 'array'),
+  includes                 jsonb not null default '[]' check (jsonb_typeof(includes) = 'array'),
+  certificate_title        text not null default '' check (char_length(certificate_title) <= 200),
+  certificate_description  text not null default '' check (char_length(certificate_description) <= 1000),
+  cover_url                text check (cover_url is null or char_length(cover_url) <= 500),
+  status                   text not null default 'draft'
+                           check (status in ('draft', 'published', 'archived')),
+  sort_order               integer not null default 0,
+  created_at               timestamptz not null default now(),
+  updated_at               timestamptz not null default now()
+);
+
+create table if not exists public.modules (
+  id          uuid primary key default gen_random_uuid(),
+  course_id   uuid not null references public.courses (id) on delete cascade,
+  key         text not null check (key ~ '^[a-z0-9][a-z0-9-]*$' and char_length(key) <= 60),
+  title       text not null check (char_length(title) between 1 and 200),
+  position    integer not null default 0,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  unique (course_id, key),
+  unique (id, course_id)            -- lets lessons prove their module is in the same course
+);
+
+-- Lesson titles are public. What is inside a lesson is in lesson_content.
+create table if not exists public.lessons (
+  id                uuid primary key default gen_random_uuid(),
+  course_id         uuid not null references public.courses (id) on delete cascade,
+  module_id         uuid not null,
+  key               text not null check (key ~ '^[a-z0-9][a-z0-9-]*$' and char_length(key) <= 60),
+  title             text not null check (char_length(title) between 1 and 200),
+  duration_minutes  integer not null default 0 check (duration_minutes between 0 and 600),
+  position          integer not null default 0,
+  is_preview        boolean not null default false,
+  status            text not null default 'draft'
+                    check (status in ('draft', 'published', 'archived')),
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now(),
+  unique (course_id, key),          -- keeps URLs like /learn/prompt-engineering/pe-l1 working
+  unique (id, course_id),
+  foreign key (module_id, course_id) references public.modules (id, course_id) on delete cascade
+);
+
+-- Protected: only a student with access (or any signed-in user for a preview lesson).
+create table if not exists public.lesson_content (
+  lesson_id   uuid primary key references public.lessons (id) on delete cascade,
+  video_url   text not null default '' check (char_length(video_url) <= 500),
+  intro       text not null default '' check (char_length(intro) <= 20000),
+  objectives  jsonb not null default '[]' check (jsonb_typeof(objectives) = 'array'),
+  takeaways   jsonb not null default '[]' check (jsonb_typeof(takeaways) = 'array'),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+-- Titles are public. The files are in the private "course-files" bucket.
+create table if not exists public.resources (
+  id          uuid primary key default gen_random_uuid(),
+  course_id   uuid not null references public.courses (id) on delete cascade,
+  lesson_id   uuid,                 -- null = a course-wide download
+  key         text not null check (key ~ '^[a-z0-9][a-z0-9-]*$' and char_length(key) <= 60),
+  title       text not null check (char_length(title) between 1 and 200),
+  type        text not null default 'PDF' check (char_length(type) between 1 and 20),
+  file_path   text check (file_path is null or char_length(file_path) <= 500),
+  position    integer not null default 0,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  unique (course_id, key),
+  foreign key (lesson_id, course_id) references public.lessons (id, course_id) on delete cascade
+);
+
+create table if not exists public.quizzes (
+  id             uuid primary key default gen_random_uuid(),
+  course_id      uuid not null references public.courses (id) on delete cascade,
+  lesson_id      uuid,
+  kind           text not null check (kind in ('knowledge_check', 'final_assessment')),
+  key            text not null check (key ~ '^[a-z0-9][a-z0-9-]*$' and char_length(key) <= 60),
+  title          text not null check (char_length(title) between 1 and 200),
+  description    text not null default '' check (char_length(description) <= 2000),
+  passing_score  integer not null default 70 check (passing_score between 0 and 100),
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now(),
+  unique (course_id, key),
+  -- a knowledge check belongs to a lesson; the final assessment to the course
+  check ((kind = 'knowledge_check' and lesson_id is not null)
+      or (kind = 'final_assessment' and lesson_id is null)),
+  foreign key (lesson_id, course_id) references public.lessons (id, course_id) on delete cascade
+);
+
+create table if not exists public.quiz_questions (
+  id          uuid primary key default gen_random_uuid(),
+  quiz_id     uuid not null references public.quizzes (id) on delete cascade,
+  position    integer not null default 0,
+  prompt      text not null check (char_length(prompt) between 1 and 2000),
+  options     jsonb not null
+              check (jsonb_typeof(options) = 'array' and jsonb_array_length(options) between 2 and 10),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+-- Admin only. Students never read this table; submit_quiz marks answers.
+create table if not exists public.quiz_answer_keys (
+  question_id    uuid primary key references public.quiz_questions (id) on delete cascade,
+  correct_index  integer not null check (correct_index between 0 and 9),
+  explanation    text not null default '' check (char_length(explanation) <= 4000),
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
+);
+
+-- Written only by submit_quiz.
+create table if not exists public.quiz_attempts (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references public.profiles (id) on delete cascade,
+  quiz_id     uuid not null references public.quizzes (id) on delete cascade,
+  answers     jsonb not null default '[]' check (jsonb_typeof(answers) = 'array'),
+  score       integer not null check (score >= 0),
+  total       integer not null check (total > 0 and score <= total),
+  percentage  integer not null check (percentage between 0 and 100),
+  passed      boolean not null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create table if not exists public.exercises (
+  id          uuid primary key default gen_random_uuid(),
+  lesson_id   uuid not null unique references public.lessons (id) on delete cascade,
+  key         text not null check (key ~ '^[a-z0-9][a-z0-9-]*$' and char_length(key) <= 60),
+  title       text not null check (char_length(title) between 1 and 200),
+  scenario    text not null default '' check (char_length(scenario) <= 10000),
+  task        text not null default '' check (char_length(task) <= 10000),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+-- Shown to a student only after they have submitted their own answer.
+create table if not exists public.exercise_solutions (
+  exercise_id         uuid primary key references public.exercises (id) on delete cascade,
+  model_answer        text not null default '' check (char_length(model_answer) <= 20000),
+  key_considerations  jsonb not null default '[]' check (jsonb_typeof(key_considerations) = 'array'),
+  created_at          timestamptz not null default now(),
+  updated_at          timestamptz not null default now()
+);
+
+create table if not exists public.exercise_submissions (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references public.profiles (id) on delete cascade,
+  exercise_id   uuid not null references public.exercises (id) on delete cascade,
+  response      text not null check (char_length(response) between 1 and 20000),
+  submitted_at  timestamptz not null default now(),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  unique (user_id, exercise_id)
+);
+
+-- Reserved for when MyFatoorah or Tap is added. Written by the server only.
+-- Never holds card numbers or any card data.
+create table if not exists public.payments (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid references public.profiles (id) on delete set null,
+  plan_id       text references public.plans (id) on update cascade,
+  amount_kwd    numeric(10,3) not null check (amount_kwd >= 0),
+  currency      text not null default 'KWD' check (currency ~ '^[A-Z]{3}$'),
+  provider      text not null check (provider in ('myfatoorah', 'tap')),
+  provider_ref  text unique check (provider_ref is null or char_length(provider_ref) <= 200),
+  method        text check (method is null or char_length(method) <= 30),
+  status        text not null default 'pending'
+                check (status in ('pending', 'paid', 'failed', 'refunded', 'cancelled')),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+
+-- Written only by admin_grant_plan / admin_revoke_plan (and later the payment server).
+create table if not exists public.subscriptions (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references public.profiles (id) on delete cascade,
+  plan_id     text not null references public.plans (id) on update cascade,
+  status      text not null default 'active' check (status in ('active', 'expired', 'cancelled')),
+  starts_at   timestamptz not null default now(),
+  ends_at     timestamptz,          -- null = no end date
+  source      text not null default 'manual' check (source in ('manual', 'payment')),
+  granted_by  uuid references public.profiles (id) on delete set null,
+  payment_id  uuid references public.payments (id) on delete set null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  check (ends_at is null or ends_at > starts_at)
+);
+
+-- full_access is set only by unlock_course or an admin, never by the student.
+create table if not exists public.enrollments (
+  id              uuid primary key default gen_random_uuid(),
+  user_id         uuid not null references public.profiles (id) on delete cascade,
+  course_id       uuid not null references public.courses (id),
+  enrolled_at     timestamptz not null default now(),
+  last_lesson_id  uuid,
+  full_access     boolean not null default false,
+  completed_at    timestamptz,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now(),
+  unique (user_id, course_id),
+  foreign key (last_lesson_id, course_id) references public.lessons (id, course_id)
+    on delete set null (last_lesson_id)
+);
+
+create table if not exists public.lesson_progress (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references public.profiles (id) on delete cascade,
+  lesson_id     uuid not null references public.lessons (id) on delete cascade,
+  completed_at  timestamptz not null default now(),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  unique (user_id, lesson_id)
+);
+
+-- Written only by issue_certificate (or an admin, e.g. to revoke).
+create table if not exists public.certificates (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references public.profiles (id) on delete cascade,
+  course_id     uuid not null references public.courses (id),
+  serial        text not null unique check (serial ~ '^DSC-[A-Z]{2}-[A-Z0-9]{6}$'),
+  learner_name  text not null check (char_length(learner_name) between 1 and 120),
+  course_title  text not null check (char_length(course_title) between 1 and 200),
+  issued_at     timestamptz not null default now(),
+  revoked_at    timestamptz,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  unique (user_id, course_id)
+);
+
+create table if not exists public.contact_messages (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null check (char_length(name) between 1 and 120),
+  email       text not null check (char_length(email) between 3 and 320 and position('@' in email) > 1),
+  topic       text not null default '' check (char_length(topic) <= 120),
+  message     text not null check (char_length(message) between 1 and 5000),
+  status      text not null default 'new' check (status in ('new', 'read', 'archived')),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create table if not exists public.site_settings (
+  key         text primary key check (key ~ '^[a-z0-9_]+$' and char_length(key) <= 60),
+  value       jsonb not null default 'null',
+  is_public   boolean not null default false,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+-- Append-only record of what admins did. Written only by the admin_* functions.
+create table if not exists public.admin_audit_log (
+  id          uuid primary key default gen_random_uuid(),
+  actor_id    uuid references public.profiles (id) on delete set null,
+  action      text not null check (char_length(action) between 1 and 60),
+  table_name  text check (table_name is null or char_length(table_name) <= 60),
+  row_id      text check (row_id is null or char_length(row_id) <= 200),
+  details     jsonb not null default '{}',
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+
+-- ---------------------------------------------------------------------
+-- Indexes on foreign keys and common lookups
+-- ---------------------------------------------------------------------
+create index if not exists modules_course_id_idx               on public.modules (course_id, position);
+create index if not exists lessons_module_id_idx               on public.lessons (module_id, position);
+create index if not exists lessons_course_id_idx               on public.lessons (course_id);
+create index if not exists resources_lesson_id_idx             on public.resources (lesson_id);
+create index if not exists resources_file_path_idx             on public.resources (file_path);
+create index if not exists quizzes_lesson_id_idx               on public.quizzes (lesson_id);
+create unique index if not exists quizzes_one_per_lesson       on public.quizzes (lesson_id) where lesson_id is not null;
+create unique index if not exists quizzes_one_final_per_course on public.quizzes (course_id) where kind = 'final_assessment';
+create index if not exists quiz_questions_quiz_id_idx          on public.quiz_questions (quiz_id, position);
+create index if not exists quiz_attempts_user_quiz_idx         on public.quiz_attempts (user_id, quiz_id);
+create index if not exists quiz_attempts_quiz_id_idx           on public.quiz_attempts (quiz_id);
+create index if not exists exercise_submissions_exercise_idx   on public.exercise_submissions (exercise_id);
+create index if not exists payments_user_id_idx                on public.payments (user_id);
+create index if not exists payments_plan_id_idx                on public.payments (plan_id);
+create index if not exists subscriptions_user_id_idx           on public.subscriptions (user_id);
+create index if not exists subscriptions_plan_id_idx           on public.subscriptions (plan_id);
+create index if not exists subscriptions_granted_by_idx        on public.subscriptions (granted_by);
+create index if not exists subscriptions_payment_id_idx        on public.subscriptions (payment_id);
+-- at most one active subscription per person (admin_grant_plan cancels the old one)
+create unique index if not exists subscriptions_one_active     on public.subscriptions (user_id) where status = 'active';
+create index if not exists enrollments_course_id_idx           on public.enrollments (course_id);
+create index if not exists enrollments_last_lesson_idx         on public.enrollments (last_lesson_id, course_id);
+create index if not exists lesson_progress_lesson_id_idx       on public.lesson_progress (lesson_id);
+create index if not exists certificates_course_id_idx          on public.certificates (course_id);
+create index if not exists contact_messages_status_idx         on public.contact_messages (status, created_at desc);
+create index if not exists admin_audit_log_actor_idx           on public.admin_audit_log (actor_id, created_at desc);
+create index if not exists profiles_role_idx                   on public.profiles (role);
+
+
+-- =====================================================================
+-- 2. HELPER FUNCTIONS
+-- Every function pins search_path to '' and names everything in full,
+-- so nobody can trick it by creating look-alike tables elsewhere.
+-- "security definer" runs with the owner's rights; it is used only where
+-- a function must read or write rows the caller cannot see directly.
+-- =====================================================================
+
+-- Keeps updated_at current on every update.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+-- True when the signed-in user is an admin.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'admin'
+  );
+$$;
+
+-- True for an admin, or for a student who unlocked this course
+-- AND has an active subscription that has started and not ended.
+create or replace function public.has_course_access(p_course_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.is_admin()
+      or (
+        exists (
+          select 1 from public.enrollments e
+          where e.user_id = auth.uid()
+            and e.course_id = p_course_id
+            and e.full_access
+        )
+        and exists (
+          select 1 from public.subscriptions s
+          where s.user_id = auth.uid()
+            and s.status = 'active'
+            and s.starts_at <= now()
+            and (s.ends_at is null or s.ends_at > now())
+        )
+      );
+$$;
+
+-- May the signed-in user open this lesson's content?
+-- Yes for an admin; otherwise the lesson and its course must be published
+-- and the lesson must be a preview or the user must have course access.
+create or replace function public.can_read_lesson(p_lesson_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.is_admin()
+      or (
+        auth.uid() is not null
+        and exists (
+          select 1
+          from public.lessons l
+          join public.courses c on c.id = l.course_id
+          where l.id = p_lesson_id
+            and l.status = 'published'
+            and c.status = 'published'
+            and (l.is_preview or public.has_course_access(c.id))
+        )
+      );
+$$;
+
+-- May the signed-in user see this quiz's questions?
+-- A knowledge check follows its lesson; the final assessment needs course access.
+create or replace function public.can_read_quiz(p_quiz_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.is_admin()
+      or exists (
+        select 1
+        from public.quizzes q
+        join public.courses c on c.id = q.course_id
+        where q.id = p_quiz_id
+          and c.status = 'published'
+          and (
+            (q.lesson_id is not null and public.can_read_lesson(q.lesson_id))
+            or (q.lesson_id is null and auth.uid() is not null and public.has_course_access(q.course_id))
+          )
+      );
+$$;
+
+-- May the signed-in user download this file from the private bucket?
+-- Only if it belongs to a resource they have access to.
+create or replace function public.can_read_resource_file(p_path text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.is_admin()
+      or exists (
+        select 1
+        from public.resources r
+        join public.courses c on c.id = r.course_id
+        where r.file_path = p_path
+          and c.status = 'published'
+          and (
+            (r.lesson_id is not null and public.can_read_lesson(r.lesson_id))
+            or (r.lesson_id is null and auth.uid() is not null and public.has_course_access(r.course_id))
+          )
+      );
+$$;
+
+
+-- ---------------------------------------------------------------------
+-- Student actions
+-- ---------------------------------------------------------------------
+
+-- Unlock a course with the student's current plan.
+-- Basic unlocks 1 course, Pro 2, Premium all. Already unlocked = no change.
+create or replace function public.unlock_course(p_course_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid    uuid := auth.uid();
+  v_limit  integer;
+  v_plan   text;
+  v_used   integer;
+begin
+  if v_uid is null then
+    raise exception 'sign_in_required' using errcode = '42501';
+  end if;
+
+  if not exists (select 1 from public.courses where id = p_course_id and status = 'published') then
+    raise exception 'course_not_found' using errcode = 'P0002';
+  end if;
+
+  -- one call at a time per student, so two tabs cannot both use the last slot
+  perform 1 from public.profiles where id = v_uid for update;
+
+  if exists (
+    select 1 from public.enrollments
+    where user_id = v_uid and course_id = p_course_id and full_access
+  ) then
+    return jsonb_build_object('course_id', p_course_id, 'full_access', true, 'already_unlocked', true);
+  end if;
+
+  select s.plan_id, p.course_limit
+    into v_plan, v_limit
+  from public.subscriptions s
+  join public.plans p on p.id = s.plan_id
+  where s.user_id = v_uid
+    and s.status = 'active'
+    and s.starts_at <= now()
+    and (s.ends_at is null or s.ends_at > now())
+  limit 1;
+
+  if v_plan is null then
+    raise exception 'no_active_plan' using errcode = '42501';
+  end if;
+
+  select count(*) into v_used
+  from public.enrollments
+  where user_id = v_uid and full_access;
+
+  if v_limit is not null and v_used >= v_limit then
+    raise exception 'course_limit_reached' using errcode = '42501',
+      detail = format('Plan %s allows %s course(s).', v_plan, v_limit);
+  end if;
+
+  insert into public.enrollments (user_id, course_id, full_access)
+  values (v_uid, p_course_id, true)
+  on conflict (user_id, course_id) do update set full_access = true;
+
+  return jsonb_build_object(
+    'course_id', p_course_id,
+    'full_access', true,
+    'already_unlocked', false,
+    'used', v_used + 1,
+    'limit', v_limit
+  );
+end;
+$$;
+
+-- Mark a quiz inside the database and save the attempt.
+-- p_answers is either an array of chosen option numbers in question order
+-- ([0, 2, 1]) or an object keyed by question id ({"<uuid>": 2}).
+-- Correct answers are only returned AFTER the attempt is saved: always for
+-- a knowledge check, and for the final assessment only once it is passed.
+create or replace function public.submit_quiz(p_quiz_id uuid, p_answers jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid      uuid := auth.uid();
+  v_quiz     public.quizzes;
+  v_total    integer := 0;
+  v_score    integer := 0;
+  v_pct      integer;
+  v_passed   boolean;
+  v_reveal   boolean;
+  v_answer   jsonb;
+  v_chosen   integer;
+  v_correct  boolean;
+  v_saved    jsonb := '[]'::jsonb;
+  v_marks    jsonb := '[]'::jsonb;
+  v_results  jsonb := '[]'::jsonb;
+  v_attempt  uuid;
+  r          record;
+begin
+  if v_uid is null then
+    raise exception 'sign_in_required' using errcode = '42501';
+  end if;
+
+  select * into v_quiz from public.quizzes where id = p_quiz_id;
+  if not found then
+    raise exception 'quiz_not_found' using errcode = 'P0002';
+  end if;
+
+  if not public.can_read_quiz(p_quiz_id) then
+    raise exception 'no_access' using errcode = '42501';
+  end if;
+
+  if p_answers is null or jsonb_typeof(p_answers) not in ('array', 'object') then
+    raise exception 'invalid_answers' using errcode = '22023';
+  end if;
+
+  for r in
+    select q.id, q.position, k.correct_index, coalesce(k.explanation, '') as explanation
+    from public.quiz_questions q
+    left join public.quiz_answer_keys k on k.question_id = q.id
+    where q.quiz_id = p_quiz_id
+    order by q.position, q.id
+  loop
+    v_answer := case jsonb_typeof(p_answers)
+                  when 'array' then p_answers -> v_total
+                  else p_answers -> (r.id::text)
+                end;
+    v_chosen := case
+                  when jsonb_typeof(v_answer) = 'number' and v_answer::text ~ '^[0-9]{1,2}$'
+                  then v_answer::text::integer
+                end;
+    v_correct := v_chosen is not null and v_chosen = r.correct_index;
+    if v_correct then v_score := v_score + 1; end if;
+    v_total := v_total + 1;
+
+    v_saved := v_saved || jsonb_build_array(jsonb_build_object('question_id', r.id, 'chosen', v_chosen));
+    v_marks := v_marks || jsonb_build_array(jsonb_build_object(
+      'question_id', r.id, 'chosen', v_chosen, 'is_correct', v_correct,
+      'correct_index', r.correct_index, 'explanation', r.explanation));
+  end loop;
+
+  if v_total = 0 then
+    raise exception 'quiz_has_no_questions' using errcode = 'P0002';
+  end if;
+
+  v_pct    := round(v_score * 100.0 / v_total);
+  v_passed := v_pct >= v_quiz.passing_score;
+  v_reveal := v_quiz.kind = 'knowledge_check' or v_passed;
+
+  insert into public.quiz_attempts (user_id, quiz_id, answers, score, total, percentage, passed)
+  values (v_uid, p_quiz_id, v_saved, v_score, v_total, v_pct, v_passed)
+  returning id into v_attempt;
+
+  select coalesce(jsonb_agg(
+           case when v_reveal then m
+                else m - 'correct_index' - 'explanation' end), '[]'::jsonb)
+    into v_results
+  from jsonb_array_elements(v_marks) as m;
+
+  return jsonb_build_object(
+    'attempt_id', v_attempt,
+    'score', v_score,
+    'total', v_total,
+    'percentage', v_pct,
+    'passing_score', v_quiz.passing_score,
+    'passed', v_passed,
+    'results', v_results
+  );
+end;
+$$;
+
+-- Issue the certificate for a finished course. Calling it again returns
+-- the same certificate, so the serial and date never change.
+create or replace function public.issue_certificate(p_course_id uuid)
+returns public.certificates
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid       uuid := auth.uid();
+  v_cert      public.certificates;
+  v_course    public.courses;
+  v_name      text;
+  v_final     uuid;
+  v_words     text[];
+  v_prefix    text;
+  v_bytes     bytea;
+  v_code      text;
+  v_alphabet  constant text := '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';  -- no 0/O, 1/I
+  v_try       integer := 0;
+begin
+  if v_uid is null then
+    raise exception 'sign_in_required' using errcode = '42501';
+  end if;
+
+  select * into v_cert from public.certificates
+  where user_id = v_uid and course_id = p_course_id;
+  if found then
+    if v_cert.revoked_at is not null then
+      raise exception 'certificate_revoked' using errcode = '42501';
+    end if;
+    return v_cert;
+  end if;
+
+  select * into v_course from public.courses where id = p_course_id and status = 'published';
+  if not found then
+    raise exception 'course_not_found' using errcode = 'P0002';
+  end if;
+  if not v_course.has_certificate then
+    raise exception 'course_has_no_certificate' using errcode = 'P0001';
+  end if;
+
+  if not public.has_course_access(p_course_id) then
+    raise exception 'no_access' using errcode = '42501';
+  end if;
+
+  -- the current plan must include certificates (admins are exempt, for testing)
+  if not public.is_admin() and not exists (
+    select 1
+    from public.subscriptions s
+    join public.plans p on p.id = s.plan_id
+    where s.user_id = v_uid
+      and s.status = 'active'
+      and s.starts_at <= now()
+      and (s.ends_at is null or s.ends_at > now())
+      and p.includes_certificate
+  ) then
+    raise exception 'plan_has_no_certificate' using errcode = '42501';
+  end if;
+
+  -- every published lesson complete
+  if not exists (select 1 from public.lessons where course_id = p_course_id and status = 'published')
+     or exists (
+       select 1 from public.lessons l
+       where l.course_id = p_course_id
+         and l.status = 'published'
+         and not exists (
+           select 1 from public.lesson_progress lp
+           where lp.user_id = v_uid and lp.lesson_id = l.id
+         )
+     ) then
+    raise exception 'lessons_incomplete' using errcode = 'P0001';
+  end if;
+
+  -- final assessment passed, if it has any questions
+  select q.id into v_final
+  from public.quizzes q
+  where q.course_id = p_course_id
+    and q.kind = 'final_assessment'
+    and exists (select 1 from public.quiz_questions qq where qq.quiz_id = q.id);
+
+  if v_final is not null and not exists (
+    select 1 from public.quiz_attempts a
+    where a.user_id = v_uid and a.quiz_id = v_final and a.passed
+  ) then
+    raise exception 'assessment_not_passed' using errcode = 'P0001';
+  end if;
+
+  select nullif(btrim(full_name), '') into v_name from public.profiles where id = v_uid;
+  if v_name is null then
+    raise exception 'name_required' using errcode = 'P0001';
+  end if;
+
+  -- DSC-XX-XXXXXX: XX from the course slug, then 6 random characters
+  v_words  := string_to_array(v_course.slug, '-');
+  v_prefix := upper(left(v_words[1], 1) || coalesce(nullif(left(v_words[2], 1), ''), left(v_words[1], 2)));
+  v_prefix := rpad(regexp_replace(v_prefix, '[^A-Z]', 'X', 'g'), 2, 'X');
+
+  loop
+    v_try   := v_try + 1;
+    v_bytes := uuid_send(gen_random_uuid());     -- cryptographically random
+    v_code  := '';
+    for i in 0..5 loop
+      v_code := v_code || substr(v_alphabet, (get_byte(v_bytes, i) % 32) + 1, 1);
+    end loop;
+
+    begin
+      insert into public.certificates (user_id, course_id, serial, learner_name, course_title)
+      values (v_uid, p_course_id, 'DSC-' || v_prefix || '-' || v_code, v_name, v_course.title)
+      on conflict (user_id, course_id) do nothing
+      returning * into v_cert;
+      exit;
+    exception when unique_violation then
+      -- the serial was already taken (extremely rare): try another
+      if v_try >= 5 then raise; end if;
+    end;
+  end loop;
+
+  if v_cert.id is null then
+    -- another request issued it at the same moment
+    select * into v_cert from public.certificates where user_id = v_uid and course_id = p_course_id;
+  end if;
+
+  update public.enrollments
+  set completed_at = coalesce(completed_at, now())
+  where user_id = v_uid and course_id = p_course_id;
+
+  return v_cert;
+end;
+$$;
+
+-- Public certificate check for /verify/:serial. Returns only what is
+-- printed on the certificate itself, and whether it is still valid.
+create or replace function public.verify_certificate(p_serial text)
+returns table (learner_name text, course_title text, issued_at timestamptz, is_valid boolean)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select c.learner_name, c.course_title, c.issued_at, c.revoked_at is null
+  from public.certificates c
+  where c.serial = upper(btrim(p_serial));
+$$;
+
+
+-- ---------------------------------------------------------------------
+-- Admin actions. Each one checks is_admin() and records itself.
+-- ---------------------------------------------------------------------
+
+create or replace function public.admin_set_role(p_user_id uuid, p_role text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_old text;
+begin
+  if not public.is_admin() then
+    raise exception 'admin_only' using errcode = '42501';
+  end if;
+  if p_role not in ('student', 'admin') then
+    raise exception 'invalid_role' using errcode = '22023';
+  end if;
+
+  select role into v_old from public.profiles where id = p_user_id for update;
+  if not found then
+    raise exception 'user_not_found' using errcode = 'P0002';
+  end if;
+
+  -- never leave the site without an admin
+  if v_old = 'admin' and p_role = 'student'
+     and (select count(*) from public.profiles where role = 'admin') <= 1 then
+    raise exception 'last_admin' using errcode = 'P0001';
+  end if;
+
+  update public.profiles set role = p_role where id = p_user_id;
+
+  insert into public.admin_audit_log (actor_id, action, table_name, row_id, details)
+  values (auth.uid(), 'set_role', 'profiles', p_user_id::text,
+          jsonb_build_object('from', v_old, 'to', p_role));
+end;
+$$;
+
+-- Give a student a plan by hand (until a payment provider exists).
+-- Any plan they already had is cancelled first. p_ends_at null = no end date.
+create or replace function public.admin_grant_plan(p_user_id uuid, p_plan_id text, p_ends_at timestamptz default null)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_id         uuid;
+  v_cancelled  integer;
+begin
+  if not public.is_admin() then
+    raise exception 'admin_only' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.profiles where id = p_user_id) then
+    raise exception 'user_not_found' using errcode = 'P0002';
+  end if;
+  if not exists (select 1 from public.plans where id = p_plan_id) then
+    raise exception 'plan_not_found' using errcode = 'P0002';
+  end if;
+  if p_ends_at is not null and p_ends_at <= now() then
+    raise exception 'end_date_in_past' using errcode = '22023';
+  end if;
+
+  update public.subscriptions
+  set status = 'cancelled', ends_at = least(coalesce(ends_at, now()), now())
+  where user_id = p_user_id and status = 'active';
+  get diagnostics v_cancelled = row_count;
+
+  insert into public.subscriptions (user_id, plan_id, status, starts_at, ends_at, source, granted_by)
+  values (p_user_id, p_plan_id, 'active', now(), p_ends_at, 'manual', auth.uid())
+  returning id into v_id;
+
+  insert into public.admin_audit_log (actor_id, action, table_name, row_id, details)
+  values (auth.uid(), 'grant_plan', 'subscriptions', v_id::text,
+          jsonb_build_object('user_id', p_user_id, 'plan_id', p_plan_id,
+                             'ends_at', p_ends_at, 'cancelled_previous', v_cancelled));
+  return v_id;
+end;
+$$;
+
+create or replace function public.admin_revoke_plan(p_subscription_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_sub public.subscriptions;
+begin
+  if not public.is_admin() then
+    raise exception 'admin_only' using errcode = '42501';
+  end if;
+
+  update public.subscriptions
+  set status = 'cancelled', ends_at = least(coalesce(ends_at, now()), now())
+  where id = p_subscription_id and status = 'active'
+  returning * into v_sub;
+  if not found then
+    raise exception 'subscription_not_active' using errcode = 'P0002';
+  end if;
+
+  insert into public.admin_audit_log (actor_id, action, table_name, row_id, details)
+  values (auth.uid(), 'revoke_plan', 'subscriptions', p_subscription_id::text,
+          jsonb_build_object('user_id', v_sub.user_id, 'plan_id', v_sub.plan_id));
+end;
+$$;
+
+-- Open or close one course for one student by hand (full_access cannot
+-- be written directly, not even by an admin, so it always goes through here).
+create or replace function public.admin_set_course_access(p_user_id uuid, p_course_id uuid, p_full_access boolean)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'admin_only' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.profiles where id = p_user_id) then
+    raise exception 'user_not_found' using errcode = 'P0002';
+  end if;
+  if not exists (select 1 from public.courses where id = p_course_id) then
+    raise exception 'course_not_found' using errcode = 'P0002';
+  end if;
+
+  insert into public.enrollments (user_id, course_id, full_access)
+  values (p_user_id, p_course_id, p_full_access)
+  on conflict (user_id, course_id) do update set full_access = excluded.full_access;
+
+  insert into public.admin_audit_log (actor_id, action, table_name, row_id, details)
+  values (auth.uid(), 'set_course_access', 'enrollments', null,
+          jsonb_build_object('user_id', p_user_id, 'course_id', p_course_id,
+                             'full_access', p_full_access));
+end;
+$$;
+
+-- Numbers for the admin overview. Read-only, so it is not written to the
+-- audit log (it would add a row every time the dashboard opens).
+create or replace function public.admin_stats()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'admin_only' using errcode = '42501';
+  end if;
+
+  return jsonb_build_object(
+    'students',        (select count(*) from public.profiles where role = 'student'),
+    'admins',          (select count(*) from public.profiles where role = 'admin'),
+    'active_plans',    (select count(*) from public.subscriptions
+                        where status = 'active' and starts_at <= now()
+                          and (ends_at is null or ends_at > now())),
+    'enrollments',     (select count(*) from public.enrollments),
+    'completions',     (select count(*) from public.enrollments where completed_at is not null),
+    'certificates',    (select count(*) from public.certificates where revoked_at is null),
+    'new_messages',    (select count(*) from public.contact_messages where status = 'new'),
+    'signups_7_days',  (select count(*) from public.profiles where created_at > now() - interval '7 days'),
+    'recent_signups',  (select coalesce(jsonb_agg(x), '[]'::jsonb) from (
+                          select id, full_name, email, track, created_at
+                          from public.profiles
+                          order by created_at desc
+                          limit 5) x)
+  );
+end;
+$$;
+
+
+-- =====================================================================
+-- 3. TRIGGERS
+-- =====================================================================
+
+-- New account -> new profile. The role is ALWAYS 'student' here: it is
+-- never read from the sign-up data, because the person signing up controls
+-- that data. Name and track are only labels, and are cleaned first.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_track text := new.raw_user_meta_data ->> 'track';
+begin
+  insert into public.profiles (id, email, full_name, track, role)
+  values (
+    new.id,
+    left(new.email, 320),
+    left(btrim(coalesce(new.raw_user_meta_data ->> 'full_name', '')), 120),
+    case when v_track in ('student', 'professional') then v_track else 'student' end,
+    'student'
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Keep profiles.email in step when someone changes their sign-in email.
+create or replace function public.handle_user_email_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.profiles set email = left(new.email, 320) where id = new.id;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_email_changed on auth.users;
+create trigger on_auth_user_email_changed
+  after update of email on auth.users
+  for each row
+  when (old.email is distinct from new.email)
+  execute function public.handle_user_email_change();
+
+-- A resubmitted exercise gets a fresh submitted_at.
+create or replace function public.touch_submission()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.response is distinct from old.response then
+    new.submitted_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists exercise_submissions_touch on public.exercise_submissions;
+create trigger exercise_submissions_touch
+  before update on public.exercise_submissions
+  for each row execute function public.touch_submission();
+
+-- updated_at on every table
+do $$
+declare
+  t text;
+begin
+  foreach t in array array[
+    'profiles', 'plans', 'courses', 'modules', 'lessons', 'lesson_content',
+    'resources', 'quizzes', 'quiz_questions', 'quiz_answer_keys', 'quiz_attempts',
+    'exercises', 'exercise_solutions', 'exercise_submissions', 'payments',
+    'subscriptions', 'enrollments', 'lesson_progress', 'certificates',
+    'contact_messages', 'site_settings', 'admin_audit_log'
+  ] loop
+    execute format('drop trigger if exists set_updated_at on public.%I', t);
+    execute format(
+      'create trigger set_updated_at before update on public.%I
+         for each row execute function public.set_updated_at()', t);
+  end loop;
+end;
+$$;
+
+
+-- =====================================================================
+-- 4. ROW LEVEL SECURITY
+-- (select auth.uid()) and (select public.is_admin()) are wrapped in a
+-- sub-select so Postgres works them out once per query, not once per row.
+-- =====================================================================
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array[
+    'profiles', 'plans', 'courses', 'modules', 'lessons', 'lesson_content',
+    'resources', 'quizzes', 'quiz_questions', 'quiz_answer_keys', 'quiz_attempts',
+    'exercises', 'exercise_solutions', 'exercise_submissions', 'payments',
+    'subscriptions', 'enrollments', 'lesson_progress', 'certificates',
+    'contact_messages', 'site_settings', 'admin_audit_log'
+  ] loop
+    execute format('alter table public.%I enable row level security', t);
+  end loop;
+end;
+$$;
+
+-- Admins can read and write every table except the two that must stay
+-- truthful: payments (written by the payment server) and the audit log.
+do $$
+declare
+  t text;
+begin
+  foreach t in array array[
+    'profiles', 'plans', 'courses', 'modules', 'lessons', 'lesson_content',
+    'resources', 'quizzes', 'quiz_questions', 'quiz_answer_keys', 'quiz_attempts',
+    'exercises', 'exercise_solutions', 'exercise_submissions',
+    'subscriptions', 'enrollments', 'lesson_progress', 'certificates',
+    'contact_messages', 'site_settings'
+  ] loop
+    execute format('drop policy if exists "admin: full access" on public.%I', t);
+    execute format(
+      'create policy "admin: full access" on public.%I
+         for all to authenticated
+         using ((select public.is_admin()))
+         with check ((select public.is_admin()))', t);
+  end loop;
+end;
+$$;
+
+drop policy if exists "admin: read" on public.payments;
+create policy "admin: read" on public.payments
+  for select to authenticated using ((select public.is_admin()));
+
+drop policy if exists "admin: read" on public.admin_audit_log;
+create policy "admin: read" on public.admin_audit_log
+  for select to authenticated using ((select public.is_admin()));
+
+-- ---------------- public catalogue (signed out too) ----------------
+
+drop policy if exists "public: read published courses" on public.courses;
+create policy "public: read published courses" on public.courses
+  for select to anon, authenticated
+  using (status = 'published');
+
+drop policy if exists "public: read modules of published courses" on public.modules;
+create policy "public: read modules of published courses" on public.modules
+  for select to anon, authenticated
+  using (exists (select 1 from public.courses c where c.id = course_id and c.status = 'published'));
+
+drop policy if exists "public: read published lesson titles" on public.lessons;
+create policy "public: read published lesson titles" on public.lessons
+  for select to anon, authenticated
+  using (status = 'published'
+         and exists (select 1 from public.courses c where c.id = course_id and c.status = 'published'));
+
+drop policy if exists "public: read resource titles" on public.resources;
+create policy "public: read resource titles" on public.resources
+  for select to anon, authenticated
+  using (exists (select 1 from public.courses c where c.id = course_id and c.status = 'published')
+         and (lesson_id is null
+              or exists (select 1 from public.lessons l where l.id = lesson_id and l.status = 'published')));
+
+drop policy if exists "public: read quiz titles" on public.quizzes;
+create policy "public: read quiz titles" on public.quizzes
+  for select to anon, authenticated
+  using (exists (select 1 from public.courses c where c.id = course_id and c.status = 'published')
+         and (lesson_id is null
+              or exists (select 1 from public.lessons l where l.id = lesson_id and l.status = 'published')));
+
+drop policy if exists "public: read active plans" on public.plans;
+create policy "public: read active plans" on public.plans
+  for select to anon, authenticated
+  using (is_active);
+
+drop policy if exists "public: read public settings" on public.site_settings;
+create policy "public: read public settings" on public.site_settings
+  for select to anon, authenticated
+  using (is_public);
+
+drop policy if exists "public: send a message" on public.contact_messages;
+create policy "public: send a message" on public.contact_messages
+  for insert to anon, authenticated
+  with check (status = 'new');
+
+-- ---------------- protected lesson material ----------------
+
+drop policy if exists "student: read content with access" on public.lesson_content;
+create policy "student: read content with access" on public.lesson_content
+  for select to authenticated
+  using (public.can_read_lesson(lesson_id));
+
+drop policy if exists "student: read questions with access" on public.quiz_questions;
+create policy "student: read questions with access" on public.quiz_questions
+  for select to authenticated
+  using (public.can_read_quiz(quiz_id));
+
+drop policy if exists "student: read exercises with access" on public.exercises;
+create policy "student: read exercises with access" on public.exercises
+  for select to authenticated
+  using (public.can_read_lesson(lesson_id));
+
+drop policy if exists "student: read solution after submitting" on public.exercise_solutions;
+create policy "student: read solution after submitting" on public.exercise_solutions
+  for select to authenticated
+  using (
+    exists (select 1 from public.exercise_submissions s
+            where s.exercise_id = exercise_solutions.exercise_id
+              and s.user_id = (select auth.uid()))
+    and exists (select 1 from public.exercises e
+                where e.id = exercise_solutions.exercise_id
+                  and public.can_read_lesson(e.lesson_id))
+  );
+
+-- quiz_answer_keys: no student policy at all. Admin only.
+
+-- ---------------- the student's own records ----------------
+
+drop policy if exists "student: read own profile" on public.profiles;
+create policy "student: read own profile" on public.profiles
+  for select to authenticated
+  using (id = (select auth.uid()));
+
+drop policy if exists "student: update own profile" on public.profiles;
+create policy "student: update own profile" on public.profiles
+  for update to authenticated
+  using (id = (select auth.uid()))
+  with check (id = (select auth.uid()));
+
+drop policy if exists "student: read own subscriptions" on public.subscriptions;
+create policy "student: read own subscriptions" on public.subscriptions
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "student: read own payments" on public.payments;
+create policy "student: read own payments" on public.payments
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "student: read own enrollments" on public.enrollments;
+create policy "student: read own enrollments" on public.enrollments
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+-- Anyone signed in may start a published course (needed to open its
+-- preview lesson). Unlocking the paid part is unlock_course's job.
+drop policy if exists "student: enrol self" on public.enrollments;
+create policy "student: enrol self" on public.enrollments
+  for insert to authenticated
+  with check (user_id = (select auth.uid())
+              and exists (select 1 from public.courses c where c.id = course_id and c.status = 'published'));
+
+drop policy if exists "student: update own resume point" on public.enrollments;
+create policy "student: update own resume point" on public.enrollments
+  for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+drop policy if exists "student: read own progress" on public.lesson_progress;
+create policy "student: read own progress" on public.lesson_progress
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "student: complete a lesson" on public.lesson_progress;
+create policy "student: complete a lesson" on public.lesson_progress
+  for insert to authenticated
+  with check (user_id = (select auth.uid()) and public.can_read_lesson(lesson_id));
+
+drop policy if exists "student: un-complete a lesson" on public.lesson_progress;
+create policy "student: un-complete a lesson" on public.lesson_progress
+  for delete to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "student: read own attempts" on public.quiz_attempts;
+create policy "student: read own attempts" on public.quiz_attempts
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "student: read own submissions" on public.exercise_submissions;
+create policy "student: read own submissions" on public.exercise_submissions
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "student: submit an exercise" on public.exercise_submissions;
+create policy "student: submit an exercise" on public.exercise_submissions
+  for insert to authenticated
+  with check (user_id = (select auth.uid())
+              and exists (select 1 from public.exercises e
+                          where e.id = exercise_id and public.can_read_lesson(e.lesson_id)));
+
+drop policy if exists "student: edit own submission" on public.exercise_submissions;
+create policy "student: edit own submission" on public.exercise_submissions
+  for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid())
+              and exists (select 1 from public.exercises e
+                          where e.id = exercise_id and public.can_read_lesson(e.lesson_id)));
+
+drop policy if exists "student: read own certificates" on public.certificates;
+create policy "student: read own certificates" on public.certificates
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+
+-- =====================================================================
+-- 5. PRIVILEGES
+-- RLS decides WHICH ROWS; these grants decide WHICH TABLES AND COLUMNS.
+-- Everything is taken away first, then given back one piece at a time.
+-- Column grants are what stop a student from writing role, email or
+-- full_access, even on their own row. (They bind admins too: an admin
+-- changes those through admin_set_role and admin_set_course_access.)
+-- =====================================================================
+
+revoke all on all tables    in schema public from anon, authenticated;
+revoke all on all functions in schema public from public, anon, authenticated;
+
+-- signed out
+grant select on public.courses, public.modules, public.lessons, public.resources,
+                public.quizzes, public.plans, public.site_settings
+  to anon;
+grant insert (name, email, topic, message) on public.contact_messages to anon;
+
+-- signed in: read everything (RLS filters the rows)
+grant select on all tables in schema public to authenticated;
+
+-- signed in: content and business tables (RLS lets only admins through)
+grant insert, update, delete on
+  public.courses, public.modules, public.lessons, public.lesson_content,
+  public.resources, public.quizzes, public.quiz_questions, public.quiz_answer_keys,
+  public.exercises, public.exercise_solutions, public.plans, public.site_settings,
+  public.subscriptions, public.certificates
+  to authenticated;
+grant delete on public.quiz_attempts, public.contact_messages to authenticated;
+grant insert (name, email, topic, message) on public.contact_messages to authenticated;
+grant update (status) on public.contact_messages to authenticated;
+
+-- signed in: the student's own records, column by column
+grant update (full_name, phone, track)        on public.profiles             to authenticated;
+grant insert (user_id, course_id, last_lesson_id) on public.enrollments      to authenticated;
+grant update (last_lesson_id)                 on public.enrollments          to authenticated;
+grant delete                                  on public.enrollments          to authenticated;
+grant insert (user_id, lesson_id)             on public.lesson_progress      to authenticated;
+grant delete                                  on public.lesson_progress      to authenticated;
+grant insert (user_id, exercise_id, response) on public.exercise_submissions to authenticated;
+grant update (response)                       on public.exercise_submissions to authenticated;
+grant delete                                  on public.exercise_submissions to authenticated;
+
+-- functions used inside policies must be callable by whoever the policy checks
+grant execute on function public.is_admin()                    to anon, authenticated;
+grant execute on function public.has_course_access(uuid)       to anon, authenticated;
+grant execute on function public.can_read_lesson(uuid)         to anon, authenticated;
+grant execute on function public.can_read_quiz(uuid)           to anon, authenticated;
+grant execute on function public.can_read_resource_file(text)  to anon, authenticated;
+grant execute on function public.verify_certificate(text)      to anon, authenticated;
+
+grant execute on function public.unlock_course(uuid)           to authenticated;
+grant execute on function public.submit_quiz(uuid, jsonb)      to authenticated;
+grant execute on function public.issue_certificate(uuid)       to authenticated;
+grant execute on function public.admin_set_role(uuid, text)    to authenticated;
+grant execute on function public.admin_grant_plan(uuid, text, timestamptz) to authenticated;
+grant execute on function public.admin_revoke_plan(uuid)       to authenticated;
+grant execute on function public.admin_set_course_access(uuid, uuid, boolean) to authenticated;
+grant execute on function public.admin_stats()                 to authenticated;
+
+
+-- =====================================================================
+-- 6. STORAGE
+-- course-media: covers and images, anyone can view, admins upload.
+-- course-files: workbooks and worksheets, private. A signed-in student can
+-- download a file only if a resource row points at it and they have access
+-- to that resource's lesson or course.
+-- =====================================================================
+
+insert into storage.buckets (id, name, public)
+values ('course-media', 'course-media', true),
+       ('course-files', 'course-files', false)
+on conflict (id) do nothing;
+
+drop policy if exists "course-media: anyone can view" on storage.objects;
+create policy "course-media: anyone can view" on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'course-media');
+
+drop policy if exists "course-files: students with access can download" on storage.objects;
+create policy "course-files: students with access can download" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'course-files' and public.can_read_resource_file(name));
+
+drop policy if exists "course storage: admins upload" on storage.objects;
+create policy "course storage: admins upload" on storage.objects
+  for insert to authenticated
+  with check (bucket_id in ('course-media', 'course-files') and public.is_admin());
+
+drop policy if exists "course storage: admins update" on storage.objects;
+create policy "course storage: admins update" on storage.objects
+  for update to authenticated
+  using (bucket_id in ('course-media', 'course-files') and public.is_admin())
+  with check (bucket_id in ('course-media', 'course-files') and public.is_admin());
+
+drop policy if exists "course storage: admins delete" on storage.objects;
+create policy "course storage: admins delete" on storage.objects
+  for delete to authenticated
+  using (bucket_id in ('course-media', 'course-files') and public.is_admin());
