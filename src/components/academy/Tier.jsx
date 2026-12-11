@@ -5,7 +5,7 @@
  * the home page. The packages page shows the full list.
  *
  * The recommended tier is navy, stands a little taller and carries the
- * badge. Which tier that is, and what the badge says, comes from plans.js
+ * badge. Which tier that is, and what the badge says, comes from the plans table
  * (`highlighted` and `badge`), not from here.
  */
 

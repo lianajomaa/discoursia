@@ -5,8 +5,7 @@
  */
 
 import { Link } from 'react-router-dom'
-import { courses, paths } from '../data/courses'
-import { plans } from '../data/plans'
+import { useCatalog } from '../context/CatalogContext'
 import CourseCard from '../components/academy/CourseCard'
 import PageHead from '../components/academy/PageHead'
 import Reveal from '../components/academy/Reveal'
@@ -19,6 +18,7 @@ const leads = {
 }
 
 function CoursesIndex() {
+  const { courses, paths, plans } = useCatalog()
   const groups = paths
     .map((path) => ({ path, list: courses.filter((course) => course.audience === path.id) }))
     .filter((group) => group.list.length > 0)

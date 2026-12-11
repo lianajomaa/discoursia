@@ -5,15 +5,23 @@
  * One template for every lesson in every course. Sections whose content Jana
  * has not written yet are hidden rather than shown empty, so an unfinished
  * lesson still looks intentional.
+ *
+ * The lesson's title and place come from the catalogue; what is inside it
+ * comes from the database only if the learner may see it (a preview lesson,
+ * or a course their plan has unlocked). Otherwise: the "paid plan" screen.
  */
 
 import { useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowRight, Check, Download, PlayCircle } from 'lucide-react'
-import { getCourse, getLesson, getLessonNeighbours } from '../data/courses'
+import { getLesson, getLessonNeighbours } from '../lib/courseHelpers'
+import { useLessonContent } from '../lib/learning'
+import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import CourseSidebar from '../components/academy/CourseSidebar'
 import QuizBlock from '../components/academy/QuizBlock'
+import LockedCourse from '../components/academy/LockedCourse'
+import ResourceLink from '../components/academy/ResourceLink'
 
 /* ------------------------------------------------------------------ *
  * VIDEO PLAYER
@@ -56,15 +64,19 @@ function LessonPage() {
   const { slug, lessonId } = useParams()
   const navigate = useNavigate()
 
+  const { getCourse } = useCatalog()
   const course = getCourse(slug)
-  const lesson = course ? getLesson(course, lessonId) : null
+  const found = course ? getLesson(course, lessonId) : null
+  const content = useLessonContent(found?.dbId)
+  // the catalogue's outline plus the protected content, once it has loaded
+  const lesson = found && content.data ? { ...found, ...content.data } : found
 
   const {
     visitLesson,
     completeLesson,
     uncompleteLesson,
     isLessonComplete,
-    saveQuizScore,
+    submitQuiz,
     getQuizScore,
   } = useProgress()
 
@@ -76,9 +88,12 @@ function LessonPage() {
   const courseSlug = course?.slug
   const currentLessonId = lesson?.id
 
+  const opened = content.status === 'ready'
+
   useEffect(() => {
-    if (courseSlug && currentLessonId) visitLesson(courseSlug, currentLessonId)
-  }, [courseSlug, currentLessonId, visitLesson])
+    // only an opened lesson becomes the resume point, not a locked one
+    if (opened && courseSlug && currentLessonId) visitLesson(courseSlug, currentLessonId)
+  }, [opened, courseSlug, currentLessonId, visitLesson])
 
   if (!course || !lesson) {
     return (
@@ -113,7 +128,7 @@ function LessonPage() {
 
   /* Mark complete and move on — the common path through a lesson. */
   const completeAndContinue = () => {
-    completeLesson(course.slug, lesson.id)
+    if (opened) completeLesson(course.slug, lesson.id)
     if (next) {
       navigate(`/courses/${course.slug}/lessons/${next.id}`)
     } else {
@@ -156,6 +171,27 @@ function LessonPage() {
             )}
           </p>
 
+          {content.status === 'loading' && (
+            <p className="mt-10 text-[13px] text-navy/55">Loading lesson…</p>
+          )}
+
+          {content.status === 'error' && (
+            <div className="mt-10 max-w-2xl rounded-xl border border-slate-200 bg-slate-50 p-6">
+              <p className="text-sm text-navy/80">This lesson could not be loaded.</p>
+              <button onClick={content.reload} className="mt-3 border-b border-navy pb-0.5 text-sm font-medium text-navy">
+                Try again
+              </button>
+            </div>
+          )}
+
+          {content.status === 'locked' && (
+            <div className="mt-10">
+              <LockedCourse course={course} onUnlocked={content.reload} />
+            </div>
+          )}
+
+          {opened && (
+          <>
           {/* lesson introduction */}
           {lesson.intro && (
             <p className="mt-6 max-w-2xl text-sm leading-relaxed text-navy/80 md:text-base">
@@ -230,10 +266,9 @@ function LessonPage() {
               </div>
 
               <QuizBlock
+                key={lesson.quiz.dbId}
                 quiz={lesson.quiz}
-                onFinish={({ score, total }) =>
-                  saveQuizScore(course.slug, lesson.quiz.id, { score, total })
-                }
+                onSubmit={(answers) => submitQuiz(course.slug, lesson.quiz.id, answers)}
                 continueLabel={next ? 'Continue' : 'Finish'}
                 onContinue={completeAndContinue}
               />
@@ -270,19 +305,15 @@ function LessonPage() {
                   <span className="text-sm font-medium text-navy">{lesson.resource.title}</span>
                 </div>
 
-                {lesson.resource.file ? (
-                  <a
-                    href={lesson.resource.file}
-                    download
-                    className="rounded-md bg-navy px-4 py-2 text-[13px] font-medium text-white transition hover:bg-navy/90"
-                  >
-                    Download {lesson.resource.type}
-                  </a>
-                ) : (
-                  <span className="text-[12px] text-navy/45">Coming soon</span>
-                )}
+                <ResourceLink
+                  resource={lesson.resource}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-navy px-4 py-2 text-[13px] font-medium text-white transition hover:bg-navy/90 disabled:opacity-50"
+                />
               </div>
             </section>
+          )}
+
+          </>
           )}
 
           {/* prev / next */}

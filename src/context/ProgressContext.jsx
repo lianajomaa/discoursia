@@ -1,459 +1,594 @@
 /**
- * LEARNER PROGRESS STORE
+ * LEARNER PROGRESS
  * ---------------------------------------------------------------------------
- * Holds everything about the learner: enrolments, completed lessons, quiz
- * scores, exercise responses, resume point, and earned certificates.
+ * Enrolments, completed lessons, quiz results, exercise responses, the resume
+ * point, certificates and the learner's plan, stored in Supabase.
  *
- * Right now it persists to localStorage (one key, one JSON blob).
+ * Pages use it through useProgress(), with the same functions as the old
+ * localStorage version, so they barely changed. What is different:
+ *   - quizzes are marked by the database: submitQuiz() replaces
+ *     saveQuizScore() / saveAssessment();
+ *   - issueCertificate() asks the database, which checks every rule;
+ *   - the plan (`subscription`), access (`hasAccess`) and unlockCourse().
  *
- * WHEN THE BACKEND IS BUILT, only this file changes. Replace `readStorage` /
- * `writeStorage` with API calls and every page keeps working, because no page
- * touches localStorage directly — they all go through `useProgress()`.
- *
- * SETUP: main.jsx must wrap the app in <ProgressProvider> (step 7).
+ * The database is the authority. Changes show at once on screen and are
+ * undone, with a message, if the database refuses them.
  * ---------------------------------------------------------------------------
  */
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react'
-import { getCompletableItems, getLessons } from '../data/courses'
-
-const STORAGE_KEY = 'jana-academy-progress-v1'
-
-/** The shape of a brand new learner with no history. */
-const EMPTY_STATE = {
-  learner: {
-    name: '', // used on the certificate; set on the dashboard for now
-  },
-  // slug -> course record
-  courses: {},
-  // slug -> certificate record
-  certificates: {},
-}
-
-/** A fresh, empty record for one course. */
-function emptyCourseRecord() {
-  return {
-    enrolledAt: null,
-    lastLessonId: null, // resume point
-    lessons: {}, // lessonId -> ISO completion date
-    quizzes: {}, // quizId  -> { score, total, passed, answeredAt }
-    exercises: {}, // exerciseId -> { response, submittedAt }
-    assessment: null, // { score, total, passed, answeredAt }
-  }
-}
-
-/* ------------------------------------------------------------------ *
- * STORAGE
- * The only two functions that know where data physically lives.
- * Swap these for API calls when the backend exists.
- * ------------------------------------------------------------------ */
-
-function readStorage() {
-  // localStorage throws in private mode and some embedded browsers,
-  // so a failure here must never break the app — we just start empty.
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return EMPTY_STATE
-    const parsed = JSON.parse(raw)
-    return {
-      ...EMPTY_STATE,
-      ...parsed,
-      learner: { ...EMPTY_STATE.learner, ...(parsed.learner || {}) },
-      courses: parsed.courses || {},
-      certificates: parsed.certificates || {},
-    }
-  } catch {
-    return EMPTY_STATE
-  }
-}
-
-function writeStorage(state) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-  } catch {
-    // Out of quota or storage blocked — progress stays in memory for
-    // this session only. Not worth interrupting the learner over.
-  }
-}
-
-/* ------------------------------------------------------------------ *
- * CERTIFICATE IDs
- * ------------------------------------------------------------------ */
-
-function makeCertificateId(courseSlug) {
-  // Initials of the course slug + a short random block, e.g. "JS-PE-7K2M9X"
-  const initials = courseSlug
-    .split('-')
-    .map((word) => word[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 3)
-
-  const random = Math.random().toString(36).toUpperCase().slice(2, 8)
-  return `JS-${initials}-${random}`
-}
-
-/* ------------------------------------------------------------------ *
- * CONTEXT
- * ------------------------------------------------------------------ */
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { useAuth } from './AuthContext'
+import { useCatalog } from './CatalogContext'
+import { getCompletableItems, getLesson, getLessons } from '../lib/courseHelpers'
 
 const ProgressContext = createContext(null)
 
-export function ProgressProvider({ children }) {
-  // Lazy initialiser: read storage once on mount, not on every render.
-  const [state, setState] = useState(readStorage)
+const EMPTY = {
+  enrollments: new Map(), // course id   -> { enrolledAt, lastLessonId, fullAccess, completedAt }
+  lessons: new Map(), //     lesson id   -> completedAt
+  attempts: new Map(), //    quiz id     -> best { score, total, percentage, passed, answeredAt }
+  submissions: new Map(), // exercise id -> { response, submittedAt }
+  certificates: new Map(), // course id  -> certificate row
+  subscription: null, //     the active plan, or null
+}
 
-  // Persist on every change.
-  useEffect(() => {
-    writeStorage(state)
-  }, [state])
+/** Best attempt wins: a pass beats a fail, then the higher score. */
+function better(a, b) {
+  if (!a) return b
+  if (!b) return a
+  if (a.passed !== b.passed) return a.passed ? a : b
+  return b.percentage >= a.percentage ? b : a
+}
 
-  /** Update one course's record immutably, creating it if it doesn't exist. */
-  const updateCourse = useCallback((slug, updater) => {
-    setState((previous) => {
-      const current = previous.courses[slug] || emptyCourseRecord()
-      const updated = updater(current)
+function toAttempt(row) {
+  return {
+    score: row.score,
+    total: row.total,
+    percentage: row.percentage,
+    passed: row.passed,
+    answeredAt: row.created_at,
+  }
+}
 
-      // If the updater decided nothing changed, return the SAME state object.
-      // React then skips the re-render entirely. Without this, a no-op update
-      // (e.g. re-visiting the lesson you're already on) still produces a new
-      // state object, re-renders, and can drive an effect into a render loop.
-      if (updated === current) return previous
+function isCurrent(subscription) {
+  if (!subscription) return false
+  const now = Date.now()
+  return (
+    new Date(subscription.startsAt).getTime() <= now &&
+    (!subscription.endsAt || new Date(subscription.endsAt).getTime() > now)
+  )
+}
 
-      return {
-        ...previous,
-        courses: {
-          ...previous.courses,
-          [slug]: updated,
+async function loadProgress(userId) {
+  // Always ask for this user's rows: an admin is allowed to read everyone's,
+  // and their own portal must not fill up with other students' progress.
+  const results = await Promise.all([
+    supabase
+      .from('enrollments')
+      .select('course_id, enrolled_at, last_lesson_id, full_access, completed_at')
+      .eq('user_id', userId),
+    supabase.from('lesson_progress').select('lesson_id, completed_at').eq('user_id', userId),
+    supabase
+      .from('quiz_attempts')
+      .select('quiz_id, score, total, percentage, passed, created_at')
+      .eq('user_id', userId),
+    supabase
+      .from('exercise_submissions')
+      .select('exercise_id, response, submitted_at')
+      .eq('user_id', userId),
+    supabase.from('certificates').select('*').eq('user_id', userId),
+    supabase
+      .from('subscriptions')
+      .select('id, plan_id, status, starts_at, ends_at, plans(name, course_limit, includes_certificate)')
+      .eq('user_id', userId)
+      .eq('status', 'active')
+      .order('starts_at', { ascending: false })
+      .limit(1),
+  ])
+  const failed = results.find((r) => r.error)
+  if (failed) throw failed.error
+  const [enr, prog, att, subm, cert, subs] = results.map((r) => r.data)
+
+  const attempts = new Map()
+  for (const row of att) attempts.set(row.quiz_id, better(attempts.get(row.quiz_id), toAttempt(row)))
+
+  const s = subs[0]
+  return {
+    enrollments: new Map(
+      enr.map((e) => [
+        e.course_id,
+        {
+          enrolledAt: e.enrolled_at,
+          lastLessonId: e.last_lesson_id,
+          fullAccess: e.full_access,
+          completedAt: e.completed_at,
         },
-      }
-    })
-  }, [])
+      ])
+    ),
+    lessons: new Map(prog.map((p) => [p.lesson_id, p.completed_at])),
+    attempts,
+    submissions: new Map(
+      subm.map((x) => [x.exercise_id, { response: x.response, submittedAt: x.submitted_at }])
+    ),
+    certificates: new Map(cert.map((c) => [c.course_id, c])),
+    subscription: s
+      ? {
+          id: s.id,
+          planId: s.plan_id,
+          planName: s.plans?.name || s.plan_id,
+          courseLimit: s.plans ? s.plans.course_limit : null,
+          includesCertificate: Boolean(s.plans?.includes_certificate),
+          startsAt: s.starts_at,
+          endsAt: s.ends_at,
+        }
+      : null,
+  }
+}
+
+/** Database error codes worth explaining in plain words. */
+function describe(error) {
+  const text = String(error?.message || '')
+  if (/failed to fetch|network/i.test(text)) {
+    return 'We could not reach the server, so your last change was not saved. Check your connection.'
+  }
+  return 'Your last change could not be saved. Please try again.'
+}
+
+export function ProgressProvider({ children }) {
+  const { user, profile, refreshProfile, isAdmin } = useAuth()
+  const catalog = useCatalog()
+  const userId = user?.id ?? null
+  const catalogReady = catalog.status === 'ready'
+
+  // Stored with the user it belongs to, so nothing leaks between accounts.
+  const [store, setStore] = useState({ userId: null, status: 'idle', data: EMPTY, error: null })
+  const [attempt, setAttempt] = useState(0)
+  const [syncError, setSyncError] = useState('')
+
+  useEffect(() => {
+    if (!userId || !supabase) return undefined
+    let active = true
+    loadProgress(userId)
+      .then((data) => active && setStore({ userId, status: 'ready', data, error: null }))
+      .catch((error) => active && setStore({ userId, status: 'error', data: EMPTY, error }))
+    return () => {
+      active = false
+    }
+  }, [userId, attempt])
+
+  const mine = Boolean(userId) && store.userId === userId
+  const data = mine ? store.data : EMPTY
+  const status = !userId ? 'signed-out' : mine ? store.status : 'loading'
+
+  /** Change the stored data (only if it still belongs to this user). */
+  const update = useCallback(
+    (change) =>
+      setStore((s) => (s.userId === userId ? { ...s, data: { ...s.data, ...change(s.data) } } : s)),
+    [userId]
+  )
+
+  const fail = useCallback((error) => setSyncError(describe(error)), [])
+  const reload = useCallback(() => setAttempt((n) => n + 1), [])
+
+  /* ---------------- looking things up ---------------- */
+
+  const { getCourse, getCourseById } = catalog
+  const findLesson = useCallback(
+    (slug, key) => {
+      const course = getCourse(slug)
+      return course ? { course, lesson: getLesson(course, key) } : { course: null, lesson: null }
+    },
+    [getCourse]
+  )
+  const findQuiz = useCallback(
+    (slug, key) => {
+      const course = getCourse(slug)
+      if (!course) return null
+      if (course.finalAssessment?.id === key) return course.finalAssessment
+      return getLessons(course).find((l) => l.quiz?.id === key)?.quiz || null
+    },
+    [getCourse]
+  )
+  const findExercise = useCallback(
+    (slug, key) => {
+      const course = getCourse(slug)
+      return course ? getLessons(course).find((l) => l.exercise?.id === key)?.exercise || null : null
+    },
+    [getCourse]
+  )
 
   /* ---------------- learner ---------------- */
 
-  const setLearnerName = useCallback((name) => {
-    setState((previous) => ({
-      ...previous,
-      learner: { ...previous.learner, name },
-    }))
-  }, [])
+  const learner = useMemo(() => ({ name: profile?.full_name || '' }), [profile])
 
-  /* ---------------- enrolment ---------------- */
-
-  const enroll = useCallback(
-    (slug) => {
-      updateCourse(slug, (course) =>
-        course.enrolledAt
-          ? course // already enrolled, don't reset the date
-          : { ...course, enrolledAt: new Date().toISOString() }
-      )
+  const setLearnerName = useCallback(
+    async (name) => {
+      if (!userId) return { error: new Error('not_signed_in') }
+      const { error } = await supabase.from('profiles').update({ full_name: name.trim() }).eq('id', userId)
+      if (!error) await refreshProfile()
+      return { error }
     },
-    [updateCourse]
+    [userId, refreshProfile]
   )
 
+  /* ---------------- enrolment and resume point ---------------- */
+
+  /** Make sure an enrolment exists, optionally moving the resume point. */
+  const touchEnrollment = useCallback(
+    async (course, lessonDbId) => {
+      if (!userId || !course) return
+      const existing = data.enrollments.get(course.id)
+      if (existing && (!lessonDbId || existing.lastLessonId === lessonDbId)) return
+
+      const before = data.enrollments
+      update((d) => {
+        const enrollments = new Map(d.enrollments)
+        const current = enrollments.get(course.id)
+        enrollments.set(course.id, {
+          enrolledAt: current?.enrolledAt || new Date().toISOString(),
+          fullAccess: current?.fullAccess || false,
+          completedAt: current?.completedAt || null,
+          lastLessonId: lessonDbId || current?.lastLessonId || null,
+        })
+        return { enrollments }
+      })
+
+      const result = existing
+        ? await supabase
+            .from('enrollments')
+            .update({ last_lesson_id: lessonDbId })
+            .eq('user_id', userId)
+            .eq('course_id', course.id)
+        : await supabase
+            .from('enrollments')
+            .insert({ user_id: userId, course_id: course.id, last_lesson_id: lessonDbId || null })
+
+      // 23505 = already enrolled (another tab got there first): fine.
+      if (result.error && result.error.code !== '23505') {
+        update(() => ({ enrollments: before }))
+        fail(result.error)
+      }
+    },
+    [userId, data.enrollments, update, fail]
+  )
+
+  const enroll = useCallback((slug) => touchEnrollment(getCourse(slug)), [touchEnrollment, getCourse])
+
   const isEnrolled = useCallback(
-    (slug) => Boolean(state.courses[slug]?.enrolledAt),
-    [state.courses]
+    (slug) => {
+      const course = getCourse(slug)
+      return Boolean(course && data.enrollments.has(course.id))
+    },
+    [getCourse, data.enrollments]
+  )
+
+  const visitLesson = useCallback(
+    (slug, key) => {
+      const { course, lesson } = findLesson(slug, key)
+      if (lesson) touchEnrollment(course, lesson.dbId)
+    },
+    [findLesson, touchEnrollment]
   )
 
   /* ---------------- lessons ---------------- */
 
   const completeLesson = useCallback(
-    (slug, lessonId) => {
-      updateCourse(slug, (course) => ({
-        ...course,
-        enrolledAt: course.enrolledAt || new Date().toISOString(),
-        lastLessonId: lessonId,
-        lessons: {
-          ...course.lessons,
-          [lessonId]: course.lessons[lessonId] || new Date().toISOString(),
-        },
-      }))
+    async (slug, key) => {
+      const { course, lesson } = findLesson(slug, key)
+      if (!userId || !lesson || data.lessons.has(lesson.dbId)) return
+      update((d) => ({ lessons: new Map(d.lessons).set(lesson.dbId, new Date().toISOString()) }))
+      touchEnrollment(course, lesson.dbId)
+      const { error } = await supabase
+        .from('lesson_progress')
+        .insert({ user_id: userId, lesson_id: lesson.dbId })
+      if (error && error.code !== '23505') {
+        update((d) => {
+          const lessons = new Map(d.lessons)
+          lessons.delete(lesson.dbId)
+          return { lessons }
+        })
+        fail(error)
+      }
     },
-    [updateCourse]
+    [userId, findLesson, data.lessons, update, touchEnrollment, fail]
   )
 
   const uncompleteLesson = useCallback(
-    (slug, lessonId) => {
-      updateCourse(slug, (course) => {
-        const lessons = { ...course.lessons }
-        delete lessons[lessonId]
-        return { ...course, lessons }
+    async (slug, key) => {
+      const { lesson } = findLesson(slug, key)
+      if (!userId || !lesson || !data.lessons.has(lesson.dbId)) return
+      const when = data.lessons.get(lesson.dbId)
+      update((d) => {
+        const lessons = new Map(d.lessons)
+        lessons.delete(lesson.dbId)
+        return { lessons }
       })
+      const { error } = await supabase
+        .from('lesson_progress')
+        .delete()
+        .eq('user_id', userId)
+        .eq('lesson_id', lesson.dbId)
+      if (error) {
+        update((d) => ({ lessons: new Map(d.lessons).set(lesson.dbId, when) }))
+        fail(error)
+      }
     },
-    [updateCourse]
+    [userId, findLesson, data.lessons, update, fail]
   )
 
   const isLessonComplete = useCallback(
-    (slug, lessonId) => Boolean(state.courses[slug]?.lessons?.[lessonId]),
-    [state.courses]
-  )
-
-  /** Called when a lesson page opens, so "Continue Learning" is accurate. */
-  const visitLesson = useCallback(
-    (slug, lessonId) => {
-      updateCourse(slug, (course) =>
-        course.lastLessonId === lessonId
-          ? course
-          : {
-              ...course,
-              enrolledAt: course.enrolledAt || new Date().toISOString(),
-              lastLessonId: lessonId,
-            }
-      )
+    (slug, key) => {
+      const { lesson } = findLesson(slug, key)
+      return Boolean(lesson && data.lessons.has(lesson.dbId))
     },
-    [updateCourse]
+    [findLesson, data.lessons]
   )
 
-  /* ---------------- quizzes ---------------- */
+  /* ---------------- quizzes and the final assessment ---------------- */
 
-  const saveQuizScore = useCallback(
-    (slug, quizId, { score, total, passingScore = 70 }) => {
-      const percentage = total > 0 ? Math.round((score / total) * 100) : 0
-      updateCourse(slug, (course) => ({
-        ...course,
-        quizzes: {
-          ...course.quizzes,
-          [quizId]: {
-            score,
-            total,
-            percentage,
-            passed: percentage >= passingScore,
+  /**
+   * Sends the chosen options (one number per question, in order) to the
+   * database, which marks them. Returns { data, error }; data has score,
+   * total, percentage, passed and per-question results.
+   */
+  const submitQuiz = useCallback(
+    async (slug, quizKey, answers) => {
+      const quiz = findQuiz(slug, quizKey)
+      if (!quiz) return { data: null, error: new Error('quiz_not_found') }
+      const { data: result, error } = await supabase.rpc('submit_quiz', {
+        p_quiz_id: quiz.dbId,
+        p_answers: answers,
+      })
+      if (error) return { data: null, error }
+      update((d) => ({
+        attempts: new Map(d.attempts).set(
+          quiz.dbId,
+          better(d.attempts.get(quiz.dbId), {
+            score: result.score,
+            total: result.total,
+            percentage: result.percentage,
+            passed: result.passed,
             answeredAt: new Date().toISOString(),
-          },
-        },
+          })
+        ),
       }))
+      return { data: result, error: null }
     },
-    [updateCourse]
+    [findQuiz, update]
   )
 
   const getQuizScore = useCallback(
-    (slug, quizId) => state.courses[slug]?.quizzes?.[quizId] || null,
-    [state.courses]
+    (slug, quizKey) => {
+      const quiz = findQuiz(slug, quizKey)
+      return (quiz && data.attempts.get(quiz.dbId)) || null
+    },
+    [findQuiz, data.attempts]
+  )
+
+  const getAssessment = useCallback(
+    (slug) => {
+      const final = getCourse(slug)?.finalAssessment
+      return (final && data.attempts.get(final.dbId)) || null
+    },
+    [getCourse, data.attempts]
   )
 
   /* ---------------- exercises ---------------- */
 
   const saveExercise = useCallback(
-    (slug, exerciseId, response) => {
-      updateCourse(slug, (course) => ({
-        ...course,
-        exercises: {
-          ...course.exercises,
-          [exerciseId]: {
-            response,
-            submittedAt: new Date().toISOString(),
-          },
-        },
+    async (slug, exerciseKey, response) => {
+      const exercise = findExercise(slug, exerciseKey)
+      if (!userId || !exercise) return { error: new Error('exercise_not_found') }
+      const exists = data.submissions.has(exercise.dbId)
+      const { data: row, error } = exists
+        ? await supabase
+            .from('exercise_submissions')
+            .update({ response })
+            .eq('user_id', userId)
+            .eq('exercise_id', exercise.dbId)
+            .select('response, submitted_at')
+            .single()
+        : await supabase
+            .from('exercise_submissions')
+            .insert({ user_id: userId, exercise_id: exercise.dbId, response })
+            .select('response, submitted_at')
+            .single()
+      if (error) return { error }
+      update((d) => ({
+        submissions: new Map(d.submissions).set(exercise.dbId, {
+          response: row.response,
+          submittedAt: row.submitted_at,
+        }),
       }))
+      return { error: null }
     },
-    [updateCourse]
+    [userId, findExercise, data.submissions, update]
   )
 
   const getExercise = useCallback(
-    (slug, exerciseId) => state.courses[slug]?.exercises?.[exerciseId] || null,
-    [state.courses]
-  )
-
-  /* ---------------- final assessment ---------------- */
-
-  const saveAssessment = useCallback(
-    (slug, { score, total, passingScore = 70 }) => {
-      const percentage = total > 0 ? Math.round((score / total) * 100) : 0
-      updateCourse(slug, (course) => ({
-        ...course,
-        assessment: {
-          score,
-          total,
-          percentage,
-          passed: percentage >= passingScore,
-          answeredAt: new Date().toISOString(),
-        },
-      }))
+    (slug, exerciseKey) => {
+      const exercise = findExercise(slug, exerciseKey)
+      return (exercise && data.submissions.get(exercise.dbId)) || null
     },
-    [updateCourse]
-  )
-
-  const getAssessment = useCallback(
-    (slug) => state.courses[slug]?.assessment || null,
-    [state.courses]
+    [findExercise, data.submissions]
   )
 
   /* ---------------- progress ---------------- */
 
   /**
-   * Progress for one course. Pass the course OBJECT (from courses.js),
-   * because the total depends on how many lessons that course has.
-   *
+   * Progress for one course (pass the course object from the catalogue).
    * Returns { percent, completed, total, nextLesson, resumeLesson, isComplete }
    */
   const getCourseProgress = useCallback(
     (course) => {
       if (!course) {
-        return {
-          percent: 0,
-          completed: 0,
-          total: 0,
-          nextLesson: null,
-          resumeLesson: null,
-          isComplete: false,
-        }
+        return { percent: 0, completed: 0, total: 0, nextLesson: null, resumeLesson: null, isComplete: false }
+      }
+      const lessons = getLessons(course)
+      const items = getCompletableItems(course)
+      const passed = Boolean(course.finalAssessment && data.attempts.get(course.finalAssessment.dbId)?.passed)
+      const done = (lessonKey) => {
+        const lesson = lessons.find((l) => l.id === lessonKey)
+        return Boolean(lesson && data.lessons.has(lesson.dbId))
       }
 
-      const record = state.courses[course.slug] || emptyCourseRecord()
-      const items = getCompletableItems(course)
-      const lessons = getLessons(course)
-
-      const completed = items.filter((item) =>
-        item.type === 'lesson'
-          ? Boolean(record.lessons[item.id])
-          : Boolean(record.assessment?.passed)
-      ).length
-
+      const completed = items.filter((item) => (item.type === 'lesson' ? done(item.id) : passed)).length
       const total = items.length
       const percent = total > 0 ? Math.round((completed / total) * 100) : 0
+      const nextLesson = lessons.find((l) => !data.lessons.has(l.dbId)) || null
+      const lastId = data.enrollments.get(course.id)?.lastLessonId
+      const resumeLesson = lessons.find((l) => l.dbId === lastId) || nextLesson || lessons[0] || null
 
-      // First lesson the learner hasn't finished — where "Start" should go.
-      const nextLesson = lessons.find((l) => !record.lessons[l.id]) || null
-
-      // Where they actually were last — where "Continue" should go.
-      const resumeLesson =
-        lessons.find((l) => l.id === record.lastLessonId) || nextLesson || lessons[0] || null
-
-      return {
-        percent,
-        completed,
-        total,
-        nextLesson,
-        resumeLesson,
-        isComplete: total > 0 && completed === total,
-      }
+      return { percent, completed, total, nextLesson, resumeLesson, isComplete: total > 0 && completed === total }
     },
-    [state.courses]
+    [data.attempts, data.lessons, data.enrollments]
+  )
+
+  /* ---------------- plan and access ---------------- */
+
+  const subscription = isCurrent(data.subscription) ? data.subscription : null
+
+  const unlockedSlugs = useMemo(
+    () =>
+      [...data.enrollments.entries()]
+        .filter(([, e]) => e.fullAccess)
+        .map(([courseId]) => getCourseById(courseId)?.slug)
+        .filter(Boolean),
+    [data.enrollments, getCourseById]
+  )
+
+  /** Same rule as has_course_access() in the database, for the interface. */
+  const hasAccess = useCallback(
+    (slug) => isAdmin || (Boolean(subscription) && unlockedSlugs.includes(slug)),
+    [isAdmin, subscription, unlockedSlugs]
+  )
+
+  /** Can the current plan open this course? { ok, reason: 'no_plan' | 'limit' } */
+  const canUnlock = useCallback(
+    (slug) => {
+      if (hasAccess(slug)) return { ok: true, reason: null }
+      if (!subscription) return { ok: false, reason: 'no_plan' }
+      const limit = subscription.courseLimit
+      if (limit !== null && unlockedSlugs.length >= limit) return { ok: false, reason: 'limit' }
+      return { ok: true, reason: null }
+    },
+    [hasAccess, subscription, unlockedSlugs]
+  )
+
+  const unlockCourse = useCallback(
+    async (slug) => {
+      const course = getCourse(slug)
+      if (!course) return { error: new Error('course_not_found') }
+      const { error } = await supabase.rpc('unlock_course', { p_course_id: course.id })
+      if (error) return { error }
+      update((d) => {
+        const enrollments = new Map(d.enrollments)
+        const current = enrollments.get(course.id)
+        enrollments.set(course.id, {
+          enrolledAt: current?.enrolledAt || new Date().toISOString(),
+          lastLessonId: current?.lastLessonId || null,
+          completedAt: current?.completedAt || null,
+          fullAccess: true,
+        })
+        return { enrollments }
+      })
+      return { error: null }
+    },
+    [getCourse, update]
   )
 
   /* ---------------- certificates ---------------- */
 
+  const toCertificate = useCallback(
+    (row) => {
+      const course = getCourseById(row.course_id)
+      return {
+        id: row.serial,
+        serial: row.serial,
+        courseSlug: course?.slug || '',
+        courseTitle: row.course_title,
+        learnerName: row.learner_name,
+        issuedAt: row.issued_at,
+        revokedAt: row.revoked_at,
+      }
+    },
+    [getCourseById]
+  )
+
   /**
-   * Issues a certificate if the course is fully complete.
-   * Safe to call repeatedly — an existing certificate is returned, not replaced,
-   * so the ID and date stay stable once earned.
+   * Asks the database for the certificate. It checks every rule (all lessons,
+   * final passed, plan includes certificates, a name on the profile) and
+   * returns the same certificate on later calls. Returns { data, error }.
    */
   const issueCertificate = useCallback(
-    (course) => {
-      if (!course) return null
-
-      const existing = state.certificates[course.slug]
-      if (existing) return existing
-
-      const { isComplete } = getCourseProgress(course)
-      if (!isComplete) return null
-
-      const certificate = {
-        id: makeCertificateId(course.slug),
-        courseSlug: course.slug,
-        courseTitle: course.title,
-        learnerName: state.learner.name || '',
-        issuedAt: new Date().toISOString(),
-      }
-
-      setState((previous) => ({
-        ...previous,
-        certificates: { ...previous.certificates, [course.slug]: certificate },
-      }))
-
-      return certificate
+    async (course) => {
+      if (!course) return { data: null, error: new Error('course_not_found') }
+      const { data: row, error } = await supabase.rpc('issue_certificate', { p_course_id: course.id })
+      if (error) return { data: null, error }
+      update((d) => ({ certificates: new Map(d.certificates).set(row.course_id, row) }))
+      return { data: toCertificate(row), error: null }
     },
-    [state.certificates, state.learner.name, getCourseProgress]
+    [update, toCertificate]
   )
 
   const getCertificate = useCallback(
-    (slug) => state.certificates[slug] || null,
-    [state.certificates]
+    (slug) => {
+      const course = getCourse(slug)
+      const row = course && data.certificates.get(course.id)
+      return row ? toCertificate(row) : null
+    },
+    [getCourse, data.certificates, toCertificate]
   )
 
   const certificates = useMemo(
-    () => Object.values(state.certificates),
-    [state.certificates]
+    () => [...data.certificates.values()].map(toCertificate).filter((c) => c.courseSlug),
+    [data.certificates, toCertificate]
   )
 
   /** Slugs of every course the learner has started. */
   const enrolledSlugs = useMemo(
-    () =>
-      Object.entries(state.courses)
-        .filter(([, record]) => record.enrolledAt)
-        .map(([slug]) => slug),
-    [state.courses]
+    () => [...data.enrollments.keys()].map((id) => getCourseById(id)?.slug).filter(Boolean),
+    [data.enrollments, getCourseById]
   )
-
-  /* ---------------- reset (useful while testing) ---------------- */
-
-  const resetCourse = useCallback((slug) => {
-    setState((previous) => {
-      const courses = { ...previous.courses }
-      const certificates = { ...previous.certificates }
-      delete courses[slug]
-      delete certificates[slug]
-      return { ...previous, courses, certificates }
-    })
-  }, [])
-
-  const resetAll = useCallback(() => setState(EMPTY_STATE), [])
 
   const value = useMemo(
     () => ({
-      learner: state.learner,
+      status: catalogReady ? status : 'loading',
+      error: mine ? store.error : null,
+      reload,
+      syncError,
+      clearSyncError: () => setSyncError(''),
+      learner,
+      setLearnerName,
       certificates,
       enrolledSlugs,
-      setLearnerName,
       enroll,
       isEnrolled,
+      visitLesson,
       completeLesson,
       uncompleteLesson,
       isLessonComplete,
-      visitLesson,
-      saveQuizScore,
+      submitQuiz,
       getQuizScore,
+      getAssessment,
       saveExercise,
       getExercise,
-      saveAssessment,
-      getAssessment,
       getCourseProgress,
+      subscription,
+      unlockedSlugs,
+      hasAccess,
+      canUnlock,
+      unlockCourse,
       issueCertificate,
       getCertificate,
-      resetCourse,
-      resetAll,
     }),
     [
-      state.learner,
-      certificates,
-      enrolledSlugs,
-      setLearnerName,
-      enroll,
-      isEnrolled,
-      completeLesson,
-      uncompleteLesson,
-      isLessonComplete,
-      visitLesson,
-      saveQuizScore,
-      getQuizScore,
-      saveExercise,
-      getExercise,
-      saveAssessment,
-      getAssessment,
-      getCourseProgress,
-      issueCertificate,
-      getCertificate,
-      resetCourse,
-      resetAll,
+      catalogReady, status, mine, store.error, reload, syncError, learner, setLearnerName,
+      certificates, enrolledSlugs, enroll, isEnrolled, visitLesson, completeLesson,
+      uncompleteLesson, isLessonComplete, submitQuiz, getQuizScore, getAssessment,
+      saveExercise, getExercise, getCourseProgress, subscription, unlockedSlugs, hasAccess,
+      canUnlock, unlockCourse, issueCertificate, getCertificate,
     ]
   )
 
@@ -461,10 +596,9 @@ export function ProgressProvider({ children }) {
 }
 
 /** Hook used by every academy page. */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useProgress() {
   const context = useContext(ProgressContext)
-  if (!context) {
-    throw new Error('useProgress must be used inside <ProgressProvider>')
-  }
+  if (!context) throw new Error('useProgress must be used inside <ProgressProvider>')
   return context
 }

@@ -3,7 +3,7 @@
  * Specification section 12.
  *
  * ONE template for every course, present and future. Everything comes from
- * courses.js, so adding course 3 needs no change to this file.
+ * the catalogue (the database), so adding course 3 needs no change here.
  */
 
 import { useState } from 'react'
@@ -15,14 +15,15 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  Download,
   FileText,
   GraduationCap,
   PenLine,
   PlayCircle,
 } from 'lucide-react'
-import { getCourse, getCourseStats } from '../data/courses'
+import { getCourseStats } from '../lib/courseHelpers'
+import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
+import ResourceLink from '../components/academy/ResourceLink'
 
 /* Small label describing what a lesson contains. */
 function LessonTags({ lesson }) {
@@ -113,6 +114,7 @@ function ModuleRow({ module, index, slug, isLessonComplete, defaultOpen }) {
 function CourseLanding() {
   const { slug } = useParams()
   const navigate = useNavigate()
+  const { getCourse } = useCatalog()
   const course = getCourse(slug)
   const { enroll, isEnrolled, isLessonComplete, getCourseProgress, getAssessment, getCertificate } =
     useProgress()
@@ -148,7 +150,7 @@ function CourseLanding() {
 
   const info = [
     { icon: GraduationCap, label: 'Level', value: course.level },
-    { icon: Clock, label: 'Duration', value: `${course.durationHours} hours` },
+    { icon: Clock, label: 'Duration', value: course.durationHours ? `${course.durationHours} hours` : course.duration },
     { icon: BookOpen, label: 'Lessons', value: stats.lessons },
     { icon: CheckCircle2, label: 'Quizzes', value: stats.quizzes },
     { icon: PenLine, label: 'Exercises', value: stats.exercises },
@@ -344,8 +346,6 @@ function CourseLanding() {
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {course.resources.map((resource) => {
-                // No file uploaded yet — show the card, but don't fake a link.
-                const ready = Boolean(resource.file)
                 return (
                   <div
                     key={resource.id}
@@ -358,18 +358,13 @@ function CourseLanding() {
                       </h3>
                     </div>
 
-                    {ready ? (
-                      <a
-                        href={resource.file}
-                        download
-                        className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-navy hover:underline"
-                      >
-                        <Download size={14} aria-hidden="true" />
-                        Download {resource.type}
-                      </a>
-                    ) : (
-                      <span className="mt-5 text-[12px] text-navy/45">Coming soon</span>
-                    )}
+                    {/* No file uploaded yet shows "Coming soon", never a fake link. */}
+                    <div className="mt-5">
+                      <ResourceLink
+                        resource={resource}
+                        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-navy hover:underline disabled:opacity-50"
+                      />
+                    </div>
                   </div>
                 )
               })}

@@ -7,20 +7,26 @@
  */
 
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { getCourse, getLesson, getLessonNeighbours } from '../data/courses'
+import { getLesson, questionCount } from '../lib/courseHelpers'
+import { useLessonContent } from '../lib/learning'
+import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import CourseSidebar from '../components/academy/CourseSidebar'
 import QuizBlock from '../components/academy/QuizBlock'
+import LockedCourse from '../components/academy/LockedCourse'
 
 function QuizPage() {
   const { slug, lessonId } = useParams()
   const navigate = useNavigate()
 
+  const { getCourse } = useCatalog()
   const course = getCourse(slug)
   const lesson = course ? getLesson(course, lessonId) : null
   const quiz = lesson?.quiz || null
+  // the quiz follows its lesson: open if the lesson is open
+  const access = useLessonContent(lesson?.dbId)
 
-  const { saveQuizScore, getQuizScore, completeLesson } = useProgress()
+  const { submitQuiz, getQuizScore, completeLesson } = useProgress()
 
   if (!course || !lesson || !quiz) {
     return (
@@ -42,7 +48,7 @@ function QuizPage() {
   }
 
   const previousResult = getQuizScore(course.slug, quiz.id)
-  const { next } = getLessonNeighbours(course, lesson.id)
+  const count = questionCount(quiz)
 
   const continueOn = () => {
     completeLesson(course.slug, lesson.id)
@@ -75,9 +81,7 @@ function QuizPage() {
           </h1>
 
           <p className="mt-3 text-[13px] text-navy/60">
-            {quiz.questions.length > 0
-              ? `${quiz.questions.length} question${quiz.questions.length === 1 ? '' : 's'}`
-              : 'Questions coming soon'}
+            {count > 0 ? `${count} question${count === 1 ? '' : 's'}` : 'Questions coming soon'}
             {previousResult && (
               <span className="ml-3">
                 · Previous score: {previousResult.score}/{previousResult.total}
@@ -86,12 +90,23 @@ function QuizPage() {
           </p>
 
           <div className="mt-8">
-            <QuizBlock
-              quiz={quiz}
-              onFinish={({ score, total }) => saveQuizScore(course.slug, quiz.id, { score, total })}
-              continueLabel="Continue Lesson"
-              onContinue={continueOn}
-            />
+            {access.status === 'locked' ? (
+              <LockedCourse course={course} what="quiz" onUnlocked={access.reload} />
+            ) : access.status === 'ready' ? (
+              <QuizBlock
+                key={quiz.dbId}
+                quiz={quiz}
+                onSubmit={(answers) => submitQuiz(course.slug, quiz.id, answers)}
+                continueLabel="Continue Lesson"
+                onContinue={continueOn}
+              />
+            ) : access.status === 'error' ? (
+              <button onClick={access.reload} className="border-b border-navy pb-0.5 text-sm font-medium text-navy">
+                Could not load. Try again
+              </button>
+            ) : (
+              <p className="text-[13px] text-navy/55">Loading…</p>
+            )}
           </div>
 
           <div className="mt-8">

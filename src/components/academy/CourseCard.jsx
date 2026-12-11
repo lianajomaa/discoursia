@@ -1,15 +1,15 @@
 /**
  * COURSE CARD — home, path pages, the course list and later the dashboard.
  *
- * Reads its numbers from the course object, so a new course in courses.js
- * renders correctly with no changes here. The whole card is one link (a real
+ * Reads its numbers from the course object, so a new course added in the
+ * database renders correctly with no changes here. The whole card is one link (a real
  * anchor on the title, stretched over the card). Once a learner has started,
  * it shows a progress bar and the label changes to "Continue".
  */
 
 import { Link } from 'react-router-dom'
 import { ArrowRight, Award, BookOpen, Clock, GraduationCap } from 'lucide-react'
-import { getCourseStats } from '../../data/courses'
+import { getCourseStats } from '../../lib/courseHelpers'
 import { useProgress } from '../../context/ProgressContext'
 
 function CourseCard({ course, featured = false }) {

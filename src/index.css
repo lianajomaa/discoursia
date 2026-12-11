@@ -1086,6 +1086,76 @@ h2.section-title { font-size: clamp(1.8rem, 3.3vw, 2.8rem); line-height: 1.1; le
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* ---------- student portal (/dashboard) and certificate check (/verify) ---------- */
+.portal-two { display: grid; gap: 18px; margin-top: 34px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 860px) { .portal-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.panel { background: var(--surface); border: 1px solid var(--line); padding: clamp(24px, 3vw, 34px); }
+.panel .k, .resume .k, .cert-card .k {
+  font-size: 10.5px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--accent); font-weight: 600;
+}
+.panel h3 { margin-top: 12px; font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.24; }
+.panel > p { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 1.65; }
+.panel .actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.facts { margin: 20px 0 0; display: grid; gap: 0; }
+.facts div {
+  display: flex; justify-content: space-between; gap: 16px; padding-block: 11px;
+  border-bottom: 1px solid var(--line); font-size: 14.5px;
+}
+.facts div:first-child { border-top: 1px solid var(--line); }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 500; text-align: right; }
+
+.resume { margin-top: 34px; padding: clamp(26px, 3.4vw, 40px); display: flex; flex-direction: column; }
+.resume h3 { margin-top: 14px; font-size: clamp(1.45rem, 2.6vw, 2rem); line-height: 1.2; transition: color 0.35s var(--ease); }
+.resume:hover h3 { color: var(--accent); }
+.resume .bar { margin-top: 22px; max-width: 460px; }
+.resume .bar .row { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+.resume .bar .track { height: 4px; background: var(--line); overflow: hidden; }
+.resume .bar .fill { height: 100%; background: var(--accent); }
+.resume .foot { margin-top: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 14.5px; font-weight: 500; }
+.resume .foot .next { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+
+.certs { display: grid; gap: 18px; margin-top: 34px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .certs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cert-card { padding: 26px 26px 22px; display: flex; flex-direction: column; }
+.cert-card h3 { margin-top: 14px; font-size: 1.3rem; line-height: 1.28; transition: color 0.35s var(--ease); }
+.cert-card:hover h3 { color: var(--accent); }
+.cert-card p { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
+.cert-card .foot { margin-top: 22px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 500; }
+
+.empty-note {
+  margin-top: 34px; border: 1px dashed #CBD2E1; background: var(--surface);
+  padding: 30px 26px; text-align: center; color: var(--muted); font-size: 15px;
+}
+.empty-note .btn { margin-top: 18px; }
+
+.name-form { margin-top: 20px; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.name-form .co-field { flex: 1 1 240px; }
+.name-form .btn { padding-block: 13px; }
+.name-form .ok { font-size: 13px; color: var(--accent); }
+
+.verify-card { max-width: 620px; margin-inline: auto; text-align: center; }
+.verify-card .seal {
+  width: 52px; height: 52px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--line); color: var(--accent); background: var(--accent-soft);
+}
+.verify-card .seal.bad { color: var(--danger); background: var(--danger-soft); }
+.verify-card h2 { margin-top: 18px; font-size: clamp(1.5rem, 2.6vw, 1.9rem); }
+.verify-card .who { margin-top: 22px; font-family: var(--display); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; }
+.verify-card .what { margin-top: 6px; color: var(--muted); font-size: 15.5px; }
+.verify-card .facts { text-align: left; }
+
+/* ---------- "could not save" message ---------- */
+.toast {
+  position: fixed; z-index: 60; left: 50%; bottom: 22px; transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px)); display: flex; align-items: flex-start; gap: 14px;
+  padding: 14px 16px 14px 18px; background: var(--surface); border: 1px solid var(--line);
+  border-left: 3px solid var(--danger); box-shadow: 0 12px 32px rgba(35, 41, 66, 0.14);
+  font-size: 14px; line-height: 1.5;
+}
+.toast span { flex: 1; }
+.toast button { font-size: 20px; line-height: 1; color: var(--muted); padding: 0 2px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .rv { opacity: 1; transform: none; }

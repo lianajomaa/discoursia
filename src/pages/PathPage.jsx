@@ -6,13 +6,13 @@
  *   <Route path="/students"      element={<PathPage audience="students" />} />
  *   <Route path="/professionals" element={<PathPage audience="professionals" />} />
  *
- * A third audience needs a new entry in `paths` (courses.js) and one route —
+ * A third audience needs a new entry in the "paths" site setting and one route —
  * no new page component.
  */
 
 import { Link, Navigate } from 'react-router-dom'
 import { ArrowRight, Briefcase, Check, GraduationCap, Layers } from 'lucide-react'
-import { getCoursesByAudience, getPath } from '../data/courses'
+import { useCatalog } from '../context/CatalogContext'
 import CourseCard from '../components/academy/CourseCard'
 import PageHead from '../components/academy/PageHead'
 import Reveal from '../components/academy/Reveal'
@@ -20,6 +20,7 @@ import SectionHead from '../components/academy/SectionHead'
 import markWhite from '../assets/mark-white.png'
 
 function PathPage({ audience }) {
+  const { getCoursesByAudience, getPath } = useCatalog()
   const path = getPath(audience)
   const audienceCourses = getCoursesByAudience(audience)
 

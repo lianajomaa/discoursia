@@ -5,14 +5,17 @@ import './index.css'
 import App from './App.jsx'
 import { ProgressProvider } from './context/ProgressContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
+import { CatalogProvider } from './context/CatalogContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <ProgressProvider>
-          <App />
-        </ProgressProvider>
+        <CatalogProvider>
+          <ProgressProvider>
+            <App />
+          </ProgressProvider>
+        </CatalogProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

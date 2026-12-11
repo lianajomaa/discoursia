@@ -1,8 +1,8 @@
 /**
- * SUBSCRIPTION PLANS
+ * SUBSCRIPTION PLANS: STARTING DATA
  * ---------------------------------------------------------------------------
- * Pricing shown on /courses. Edit names, prices and features here — nothing
- * else needs to change.
+ * Since phase 3 packages come from the database (plans table) and are edited
+ * there. This file only feeds supabase/seed.sql and the no-keys fallback.
  *
  * Feature lists are taken from the business model in the investor proposal:
  * Free (acquisition funnel) → Paid (full courses) → Premium (advanced paths
@@ -104,14 +104,4 @@ export const institutions = {
     'Employee training',
   ],
   cta: 'Talk to us',
-}
-
-export function getPlan(id) {
-  return plans.find((plan) => plan.id === id) || null
-}
-
-/** "Free" for a zero price, otherwise "3 KWD". */
-export function formatPrice(plan) {
-  if (!plan) return ''
-  return plan.price === 0 ? 'Free' : `${plan.price} ${currency}`
 }

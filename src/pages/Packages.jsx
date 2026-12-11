@@ -7,7 +7,7 @@
 
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Award, Building2, ShieldCheck } from 'lucide-react'
-import { plans, institutions } from '../data/plans'
+import { useCatalog } from '../context/CatalogContext'
 import PageHead from '../components/academy/PageHead'
 import Reveal from '../components/academy/Reveal'
 import SectionHead from '../components/academy/SectionHead'
@@ -35,6 +35,7 @@ const notes = [
 ]
 
 function Packages() {
+  const { plans, institutions } = useCatalog()
   return (
     <>
       <PageHead

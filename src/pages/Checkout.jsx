@@ -23,7 +23,7 @@
 
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Lock, Mail, CreditCard, ShieldCheck } from 'lucide-react'
-import { getPlan } from '../data/plans'
+import { useCatalog } from '../context/CatalogContext'
 import PageHead from '../components/academy/PageHead'
 
 /* KWD is a three-decimal currency — 1 dinar is 1000 fils. Showing 3.00 instead
@@ -44,6 +44,7 @@ function PreviewNotice() {
 
 function Checkout() {
   const { planId } = useParams()
+  const { getPlan } = useCatalog()
   const plan = getPlan(planId)
 
   /* unknown plan in the URL */

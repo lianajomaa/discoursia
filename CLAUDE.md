@@ -5,15 +5,15 @@ professional, classy, modern. Live at discoursia-sable.vercel.app
 (Vercel deploys on every push to main; repo lianajomaa/discoursia).
 
 ## Stack
-React 19, Vite, React Router 7, Tailwind v4. No backend yet: learner
-progress is in localStorage through src/context/ProgressContext.jsx,
-written so that moving to an API changes that one file.
+React 19, Vite, React Router 7, Tailwind v4, Supabase (see Backend).
 
 ## Structure
 - src/index.css: the design system (plain CSS classes). Element rules
   must stay inside `@layer base`, or they override Tailwind utilities.
-- src/data/courses.js and plans.js: single source of truth for courses
-  and packages. Lesson content fields are still empty.
+- src/data/courses.js and plans.js: starting data only. They feed
+  supabase/seed.sql and are the fallback when there are no Supabase keys.
+  The live catalogue comes from the database (src/context/CatalogContext.jsx).
+- src/lib/courseHelpers.js: getLessons, getLesson, getCourseStats, kwd() etc.
 - src/components/academy/: AcademyLayout (header, mobile menu, footer),
   PageHead (short navy banner), SectionHead (numbered section head, pass
   `to` to make it a link), Reveal (scroll fade-in), Tier (package card),
@@ -60,15 +60,26 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   the account menu (AccountMenu.jsx).
 - Email links use Supabase's default implicit flow on purpose, so a
   confirmation link opened on another device still works.
+- Phase 3 (catalogue and progress): useCatalog() loads courses, lessons,
+  quizzes and plans in the old shape (lesson/quiz `id` = key like
+  "pe-l1", database uuid = `dbId`; course `id` = uuid). CatalogGate wraps
+  the routes that need it. useProgress() keeps the old API on Supabase,
+  plus submitQuiz, subscription, hasAccess, canUnlock, unlockCourse.
+  Lesson text, questions, exercises, model answers and file links load per
+  page through src/lib/learning.js; "nothing returned" means locked and
+  shows LockedCourse. Quizzes are marked by submit_quiz; certificates come
+  from issue_certificate; /verify/:serial is public (verify_certificate).
+- Database changes after phase 1 go in supabase/updates/NNN-*.sql (run
+  once in the SQL Editor) and are also folded into schema.sql.
 
 ## Still to do
-- Supabase project, tables with row-level security, sign up, sign in,
-  forgot password, protected routes.
 - Admin dashboard in three groups: business (overview, students,
   enrolments, payments, certificates), content (courses, lessons,
   quizzes, resources), settings (packages, institutions).
 - A lesson editor, since most lessons have no content.
-- CertificatePage still shows the old "JS" mark instead of the logo.
+- The design-system class `.grid` (index.css) also paints Tailwind's
+  `grid` utility with a grey-blue background: visible on lesson, quiz and
+  exercise pages. Needs renaming without changing the marketing pages.
 - Terms and Privacy are placeholder drafts.
 - Contact page email should change to the new Discoursia address.
 - No link preview image for WhatsApp or LinkedIn.

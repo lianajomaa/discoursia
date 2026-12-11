@@ -2,24 +2,28 @@
  * FINAL ASSESSMENT  —  /courses/:slug/assessment
  * Specification section 12, "FINAL ASSESSMENT".
  *
- * Same quiz engine as the knowledge checks, but the score is stored as the
- * course's assessment result, which is the last item standing between the
- * learner and their certificate.
+ * Same quiz engine as the knowledge checks, marked by the database. Passing
+ * it is the last item standing between the learner and their certificate.
+ * It needs course access (a plan that has unlocked this course).
  */
 
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Award } from 'lucide-react'
-import { getCourse } from '../data/courses'
+import { getLessons } from '../lib/courseHelpers'
+import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import CourseSidebar from '../components/academy/CourseSidebar'
 import QuizBlock from '../components/academy/QuizBlock'
+import LockedCourse from '../components/academy/LockedCourse'
 
 function AssessmentPage() {
   const { slug } = useParams()
   const navigate = useNavigate()
 
+  const { getCourse } = useCatalog()
   const course = getCourse(slug)
-  const { saveAssessment, getAssessment, getCourseProgress, issueCertificate } = useProgress()
+  const { status, submitQuiz, getAssessment, getCourseProgress, isLessonComplete, hasAccess } =
+    useProgress()
 
   if (!course || !course.finalAssessment) {
     return (
@@ -42,21 +46,10 @@ function AssessmentPage() {
   const progress = getCourseProgress(course)
 
   // Lessons the learner still has open before the assessment counts for much.
-  const lessonsRemaining = progress.total - progress.completed - (result?.passed ? 0 : 1)
+  const lessonsRemaining = getLessons(course).filter((l) => !isLessonComplete(course.slug, l.id)).length
 
-  const finish = ({ score, total }) => {
-    saveAssessment(course.slug, {
-      score,
-      total,
-      passingScore: assessment.passingScore,
-    })
-  }
-
-  /* Issue the certificate if everything is now complete. */
-  const claimCertificate = () => {
-    const certificate = issueCertificate(course)
-    navigate(certificate ? `/certificate/${course.slug}` : `/courses/${course.slug}`)
-  }
+  // The certificate page asks the database to issue it.
+  const claimCertificate = () => navigate(`/certificate/${course.slug}`)
 
   return (
     <div className="px-8 py-10 md:px-12 md:py-14">
@@ -100,13 +93,20 @@ function AssessmentPage() {
           )}
 
           <div className="mt-8">
-            <QuizBlock
-              quiz={assessment}
-              passingScore={assessment.passingScore}
-              onFinish={finish}
-              continueLabel="Back to course"
-              onContinue={() => navigate(`/courses/${course.slug}`)}
-            />
+            {status === 'loading' ? (
+              <p className="text-[13px] text-navy/55">Loading…</p>
+            ) : !hasAccess(course.slug) ? (
+              <LockedCourse course={course} what="final assessment" />
+            ) : (
+              <QuizBlock
+                key={assessment.dbId}
+                quiz={assessment}
+                passingScore={assessment.passingScore}
+                onSubmit={(answers) => submitQuiz(course.slug, assessment.id, answers)}
+                continueLabel="Back to course"
+                onContinue={() => navigate(`/courses/${course.slug}`)}
+              />
+            )}
           </div>
 
           {/* certificate, once everything is done */}

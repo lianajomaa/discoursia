@@ -1,16 +1,14 @@
 /**
- * COURSE CONTENT
+ * COURSE CONTENT: STARTING DATA
  * ---------------------------------------------------------------------------
- * This file is the single source of truth for all course content.
+ * Since phase 3 the site reads courses from the Supabase database (see
+ * src/context/CatalogContext.jsx), and Jana edits them there.
  *
- * To add a new course later, append another object to the `courses` array.
- * No page or component needs to change — every page reads from this file.
- *
- * Fields left as '' or [] are intentional placeholders for Jana to fill in.
- * Nothing breaks while they are empty; the pages simply hide those blocks.
- *
- * When a backend is added, this file is replaced by an API response with the
- * exact same shape, and the rest of the app keeps working unchanged.
+ * This file is now only:
+ *   1. the source for supabase/seed.sql  (node scripts/build-seed.mjs), and
+ *   2. a fallback the site shows if the Supabase keys are missing.
+ * Editing it does NOT change the live site once the database is seeded.
+ * Helper functions moved to src/lib/courseHelpers.js.
  * ---------------------------------------------------------------------------
  *
  * SHAPE
@@ -526,72 +524,3 @@ export const courses = [
     },
   },
 ]
-
-/* ------------------------------------------------------------------ *
- * HELPERS
- * Used by the pages so no component has to walk the data structure.
- * ------------------------------------------------------------------ */
-
-export function getCourse(slug) {
-  return courses.find((c) => c.slug === slug) || null
-}
-
-export function getCoursesByAudience(audience) {
-  return courses.filter((c) => c.audience === audience)
-}
-
-export function getPath(id) {
-  return paths.find((p) => p.id === id) || null
-}
-
-/** Every lesson in a course, flattened in order, each tagged with its module. */
-export function getLessons(course) {
-  if (!course) return []
-  return course.modules.flatMap((module) =>
-    module.lessons.map((lesson) => ({
-      ...lesson,
-      moduleId: module.id,
-      moduleTitle: module.title,
-    }))
-  )
-}
-
-export function getLesson(course, lessonId) {
-  return getLessons(course).find((l) => l.id === lessonId) || null
-}
-
-/** The lesson before and after a given lesson, for prev/next navigation. */
-export function getLessonNeighbours(course, lessonId) {
-  const lessons = getLessons(course)
-  const index = lessons.findIndex((l) => l.id === lessonId)
-  if (index === -1) return { previous: null, next: null, index: -1, total: lessons.length }
-  return {
-    previous: index > 0 ? lessons[index - 1] : null,
-    next: index < lessons.length - 1 ? lessons[index + 1] : null,
-    index,
-    total: lessons.length,
-  }
-}
-
-/** Course statistics, derived rather than hardcoded, so they stay accurate. */
-export function getCourseStats(course) {
-  if (!course) return { lessons: 0, quizzes: 0, exercises: 0, modules: 0 }
-  const lessons = getLessons(course)
-  return {
-    modules: course.modules.length,
-    lessons: lessons.length,
-    // knowledge checks + the final assessment
-    quizzes: lessons.filter((l) => l.quiz).length + (course.finalAssessment ? 1 : 0),
-    exercises: lessons.filter((l) => l.exercise).length,
-  }
-}
-
-/** Total of everything a learner must complete — used for progress percentage. */
-export function getCompletableItems(course) {
-  if (!course) return []
-  const items = getLessons(course).map((l) => ({ type: 'lesson', id: l.id }))
-  if (course.finalAssessment) {
-    items.push({ type: 'assessment', id: course.finalAssessment.id })
-  }
-  return items
-}

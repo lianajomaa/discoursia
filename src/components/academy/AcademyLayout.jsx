@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../../context/AuthContext'
+import { useProgress } from '../../context/ProgressContext'
 import AccountMenu, { displayName } from './AccountMenu'
 
 import markWhite from '../../assets/mark-white.png'
@@ -57,6 +58,7 @@ function SiteLayout() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { configured, user, profile, isAdmin, signOut } = useAuth()
+  const { syncError, clearSyncError } = useProgress()
 
   // "Sign in" brings people back to the page they were on.
   const signInPath =
@@ -192,6 +194,15 @@ function SiteLayout() {
       <main>
         <Outlet />
       </main>
+
+      {syncError ? (
+        <div className="toast" role="alert">
+          <span>{syncError}</span>
+          <button type="button" onClick={clearSyncError} aria-label="Dismiss">
+            &times;
+          </button>
+        </div>
+      ) : null}
 
       <footer className="site-footer">
         <div className="wrap">
