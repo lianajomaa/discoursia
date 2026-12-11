@@ -10,13 +10,15 @@ import { Download } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { resourceDownloadUrl } from '../../lib/learning'
 
-function ResourceLink({ resource, className = '' }) {
+// noteClassName: style for "Coming soon" and errors (the lesson pages pass
+// their own; the course page keeps the original look)
+function ResourceLink({ resource, className = '', noteClassName = 'text-[12px] text-navy/45' }) {
   const { user } = useAuth()
   const { pathname } = useLocation()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  if (!resource.file) return <span className="text-[12px] text-navy/45">Coming soon</span>
+  if (!resource.file) return <span className={noteClassName}>Coming soon</span>
 
   if (!user) {
     return (
@@ -41,12 +43,12 @@ function ResourceLink({ resource, className = '' }) {
   }
 
   return (
-    <span className="inline-flex flex-col items-start gap-1">
+    <span className={noteClassName === 'text-[12px] text-navy/45' ? 'inline-flex flex-col items-start gap-1' : 'res-wrap'}>
       <button type="button" onClick={download} disabled={busy} className={className}>
         <Download size={14} aria-hidden="true" />
         {busy ? 'Preparing…' : `Download ${resource.type}`}
       </button>
-      {error ? <span className="text-[12px] text-navy/55">{error}</span> : null}
+      {error ? <span className={noteClassName === 'text-[12px] text-navy/45' ? 'text-[12px] text-navy/55' : noteClassName}>{error}</span> : null}
     </span>
   )
 }

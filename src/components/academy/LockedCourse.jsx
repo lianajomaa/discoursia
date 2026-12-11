@@ -44,65 +44,54 @@ function LockedCourse({ course, what = 'lesson', onUnlocked }) {
   }
 
   return (
-    <section className="max-w-2xl rounded-xl border border-navy/20 bg-baby/40 p-6 md:p-8">
-      <Lock size={22} className="text-navy" aria-hidden="true" />
-      <h2 className="mt-3 font-serif text-2xl font-medium text-navy">
-        This {what} is part of a paid plan
-      </h2>
+    <section className="locked">
+      <span className="locked-ic" aria-hidden="true">
+        <Lock size={20} />
+      </span>
+      <h2>This {what} is part of a paid plan</h2>
 
       {ok && subscription ? (
         <>
-          <p className="mt-2 text-sm leading-relaxed text-navy/80">
-            Your <strong className="font-medium text-navy">{subscription.planName}</strong> plan can
-            open <strong className="font-medium text-navy">{course.title}</strong>.
+          <p>
+            Your <strong>{subscription.planName}</strong> plan can open <strong>{course.title}</strong>.
             {limit != null
               ? ` You have used ${unlockedSlugs.length} of ${limit} course${limit === 1 ? '' : 's'}.`
               : ' It includes every course.'}
           </p>
           {limit != null ? (
-            <p className="mt-2 text-[13px] text-navy/65">
-              Once unlocked, a course stays part of your plan. This cannot be swapped later.
-            </p>
+            <p className="locked-small">Once unlocked, a course stays part of your plan. It cannot be swapped later.</p>
           ) : null}
           {error ? (
-            <p className="mt-4 text-[13px] text-navy" role="alert">
+            <p className="locked-error" role="alert">
               {error}
             </p>
           ) : null}
-          <button
-            onClick={unlock}
-            disabled={busy}
-            className="mt-5 rounded-md bg-navy px-5 py-2.5 text-sm font-medium text-white transition hover:bg-navy/90 disabled:opacity-50"
-          >
-            {busy ? 'Unlocking…' : 'Unlock this course'}
-          </button>
+          <div className="locked-actions">
+            <button type="button" onClick={unlock} disabled={busy} className="btn btn--solid">
+              {busy ? 'Unlocking…' : 'Unlock this course'}
+            </button>
+          </div>
         </>
       ) : (
         <>
-          <p className="mt-2 text-sm leading-relaxed text-navy/80">
+          <p>
             {reason === 'limit'
               ? `Your ${subscription?.planName} plan's ${limit} course${limit === 1 ? ' is' : 's are'} already in use. A larger package opens this one too.`
-              : 'Choose a package to open every lesson, quiz, exercise and the certificate in this course.'}
+              : 'Choose a package to open every lesson, check, exercise and the certificate in this course.'}
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-4">
-            <Link
-              to="/packages"
-              className="rounded-md bg-navy px-5 py-2.5 text-sm font-medium text-white transition hover:bg-navy/90"
-            >
-              See packages
+          <div className="locked-actions">
+            <Link to="/packages" className="btn btn--solid">
+              See packages<span className="arw">&rarr;</span>
             </Link>
             {preview ? (
-              <Link
-                to={`/courses/${course.slug}/lessons/${preview.id}`}
-                className="text-[13px] text-navy/75 hover:underline"
-              >
-                Try the free lesson: {preview.title}
+              <Link to={`/courses/${course.slug}/lessons/${preview.id}`} className="btn btn--ghost">
+                Try the free lesson
               </Link>
             ) : null}
           </div>
-          <p className="mt-5 text-[12px] leading-relaxed text-navy/60">
-            Online payment is coming soon. Until then, <Link to="/contact" className="underline">contact us</Link>{' '}
-            and we will open your package for you.
+          <p className="locked-small">
+            Online payment is coming soon. Until then, <Link to="/contact">contact us</Link> and we will open your
+            package for you.
           </p>
         </>
       )}

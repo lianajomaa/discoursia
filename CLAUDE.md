@@ -18,8 +18,10 @@ React 19, Vite, React Router 7, Tailwind v4, Supabase (see Backend).
   PageHead (short navy banner), SectionHead (numbered section head, pass
   `to` to make it a link), Reveal (scroll fade-in), Tier (package card),
   Explorer (list + live panel), Rotator, CountUp, CourseCard.
-- src/pages/: marketing pages and /dashboard use the design system; lesson,
-  quiz, exercise and certificate pages are still Tailwind (upgrade part 2).
+- src/pages/: every page uses the design system (admin uses .adm-* classes).
+  Lessons, exercise and final assessment sit in src/components/learn/
+  LearnLayout (slim navy LearnBar, no site header); /certificate stays in
+  the normal site layout.
 
 ## Design rules
 - Navy (#232942) only in the header, the short banner, and the closing
@@ -88,6 +90,15 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
 - Student portal (upgrade part 1): Dashboard.jsx, src/lib/portal.js
   (my_learning_stats, weekly goal), Progress.jsx (rings and bars that draw in),
   useInView.js. Update 002 adds profiles.weekly_goal and my_learning_stats().
+- Lesson experience (upgrade part 2): src/components/learn/ (LearnBar,
+  CourseContent with a phone panel, VideoStage, KnowledgeCheck,
+  AssessmentQuiz, NotesPanel, Celebration) and src/lib/lessonTools.js.
+  Update 003 adds lesson_notes (writer only, no admin access on purpose),
+  lesson_views (written only by record_lesson_view), knowledge_answers +
+  check_knowledge_answer (one question at a time, first choice counts,
+  saved as a quiz attempt when the round ends). submit_quiz returns no
+  per-question marks for the final assessment. The old /quiz address
+  redirects to the lesson's Knowledge check tab.
 - Database changes after phase 1 go in supabase/updates/NNN-*.sql (run
   once in the SQL Editor) and are also folded into schema.sql.
 

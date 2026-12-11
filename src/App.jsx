@@ -41,6 +41,7 @@ import SiteSettings from './pages/admin/SiteSettings'
 import Admins from './pages/admin/Admins'
 import VerifyPage from './pages/VerifyPage'
 import CatalogGate from './components/CatalogGate'
+import LearnLayout from './components/learn/LearnLayout'
 
 /**
  * Standalone learning platform.
@@ -52,6 +53,17 @@ import CatalogGate from './components/CatalogGate'
 function App() {
   return (
     <Routes>
+      {/* Learning pages: the slim lesson bar instead of the site header. */}
+      <Route element={<LearnLayout />}>
+        <Route element={<RequireAuth />}>
+          <Route element={<CatalogGate />}>
+            <Route path="/courses/:slug/lessons/:lessonId" element={<LessonPage />} />
+            <Route path="/courses/:slug/lessons/:lessonId/exercise" element={<ExercisePage />} />
+            <Route path="/courses/:slug/assessment" element={<AssessmentPage />} />
+          </Route>
+        </Route>
+      </Route>
+
       <Route element={<AcademyLayout />}>
         <Route path="/" element={<AcademyHome />} />
 
@@ -69,10 +81,7 @@ function App() {
         {/* Lessons and personal pages need an account; visitors browse the rest. */}
         <Route element={<RequireAuth />}>
           <Route element={<CatalogGate />}>
-            <Route path="/courses/:slug/lessons/:lessonId" element={<LessonPage />} />
             <Route path="/courses/:slug/lessons/:lessonId/quiz" element={<QuizPage />} />
-            <Route path="/courses/:slug/lessons/:lessonId/exercise" element={<ExercisePage />} />
-            <Route path="/courses/:slug/assessment" element={<AssessmentPage />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/certificate/:slug" element={<CertificatePage />} />
           </Route>

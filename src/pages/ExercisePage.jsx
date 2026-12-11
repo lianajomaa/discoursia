@@ -1,268 +1,218 @@
 /**
- * PRACTICAL EXERCISE PAGE  —  /courses/:slug/lessons/:lessonId/exercise
- * Specification section 15.
+ * PRACTICAL EXERCISE  —  /courses/:slug/lessons/:lessonId/exercise
  *
- * "The objective is to make the learner do something, not just watch."
- *
- * The learner writes a response, submits it, and only then sees the model
- * answer — showing it earlier would defeat the point of the exercise. The
- * database enforces that: it hands out the model answer only after their
- * own response is saved. Returning to the page brings the response back.
+ * The student writes a response, submits it, and only then sees the model
+ * answer. The database enforces that: it hands out the model answer only
+ * after their own response is saved. Returning brings the response back.
  */
 
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowRight, Check } from 'lucide-react'
-import { getLesson, getLessonNeighbours } from '../lib/courseHelpers'
+import { ArrowLeft, Check } from 'lucide-react'
+import { getLesson, getLessonNeighbours, questionCount } from '../lib/courseHelpers'
 import { useExercise, useExerciseSolution } from '../lib/learning'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
-import CourseSidebar from '../components/academy/CourseSidebar'
 import LockedCourse from '../components/academy/LockedCourse'
+import LearnBar from '../components/learn/LearnBar'
+import CourseContent from '../components/learn/CourseContent'
+import NotFoundPanel from '../components/learn/NotFoundPanel'
+
+const longDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
 function ExercisePage() {
   const { slug, lessonId } = useParams()
   const navigate = useNavigate()
-
   const { getCourse } = useCatalog()
   const course = getCourse(slug)
   const lesson = course ? getLesson(course, lessonId) : null
   const outline = lesson?.exercise || null
 
-  const { saveExercise, getExercise, completeLesson } = useProgress()
+  const { saveExercise, getExercise, completeLesson, getAssessment } = useProgress()
   const brief = useExercise(outline?.dbId)
   const saved = outline && course ? getExercise(course.slug, outline.id) : null
   const solution = useExerciseSolution(outline?.dbId, saved?.submittedAt)
 
-  // Start from whatever the learner wrote last time (it may arrive a moment
-  // after the page opens), until they start typing.
   const [draft, setDraft] = useState(null)
   const response = draft ?? saved?.response ?? ''
   const submitted = Boolean(saved)
   const [busy, setBusy] = useState(false)
   const [saveError, setSaveError] = useState('')
-  const [justSaved, setJustSaved] = useState(false)
 
-  const exercise = outline
-    ? {
-        ...outline,
-        scenario: brief.data?.scenario || '',
-        task: brief.data?.task || '',
-        modelAnswer: solution.data?.modelAnswer || '',
-        keyConsiderations: solution.data?.keyConsiderations || [],
-      }
-    : null
-
-  if (!course || !lesson || !exercise) {
+  if (!course || !lesson || !outline) {
     return (
-      <section className="px-8 py-24 md:px-12">
-        <div className="mx-auto max-w-5xl">
-          <h1 className="font-serif text-3xl font-medium text-navy">Exercise not found</h1>
-          <p className="mt-3 text-sm text-navy/70">
-            This lesson doesn&apos;t have a practical exercise.
-          </p>
-          <Link
-            to={course ? `/courses/${course.slug}` : '/courses'}
-            className="mt-6 inline-block rounded-md bg-navy px-5 py-2.5 text-sm font-medium text-white"
-          >
-            Back to course
-          </Link>
-        </div>
-      </section>
+      <NotFoundPanel
+        title="Exercise not found"
+        text="This lesson does not have a practical exercise."
+        to={course ? `/courses/${course.slug}` : '/courses'}
+        cta="Back to the course"
+      />
     )
   }
 
   const { next } = getLessonNeighbours(course, lesson.id)
+  const lessonPath = `/courses/${course.slug}/lessons/${lesson.id}`
+  const final = course.finalAssessment && questionCount(course.finalAssessment) > 0
+  const dirty = draft !== null && draft.trim() !== (saved?.response || '')
 
-  const submit = async () => {
+  const submit = async (event) => {
+    event.preventDefault()
     if (!response.trim()) return
     setBusy(true)
     setSaveError('')
-    const { error } = await saveExercise(course.slug, exercise.id, response.trim())
+    const { error } = await saveExercise(course.slug, outline.id, response.trim())
     setBusy(false)
     if (error) {
       setSaveError('Your response could not be saved. Please try again.')
       return
     }
     setDraft(null)
-    setJustSaved(true)
-    window.setTimeout(() => setJustSaved(false), 2500)
-  }
-
-  if (brief.status === 'locked' || brief.status === 'loading' || brief.status === 'error') {
-    return (
-      <div className="px-8 py-10 md:px-12 md:py-14">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[260px_1fr] lg:gap-14">
-          <CourseSidebar course={course} currentLessonId={lesson.id} />
-          <article className="min-w-0 max-w-2xl">
-            <p className="text-[11px] tracking-[0.18em] text-navy/50">PRACTICAL EXERCISE</p>
-            <h1 className="mt-2 font-serif text-3xl font-medium leading-tight tracking-tight text-navy md:text-4xl">
-              {exercise.title}
-            </h1>
-            <div className="mt-8">
-              {brief.status === 'locked' ? (
-                <LockedCourse course={course} what="exercise" onUnlocked={brief.reload} />
-              ) : brief.status === 'error' ? (
-                <button onClick={brief.reload} className="border-b border-navy pb-0.5 text-sm font-medium text-navy">
-                  Could not load. Try again
-                </button>
-              ) : (
-                <p className="text-[13px] text-navy/55">Loading…</p>
-              )}
-            </div>
-          </article>
-        </div>
-      </div>
-    )
   }
 
   const continueOn = () => {
     completeLesson(course.slug, lesson.id)
-    navigate(
-      next
-        ? `/courses/${course.slug}/lessons/${next.id}`
-        : `/courses/${course.slug}/assessment`
-    )
+    if (next) navigate(`/courses/${course.slug}/lessons/${next.id}`)
+    else if (final && !getAssessment(course.slug)?.passed) navigate(`/courses/${course.slug}/assessment`)
+    else navigate(lessonPath)
   }
 
-  const hasFeedback =
-    Boolean(exercise.modelAnswer) || exercise.keyConsiderations.length > 0
+  const modelAnswer = solution.data?.modelAnswer || ''
+  const considerations = solution.data?.keyConsiderations || []
 
   return (
-    <div className="px-8 py-10 md:px-12 md:py-14">
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[260px_1fr] lg:gap-14">
-
-        <CourseSidebar course={course} currentLessonId={lesson.id} />
-
-        <article className="min-w-0 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-x-2 text-[12px] text-navy/55">
-            <Link to={`/courses/${course.slug}`} className="hover:underline">
-              {course.title}
-            </Link>
-            <span aria-hidden="true">·</span>
-            <Link
-              to={`/courses/${course.slug}/lessons/${lesson.id}`}
-              className="hover:underline"
-            >
-              {lesson.title}
-            </Link>
+    <>
+      <LearnBar course={course} exitLabel="Exit exercise" />
+      <div className="lp">
+        <main className="lp-main" id="lesson-main">
+          <Link to={lessonPath} className="lp-backlink">
+            <ArrowLeft size={15} aria-hidden="true" /> Back to the lesson: {lesson.title}
+          </Link>
+          <div className="lp-head">
+            <p className="lp-module">Practical exercise</p>
+            <h1>{outline.title}</h1>
+            <p className="lp-meta">
+              <span>{lesson.moduleTitle}</span>
+              {submitted ? (
+                <span className="lp-done">
+                  <Check size={13} strokeWidth={3} aria-hidden="true" /> Submitted {longDate(saved.submittedAt)}
+                </span>
+              ) : null}
+            </p>
           </div>
 
-          <p className="mt-5 text-[11px] tracking-[0.18em] text-navy/50">PRACTICAL EXERCISE</p>
-          <h1 className="mt-2 font-serif text-3xl font-medium leading-tight tracking-tight text-navy md:text-4xl">
-            {exercise.title}
-          </h1>
-
-          {/* scenario */}
-          <section className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-5 md:p-6">
-            <h2 className="text-sm font-medium text-navy">Scenario</h2>
-            <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-navy/80">
-              {exercise.scenario || 'A realistic scenario for this exercise is being written.'}
-            </p>
-          </section>
-
-          {/* task */}
-          <section className="mt-6">
-            <h2 className="text-sm font-medium text-navy">Your task</h2>
-            <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-navy/80">
-              {exercise.task || 'Instructions for this exercise are being written.'}
-            </p>
-          </section>
-
-          {/* response */}
-          <section className="mt-8">
-            <label htmlFor="exercise-response" className="text-sm font-medium text-navy">
-              Your response
-            </label>
-
-            <textarea
-              id="exercise-response"
-              value={response}
-              onChange={(event) => setDraft(event.target.value)}
-              maxLength={20000}
-              rows={10}
-              placeholder="Write your answer here…"
-              className="mt-3 w-full resize-y rounded-xl border border-slate-200 bg-white p-4 text-sm leading-relaxed text-navy outline-none transition focus:border-navy"
-            />
-
-            <div className="mt-4 flex flex-wrap items-center gap-4">
-              <button
-                onClick={submit}
-                disabled={!response.trim() || busy}
-                className="rounded-md bg-navy px-5 py-2.5 text-sm font-medium text-white transition hover:bg-navy/90 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {busy ? 'Saving…' : submitted ? 'Save Changes' : 'Submit Exercise'}
+          {brief.status === 'locked' ? <LockedCourse course={course} what="exercise" onUnlocked={brief.reload} /> : null}
+          {brief.status === 'loading' ? <div className="kc kc-note">Loading the exercise…</div> : null}
+          {brief.status === 'error' ? (
+            <div className="kc kc-note">
+              The exercise could not be loaded.{' '}
+              <button type="button" className="link-btn" onClick={brief.reload}>
+                Try again
               </button>
-
-              {submitted && draft === null && (
-                <span className="inline-flex items-center gap-1.5 text-[13px] text-navy/70">
-                  <Check size={14} aria-hidden="true" /> {justSaved ? 'Saved just now' : 'Saved'}
-                </span>
-              )}
-              {saveError && (
-                <span className="text-[13px] text-navy" role="alert">
-                  {saveError}
-                </span>
-              )}
             </div>
-          </section>
+          ) : null}
 
-          {/* feedback, only after submitting */}
-          {submitted && (
-            <section className="mt-10">
-              <h2 className="font-serif text-2xl font-medium text-navy">Model Answer</h2>
+          {brief.status === 'ready' ? (
+            <>
+              <section className="ex-brief">
+                <div className="ex-block">
+                  <h2>The situation</h2>
+                  <p>{brief.data.scenario || 'The scenario for this exercise is being written.'}</p>
+                </div>
+                <div className="ex-block">
+                  <h2>Your task</h2>
+                  <p>{brief.data.task || 'The instructions for this exercise are being written.'}</p>
+                </div>
+              </section>
 
-              {solution.status === 'loading' ? (
-                <p className="mt-4 text-[13px] text-navy/55">Loading the model answer…</p>
-              ) : hasFeedback ? (
-                <>
-                  {exercise.modelAnswer && (
-                    <div className="mt-4 rounded-xl border border-navy/20 bg-baby/40 p-5 md:p-6">
-                      <p className="whitespace-pre-line text-[13px] leading-relaxed text-navy/85">
-                        {exercise.modelAnswer}
-                      </p>
+              <form className="ex-form" onSubmit={submit}>
+                <label htmlFor="exercise-response">Your response</label>
+                <textarea
+                  id="exercise-response"
+                  className="notes-box"
+                  value={response}
+                  onChange={(e) => setDraft(e.target.value)}
+                  maxLength={20000}
+                  rows={11}
+                  placeholder="Write your answer here…"
+                />
+                <div className="notes-foot">
+                  <span className="notes-status" role="status" aria-live="polite">
+                    {saveError ? (
+                      <span className="kc-error">{saveError}</span>
+                    ) : submitted && !dirty ? (
+                      <>
+                        <Check size={14} aria-hidden="true" /> Saved
+                      </>
+                    ) : dirty && submitted ? (
+                      'You have changes that are not saved'
+                    ) : (
+                      `${response.trim().length} characters`
+                    )}
+                  </span>
+                  <button type="submit" className="btn btn--solid" disabled={!response.trim() || busy || (submitted && !dirty)}>
+                    {busy ? 'Saving…' : submitted ? 'Save changes' : 'Submit my response'}
+                  </button>
+                </div>
+              </form>
+
+              {submitted ? (
+                <section className="ex-answer" aria-labelledby="model-answer">
+                  <h2 id="model-answer">Compare with the model answer</h2>
+                  {solution.status === 'loading' ? (
+                    <p className="notes-msg">Loading the model answer…</p>
+                  ) : modelAnswer || considerations.length ? (
+                    <>
+                      {modelAnswer ? <div className="ex-model">{modelAnswer}</div> : null}
+                      {considerations.length ? (
+                        <div className="lov-take">
+                          <h3>Key considerations</h3>
+                          <ul>
+                            {considerations.map((point) => (
+                              <li key={point}>
+                                <Check size={15} strokeWidth={2.5} aria-hidden="true" />
+                                {point}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+                    </>
+                  ) : (
+                    <div className="pt-empty">
+                      <p>A model answer for this exercise is being written. Your response is saved.</p>
                     </div>
                   )}
-
-                  {exercise.keyConsiderations.length > 0 && (
-                    <div className="mt-6">
-                      <h3 className="text-sm font-medium text-navy">Key considerations</h3>
-                      <ul className="mt-3 space-y-2">
-                        {exercise.keyConsiderations.map((point) => (
-                          <li
-                            key={point}
-                            className="flex gap-2.5 text-[13px] leading-relaxed text-navy/80"
-                          >
-                            <Check
-                              size={15}
-                              className="mt-0.5 flex-shrink-0 text-navy"
-                              aria-hidden="true"
-                            />
-                            {point}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </>
+                </section>
               ) : (
-                <p className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-[13px] text-navy/60">
-                  A model answer for this exercise is being written. Your response has been saved.
-                </p>
+                <div className="ex-wait">
+                  <span aria-hidden="true">?</span>
+                  <p>The model answer appears here once you submit your own. Give it a real try first: that is where the learning happens.</p>
+                </div>
               )}
+            </>
+          ) : null}
 
-              <button
-                onClick={continueOn}
-                className="mt-8 inline-flex items-center gap-2 rounded-md bg-navy px-5 py-2.5 text-sm font-medium text-white transition hover:bg-navy/90"
-              >
-                {next ? `Next: ${next.title}` : 'Go to Final Assessment'}
-                <ArrowRight size={15} aria-hidden="true" />
+          <nav className="lp-foot" aria-label="Exercise navigation">
+            <Link to={lessonPath} className="btn btn--ghost lp-prev">
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>
+                <small>Back</small>
+                {lesson.title}
+              </span>
+            </Link>
+            {submitted ? (
+              <button type="button" className="btn btn--solid" onClick={continueOn}>
+                {next ? 'Next lesson' : final ? 'Go to the final assessment' : 'Back to the lesson'}
+                <span className="arw">&rarr;</span>
               </button>
-            </section>
-          )}
-        </article>
+            ) : (
+              <span />
+            )}
+          </nav>
+        </main>
+        <CourseContent course={course} currentLessonId={lesson.id} />
       </div>
-    </div>
+    </>
   )
 }
 

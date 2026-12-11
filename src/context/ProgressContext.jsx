@@ -358,6 +358,41 @@ export function ProgressProvider({ children }) {
     [findQuiz, update]
   )
 
+  /**
+   * One knowledge-check answer at a time (check_knowledge_answer). Returns
+   * { data, error }; data has is_correct, explanation, first_try,
+   * counted_correct, and result (score etc.) once the last question of the
+   * round is answered. The first choice per question is what counts.
+   */
+  const checkKnowledgeAnswer = useCallback(
+    async (slug, quizKey, questionId, chosenIndex) => {
+      const quiz = findQuiz(slug, quizKey)
+      if (!quiz) return { data: null, error: new Error('quiz_not_found') }
+      const { data: answer, error } = await supabase.rpc('check_knowledge_answer', {
+        p_question_id: questionId,
+        p_chosen_index: chosenIndex,
+      })
+      if (error) return { data: null, error }
+      const result = answer?.result
+      if (result) {
+        update((d) => ({
+          attempts: new Map(d.attempts).set(
+            quiz.dbId,
+            better(d.attempts.get(quiz.dbId), {
+              score: result.score,
+              total: result.total,
+              percentage: result.percentage,
+              passed: result.passed,
+              answeredAt: new Date().toISOString(),
+            })
+          ),
+        }))
+      }
+      return { data: answer, error: null }
+    },
+    [findQuiz, update]
+  )
+
   const getQuizScore = useCallback(
     (slug, quizKey) => {
       const quiz = findQuiz(slug, quizKey)
@@ -570,6 +605,7 @@ export function ProgressProvider({ children }) {
       uncompleteLesson,
       isLessonComplete,
       submitQuiz,
+      checkKnowledgeAnswer,
       getQuizScore,
       getAssessment,
       saveExercise,
@@ -586,7 +622,7 @@ export function ProgressProvider({ children }) {
     [
       catalogReady, status, mine, store.error, reload, syncError, learner, setLearnerName,
       certificates, enrolledSlugs, enroll, isEnrolled, visitLesson, completeLesson,
-      uncompleteLesson, isLessonComplete, submitQuiz, getQuizScore, getAssessment,
+      uncompleteLesson, isLessonComplete, submitQuiz, checkKnowledgeAnswer, getQuizScore, getAssessment,
       saveExercise, getExercise, getCourseProgress, subscription, unlockedSlugs, hasAccess,
       canUnlock, unlockCourse, issueCertificate, getCertificate,
     ]

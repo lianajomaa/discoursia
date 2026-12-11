@@ -603,8 +603,9 @@ $$;
 -- Mark a quiz inside the database and save the attempt.
 -- p_answers is either an array of chosen option numbers in question order
 -- ([0, 2, 1]) or an object keyed by question id ({"<uuid>": 2}).
--- Correct answers are only returned AFTER the attempt is saved: always for
--- a knowledge check, and for the final assessment only once it is passed.
+-- A knowledge check returns every question's mark, the right answer and
+-- the explanation. The FINAL ASSESSMENT returns only the score: saying
+-- which questions were wrong would let answers be found by guessing.
 create or replace function public.submit_quiz(p_quiz_id uuid, p_answers jsonb)
 returns jsonb
 language plpgsql
@@ -618,13 +619,11 @@ declare
   v_score    integer := 0;
   v_pct      integer;
   v_passed   boolean;
-  v_reveal   boolean;
   v_answer   jsonb;
   v_chosen   integer;
   v_correct  boolean;
   v_saved    jsonb := '[]'::jsonb;
   v_marks    jsonb := '[]'::jsonb;
-  v_results  jsonb := '[]'::jsonb;
   v_attempt  uuid;
   r          record;
 begin
@@ -676,17 +675,10 @@ begin
 
   v_pct    := round(v_score * 100.0 / v_total);
   v_passed := v_pct >= v_quiz.passing_score;
-  v_reveal := v_quiz.kind = 'knowledge_check' or v_passed;
 
   insert into public.quiz_attempts (user_id, quiz_id, answers, score, total, percentage, passed)
   values (v_uid, p_quiz_id, v_saved, v_score, v_total, v_pct, v_passed)
   returning id into v_attempt;
-
-  select coalesce(jsonb_agg(
-           case when v_reveal then m
-                else m - 'correct_index' - 'explanation' end), '[]'::jsonb)
-    into v_results
-  from jsonb_array_elements(v_marks) as m;
 
   return jsonb_build_object(
     'attempt_id', v_attempt,
@@ -695,7 +687,7 @@ begin
     'percentage', v_pct,
     'passing_score', v_quiz.passing_score,
     'passed', v_passed,
-    'results', v_results
+    'results', case when v_quiz.kind = 'knowledge_check' then v_marks else '[]'::jsonb end
   );
 end;
 $$;
@@ -1480,6 +1472,227 @@ create policy "student: read own certificates" on public.certificates
   using (user_id = (select auth.uid()));
 
 
+-- ---------------------------------------------------------------------
+-- Lesson experience (update 003): notes, views, one-at-a-time checks
+-- ---------------------------------------------------------------------
+
+create table if not exists public.lesson_notes (
+  user_id     uuid not null references public.profiles (id) on delete cascade,
+  lesson_id   uuid not null references public.lessons (id) on delete cascade,
+  body        text not null default '' check (char_length(body) <= 20000),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  primary key (user_id, lesson_id)
+);
+
+create table if not exists public.lesson_views (
+  user_id          uuid not null references public.profiles (id) on delete cascade,
+  lesson_id        uuid not null references public.lessons (id) on delete cascade,
+  first_opened_at  timestamptz not null default now(),
+  last_opened_at   timestamptz not null default now(),
+  open_count       integer not null default 1 check (open_count >= 1),
+  primary key (user_id, lesson_id)
+);
+create index if not exists lesson_views_lesson_idx on public.lesson_views (lesson_id);
+
+-- The first choice for each question in the round being taken now.
+-- Cleared when the round is finished and saved as a quiz attempt.
+create table if not exists public.knowledge_answers (
+  user_id       uuid not null references public.profiles (id) on delete cascade,
+  question_id   uuid not null references public.quiz_questions (id) on delete cascade,
+  quiz_id       uuid not null references public.quizzes (id) on delete cascade,
+  chosen_index  integer not null check (chosen_index between 0 and 9),
+  is_correct    boolean not null,
+  created_at    timestamptz not null default now(),
+  primary key (user_id, question_id)
+);
+create index if not exists knowledge_answers_quiz_idx on public.knowledge_answers (user_id, quiz_id);
+
+alter table public.lesson_notes      enable row level security;
+alter table public.lesson_views      enable row level security;
+alter table public.knowledge_answers enable row level security;
+
+drop trigger if exists set_updated_at on public.lesson_notes;
+create trigger set_updated_at before update on public.lesson_notes
+  for each row execute function public.set_updated_at();
+
+-- notes: the writer only. No admin policy, on purpose.
+drop policy if exists "student: read own notes" on public.lesson_notes;
+create policy "student: read own notes" on public.lesson_notes
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "student: write a note" on public.lesson_notes;
+create policy "student: write a note" on public.lesson_notes
+  for insert to authenticated
+  with check (user_id = (select auth.uid()) and public.can_read_lesson(lesson_id));
+
+drop policy if exists "student: edit own note" on public.lesson_notes;
+create policy "student: edit own note" on public.lesson_notes
+  for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+drop policy if exists "student: delete own note" on public.lesson_notes;
+create policy "student: delete own note" on public.lesson_notes
+  for delete to authenticated
+  using (user_id = (select auth.uid()));
+
+-- views: students read their own; admins read all; nobody writes directly
+drop policy if exists "student: read own views" on public.lesson_views;
+create policy "student: read own views" on public.lesson_views
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "admin: read" on public.lesson_views;
+create policy "admin: read" on public.lesson_views
+  for select to authenticated
+  using ((select public.is_admin()));
+
+-- knowledge answers: students read their own; admins read all; nobody writes directly
+drop policy if exists "student: read own answers" on public.knowledge_answers;
+create policy "student: read own answers" on public.knowledge_answers
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "admin: read" on public.knowledge_answers;
+create policy "admin: read" on public.knowledge_answers
+  for select to authenticated
+  using ((select public.is_admin()));
+
+-- Records that the signed-in student opened a lesson. Opening it again
+-- within 10 minutes does not add to the count (a refresh is not a visit).
+create or replace function public.record_lesson_view(p_lesson_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then
+    raise exception 'sign_in_required' using errcode = '42501';
+  end if;
+  if not public.can_read_lesson(p_lesson_id) then
+    raise exception 'no_access' using errcode = '42501';
+  end if;
+
+  insert into public.lesson_views as v (user_id, lesson_id)
+  values (v_uid, p_lesson_id)
+  on conflict (user_id, lesson_id) do update
+    set open_count = v.open_count
+                     + case when v.last_opened_at < now() - interval '10 minutes' then 1 else 0 end,
+        last_opened_at = now();
+end;
+$$;
+
+-- Marks one answer of a knowledge check (never the final assessment).
+-- Returns whether it is right and the explanation. The FIRST choice for
+-- each question is kept for the score; trying again only gives feedback.
+-- When every question has a first choice, the round is saved as a quiz
+-- attempt and 'result' holds the score.
+create or replace function public.check_knowledge_answer(p_question_id uuid, p_chosen_index integer)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid       uuid := auth.uid();
+  v_quiz      public.quizzes;
+  v_options   integer;
+  v_key       integer;
+  v_explain   text;
+  v_correct   boolean;
+  v_first     boolean;
+  v_counted   boolean;
+  v_total     integer;
+  v_answered  integer;
+  v_score     integer;
+  v_pct       integer;
+  v_saved     jsonb;
+  v_result    jsonb := null;
+begin
+  if v_uid is null then
+    raise exception 'sign_in_required' using errcode = '42501';
+  end if;
+
+  select q.* into v_quiz
+  from public.quiz_questions qq
+  join public.quizzes q on q.id = qq.quiz_id
+  where qq.id = p_question_id;
+  if not found then
+    raise exception 'question_not_found' using errcode = 'P0002';
+  end if;
+
+  if v_quiz.kind <> 'knowledge_check' then
+    raise exception 'not_a_knowledge_check' using errcode = '42501';
+  end if;
+
+  if not public.can_read_quiz(v_quiz.id) then
+    raise exception 'no_access' using errcode = '42501';
+  end if;
+
+  select jsonb_array_length(options) into v_options from public.quiz_questions where id = p_question_id;
+  if p_chosen_index is null or p_chosen_index < 0 or p_chosen_index >= v_options then
+    raise exception 'invalid_answer' using errcode = '22023';
+  end if;
+
+  -- one student, one quiz at a time: two quick clicks cannot save two attempts
+  perform pg_advisory_xact_lock(hashtextextended(v_uid::text || v_quiz.id::text, 0));
+
+  select k.correct_index, coalesce(k.explanation, '') into v_key, v_explain
+  from public.quiz_answer_keys k where k.question_id = p_question_id;
+  v_correct := v_key is not null and p_chosen_index = v_key;
+
+  insert into public.knowledge_answers (user_id, question_id, quiz_id, chosen_index, is_correct)
+  values (v_uid, p_question_id, v_quiz.id, p_chosen_index, v_correct)
+  on conflict (user_id, question_id) do nothing;
+  get diagnostics v_answered = row_count;
+  v_first := v_answered = 1;
+
+  select a.is_correct into v_counted
+  from public.knowledge_answers a where a.user_id = v_uid and a.question_id = p_question_id;
+
+  -- every question answered? save the round as an attempt
+  select count(*) into v_total from public.quiz_questions where quiz_id = v_quiz.id;
+  select count(*), count(*) filter (where a.is_correct)
+    into v_answered, v_score
+  from public.knowledge_answers a
+  join public.quiz_questions qq on qq.id = a.question_id and qq.quiz_id = v_quiz.id
+  where a.user_id = v_uid;
+
+  if v_total > 0 and v_answered >= v_total then
+    select coalesce(jsonb_agg(jsonb_build_object('question_id', qq.id, 'chosen', a.chosen_index)
+                              order by qq.position, qq.id), '[]'::jsonb)
+      into v_saved
+    from public.quiz_questions qq
+    join public.knowledge_answers a on a.question_id = qq.id and a.user_id = v_uid
+    where qq.quiz_id = v_quiz.id;
+
+    v_pct := round(v_score * 100.0 / v_total);
+    insert into public.quiz_attempts (user_id, quiz_id, answers, score, total, percentage, passed)
+    values (v_uid, v_quiz.id, v_saved, v_score, v_total, v_pct, v_pct >= v_quiz.passing_score);
+
+    delete from public.knowledge_answers where user_id = v_uid and quiz_id = v_quiz.id;
+
+    v_result := jsonb_build_object(
+      'score', v_score, 'total', v_total, 'percentage', v_pct,
+      'passing_score', v_quiz.passing_score, 'passed', v_pct >= v_quiz.passing_score);
+  end if;
+
+  return jsonb_build_object(
+    'is_correct',      v_correct,
+    'explanation',     v_explain,
+    'first_try',       v_first,
+    'counted_correct', coalesce(v_counted, v_correct),
+    'result',          v_result
+  );
+end;
+$$;
+
+
 -- =====================================================================
 -- 5. PRIVILEGES
 -- RLS decides WHICH ROWS; these grants decide WHICH TABLES AND COLUMNS.
@@ -1522,6 +1735,9 @@ grant delete                                  on public.lesson_progress      to 
 grant insert (user_id, exercise_id, response) on public.exercise_submissions to authenticated;
 grant update (response)                       on public.exercise_submissions to authenticated;
 grant delete                                  on public.exercise_submissions to authenticated;
+grant insert (user_id, lesson_id, body)       on public.lesson_notes         to authenticated;
+grant update (body)                           on public.lesson_notes         to authenticated;
+grant delete                                  on public.lesson_notes         to authenticated;
 
 -- functions used inside policies must be callable by whoever the policy checks
 grant execute on function public.is_admin()                    to anon, authenticated;
@@ -1532,6 +1748,8 @@ grant execute on function public.can_read_resource_file(text)  to anon, authenti
 grant execute on function public.verify_certificate(text)      to anon, authenticated;
 grant execute on function public.catalog_extras()              to anon, authenticated;
 grant execute on function public.my_learning_stats()           to authenticated;
+grant execute on function public.record_lesson_view(uuid)      to authenticated;
+grant execute on function public.check_knowledge_answer(uuid, integer) to authenticated;
 
 grant execute on function public.unlock_course(uuid)           to authenticated;
 grant execute on function public.submit_quiz(uuid, jsonb)      to authenticated;

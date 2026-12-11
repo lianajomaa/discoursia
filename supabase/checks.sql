@@ -51,7 +51,10 @@ union all select 'certificates',         count(*) from public.certificates
 union all select 'payments',             count(*) from public.payments
 union all select 'contact_messages',     count(*) from public.contact_messages
 union all select 'site_settings',        count(*) from public.site_settings
-union all select 'admin_audit_log',      count(*) from public.admin_audit_log;
+union all select 'admin_audit_log',      count(*) from public.admin_audit_log
+union all select 'lesson_notes',         count(*) from public.lesson_notes
+union all select 'lesson_views',         count(*) from public.lesson_views
+union all select 'knowledge_answers',    count(*) from public.knowledge_answers;
 
 -- 6. SUMMARY (this is the result the SQL Editor shows when you run the
 --    whole file). Every row should say PASS.
@@ -63,13 +66,13 @@ from (
   from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
   where ns.nspname = 'public' and c.relkind = 'r'
   union all
-  select 2, 'All 22 tables exist',
-         count(*) = 22, count(*) || ' tables'
+  select 2, 'All 25 tables exist',
+         count(*) = 25, count(*) || ' tables'
   from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
   where ns.nspname = 'public' and c.relkind = 'r'
   union all
-  select 3, 'All 49 policies are in place',
-         count(*) = 49, count(*) || ' policies'
+  select 3, 'All 57 policies are in place',
+         count(*) = 57, count(*) || ' policies'
   from pg_policies where schemaname = 'public'
   union all
   select 4, 'Storage buckets exist',
@@ -101,5 +104,11 @@ from (
   select 10, 'Students cannot change their role',
          not has_column_privilege('authenticated', 'public.profiles', 'role', 'update'),
          'role column is not writable'
+  union all
+  select 11, 'Lesson notes are private (no admin access)',
+         not exists (select 1 from pg_policies
+                     where schemaname = 'public' and tablename = 'lesson_notes'
+                       and policyname not like 'student:%'),
+         'only the student who wrote a note can read it'
 ) checks
 order by n;
