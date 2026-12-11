@@ -20,6 +20,14 @@ import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
 
+import RequireAuth from './components/auth/RequireAuth'
+import SignIn from './pages/auth/SignIn'
+import SignUp from './pages/auth/SignUp'
+import ForgotPassword from './pages/auth/ForgotPassword'
+import ResetPassword from './pages/auth/ResetPassword'
+import AuthCallback from './pages/auth/AuthCallback'
+import AdminHome from './pages/admin/AdminHome'
+
 /**
  * Standalone learning platform.
  *
@@ -39,13 +47,27 @@ function App() {
         <Route path="/courses" element={<CoursesIndex />} />
         <Route path="/packages" element={<Packages />} />
         <Route path="/courses/:slug" element={<CourseLanding />} />
-        <Route path="/courses/:slug/lessons/:lessonId" element={<LessonPage />} />
-        <Route path="/courses/:slug/lessons/:lessonId/quiz" element={<QuizPage />} />
-        <Route path="/courses/:slug/lessons/:lessonId/exercise" element={<ExercisePage />} />
-        <Route path="/courses/:slug/assessment" element={<AssessmentPage />} />
 
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/certificate/:slug" element={<CertificatePage />} />
+        {/* Lessons and personal pages need an account; visitors browse the rest. */}
+        <Route element={<RequireAuth />}>
+          <Route path="/courses/:slug/lessons/:lessonId" element={<LessonPage />} />
+          <Route path="/courses/:slug/lessons/:lessonId/quiz" element={<QuizPage />} />
+          <Route path="/courses/:slug/lessons/:lessonId/exercise" element={<ExercisePage />} />
+          <Route path="/courses/:slug/assessment" element={<AssessmentPage />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/certificate/:slug" element={<CertificatePage />} />
+        </Route>
+
+        <Route element={<RequireAuth admin />}>
+          <Route path="/admin" element={<AdminHome />} />
+        </Route>
+
+        {/* accounts */}
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/checkout/:planId" element={<Checkout />} />
 
         <Route path="/about" element={<About />} />

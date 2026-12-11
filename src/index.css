@@ -34,6 +34,8 @@
   --text:        #333B60;
   --muted:       #4C5476;
   --line:        #E3E6EF;
+  --danger:      #B4443C;   /* form errors only: a muted brick, not alarm red */
+  --danger-soft: #FBF1EF;
 
   --display: "Fraunces", Georgia, serif;
   --body: "Inter", system-ui, -apple-system, sans-serif;
@@ -952,6 +954,137 @@ h2.section-title { font-size: clamp(1.8rem, 3.3vw, 2.8rem); line-height: 1.1; le
   font-size: 13px; color: rgba(255,255,255,0.5);
 }
 .foot-bottom nav { display: flex; gap: 24px; flex-wrap: wrap; }
+
+/* ---------- header: sign in and account menu ---------- */
+.head-actions { display: flex; align-items: center; gap: 22px; }
+.head-link {
+  font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, 0.78); white-space: nowrap;
+  transition: color 0.3s var(--ease);
+}
+.head-link:hover { color: #fff; }
+.head-actions .btn { white-space: nowrap; }
+@media (max-width: 880px) { .head-actions { display: none; } }
+/* Just above the phone menu, six links + Sign in + Get started do not fit.
+   Get started only leads to Packages, which is already in the nav, so it
+   steps aside there. */
+@media (min-width: 881px) and (max-width: 1040px) { .head-link + .btn { display: none; } }
+
+.acct { position: relative; }
+.acct-btn {
+  display: flex; align-items: center; gap: 10px; font: inherit; font-size: 14px; font-weight: 500;
+  color: #fff; background: none; cursor: pointer; border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.24); padding: 5px 12px 5px 5px;
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+}
+.acct-btn:hover, .acct-btn[aria-expanded="true"] { border-color: #fff; background: rgba(255, 255, 255, 0.06); }
+.acct-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.acct-btn .nm { max-width: 13ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-btn .chev { font-size: 10px; opacity: 0.7; transition: transform 0.3s var(--ease); }
+.acct-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; background: var(--light); color: var(--navy-deep);
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em;
+}
+.acct-menu {
+  position: absolute; right: 0; top: calc(100% + 10px); width: 250px; z-index: 70;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--lift);
+  padding: 6px; animation: drop 0.25s var(--ease) both;
+}
+.acct-menu .who { padding: 10px 12px 13px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.acct-menu .who strong { display: block; font-size: 14.5px; font-weight: 600; color: var(--text); }
+.acct-menu .who span {
+  display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.acct-menu a, .acct-menu button {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  padding: 10px 12px; font: inherit; font-size: 14.5px; color: var(--text);
+  background: none; border: 0; text-align: left; cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+.acct-menu a:hover, .acct-menu button:hover,
+.acct-menu a:focus-visible, .acct-menu button:focus-visible { background: var(--paper); color: var(--accent); outline: none; }
+.acct-menu .sep { height: 1px; background: var(--line); margin: 6px 0; }
+
+/* phone menu: the account part */
+.mobile-nav .m-who { padding: 18px 2px 4px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45); }
+.mobile-nav button.m-link {
+  width: 100%; padding: 17px 2px; font: inherit; font-size: 17px; font-weight: 500;
+  color: rgba(255, 255, 255, 0.9); background: none; border: 0; cursor: pointer; text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+/* ---------- account pages: sign in, sign up, reset ---------- */
+.auth-band { padding-block: clamp(34px, 4.4vw, 60px) clamp(54px, 6vw, 84px); }
+.auth { max-width: 470px; margin-inline: auto; }
+.auth-card {
+  background: var(--surface); border: 1px solid var(--line);
+  padding: clamp(24px, 4vw, 36px);
+}
+.auth-card h2 { font-size: 1.45rem; line-height: 1.25; }
+.auth-card .sub { margin-top: 8px; font-size: 14.5px; line-height: 1.65; color: var(--muted); }
+.auth-card .sub strong { color: var(--text); font-weight: 600; word-break: break-all; }
+.auth-form { margin-top: 24px; display: flex; flex-direction: column; gap: 18px; }
+.auth-form .co-field small.err { color: var(--danger); }
+.auth-form .co-field input[aria-invalid="true"] { border-color: var(--danger); }
+.auth-submit { width: 100%; justify-content: center; font-size: 15.5px; padding-block: 15px; margin-top: 4px; }
+.auth-submit:disabled { opacity: 0.55; cursor: progress; transform: none; box-shadow: none; }
+.auth-alt { margin-top: 22px; font-size: 14.5px; color: var(--muted); text-align: center; line-height: 1.7; }
+.auth-alt a, .auth-link, .auth-card .sub a, .auth-fine a {
+  color: var(--accent); text-decoration: underline; text-underline-offset: 3px;
+  background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
+}
+.auth-link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.auth-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.auth-row a { font-size: 12.5px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.auth-fine { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.auth-actions { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.auth-actions .btn { justify-content: center; }
+
+.pw { position: relative; }
+.pw input { padding-right: 70px; }
+.pw button {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  padding: 7px 10px; font: inherit; font-size: 12.5px; color: var(--accent);
+  background: none; border: 0; cursor: pointer; border-radius: 2px;
+}
+.pw button:hover { background: var(--accent-soft); }
+.pw button:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+
+/* student or professional: two choices that read like the payment methods */
+.choices { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 400px) { .choices { grid-template-columns: 1fr; } }
+.choice {
+  position: relative; border: 1px solid var(--line); background: var(--surface);
+  padding: 13px 15px; display: flex; flex-direction: column; gap: 2px; cursor: pointer;
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+}
+.choice:hover { border-color: var(--accent); }
+.choice.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choice .ck { font-size: 14.5px; font-weight: 600; }
+.choice .cs { font-size: 12.5px; color: var(--muted); }
+
+/* notes inside forms: information, success and errors */
+.notice {
+  border-left: 2px solid var(--accent); background: var(--accent-soft);
+  padding: 13px 16px; font-size: 14px; line-height: 1.6; color: var(--text);
+}
+.notice strong { font-weight: 600; }
+.notice--error { border-left-color: var(--danger); background: var(--danger-soft); }
+.notice .auth-link { margin-left: 4px; }
+.auth-card > .notice { margin-top: 20px; }
+
+.auth-loading { padding-block: clamp(70px, 10vw, 120px); text-align: center; color: var(--muted); font-size: 15px; }
+.spinner {
+  width: 26px; height: 26px; margin: 0 auto 14px; border-radius: 50%;
+  border: 2px solid var(--line); border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

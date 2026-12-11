@@ -51,6 +51,15 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
 - Quiz answers live in quiz_answer_keys (admin only); quizzes are marked
   by the submit_quiz function. Paid access is granted by an admin until
   a payment provider exists.
+- Phase 2 (accounts): src/lib/supabase.js (null when the keys are
+  missing, so public pages still work), src/context/AuthContext.jsx
+  (useAuth), pages in src/pages/auth/ (/signin, /signup,
+  /forgot-password, /reset-password, /auth/callback), RequireAuth wraps
+  lessons, quiz, exercise, assessment, /dashboard, /certificate and
+  /admin (admins only; placeholder until phase 4). Header: Sign in or
+  the account menu (AccountMenu.jsx).
+- Email links use Supabase's default implicit flow on purpose, so a
+  confirmation link opened on another device still works.
 
 ## Still to do
 - Supabase project, tables with row-level security, sign up, sign in,

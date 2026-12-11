@@ -7,7 +7,10 @@
  */
 
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+
+import { useAuth } from '../../context/AuthContext'
+import AccountMenu, { displayName } from './AccountMenu'
 
 import markWhite from '../../assets/mark-white.png'
 import wordWhite from '../../assets/wordmark-white.png'
@@ -52,6 +55,20 @@ function Brand({ onClick }) {
 function SiteLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { configured, user, profile, isAdmin, signOut } = useAuth()
+
+  // "Sign in" brings people back to the page they were on.
+  const signInPath =
+    pathname === '/' || pathname.startsWith('/signin') || pathname.startsWith('/signup')
+      ? '/signin'
+      : `/signin?next=${encodeURIComponent(pathname)}`
+
+  async function onMobileSignOut() {
+    setMenuOpen(false)
+    await signOut()
+    navigate('/')
+  }
 
   // Close the menu and return to the top whenever the route changes.
   useEffect(() => {
@@ -99,9 +116,22 @@ function SiteLayout() {
             ))}
           </nav>
 
-          <Link className="btn btn--light btn--sm" to="/packages">
-            Get started<span className="arw">&rarr;</span>
-          </Link>
+          <div className="head-actions">
+            {user ? (
+              <AccountMenu />
+            ) : (
+              <>
+                {configured ? (
+                  <Link className="head-link" to={signInPath}>
+                    Sign in
+                  </Link>
+                ) : null}
+                <Link className="btn btn--light btn--sm" to="/packages">
+                  Get started<span className="arw">&rarr;</span>
+                </Link>
+              </>
+            )}
+          </div>
 
           <button
             type="button"
@@ -124,9 +154,36 @@ function SiteLayout() {
                   <span className="chev">&rarr;</span>
                 </Link>
               ))}
-              <Link className="btn btn--light" to="/packages">
-                Get started<span className="arw">&rarr;</span>
-              </Link>
+              {user ? (
+                <>
+                  <div className="m-who">Signed in as {displayName(profile, user)}</div>
+                  <Link className="m-link" to="/dashboard">
+                    My learning
+                    <span className="chev">&rarr;</span>
+                  </Link>
+                  {isAdmin ? (
+                    <Link className="m-link" to="/admin">
+                      Admin
+                      <span className="chev">&rarr;</span>
+                    </Link>
+                  ) : null}
+                  <button type="button" className="m-link" onClick={onMobileSignOut}>
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  {configured ? (
+                    <Link className="m-link" to={signInPath}>
+                      Sign in
+                      <span className="chev">&rarr;</span>
+                    </Link>
+                  ) : null}
+                  <Link className="btn btn--light" to="/packages">
+                    Get started<span className="arw">&rarr;</span>
+                  </Link>
+                </>
+              )}
             </div>
           </nav>
         )}
