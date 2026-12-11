@@ -26,7 +26,19 @@ import SignUp from './pages/auth/SignUp'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import ResetPassword from './pages/auth/ResetPassword'
 import AuthCallback from './pages/auth/AuthCallback'
+import AdminLayout from './pages/admin/AdminLayout'
 import AdminHome from './pages/admin/AdminHome'
+import Students from './pages/admin/Students'
+import StudentDetail from './pages/admin/StudentDetail'
+import Messages from './pages/admin/Messages'
+import Payments from './pages/admin/Payments'
+import AdminCourses from './pages/admin/Courses'
+import CourseEdit from './pages/admin/CourseEdit'
+import LessonEdit from './pages/admin/LessonEdit'
+import AssessmentEdit from './pages/admin/AssessmentEdit'
+import Plans from './pages/admin/Plans'
+import SiteSettings from './pages/admin/SiteSettings'
+import Admins from './pages/admin/Admins'
 import VerifyPage from './pages/VerifyPage'
 import CatalogGate from './components/CatalogGate'
 
@@ -69,8 +81,22 @@ function App() {
         {/* public: anyone can check a certificate's serial */}
         <Route path="/verify/:serial" element={<VerifyPage />} />
 
+        {/* admin dashboard: admins only (and the database checks every request) */}
         <Route element={<RequireAuth admin />}>
-          <Route path="/admin" element={<AdminHome />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminHome />} />
+            <Route path="students" element={<Students />} />
+            <Route path="students/:id" element={<StudentDetail />} />
+            <Route path="messages" element={<Messages />} />
+            <Route path="payments" element={<Payments />} />
+            <Route path="courses" element={<AdminCourses />} />
+            <Route path="courses/:courseId" element={<CourseEdit />} />
+            <Route path="courses/:courseId/lessons/:lessonId" element={<LessonEdit />} />
+            <Route path="courses/:courseId/assessment" element={<AssessmentEdit />} />
+            <Route path="plans" element={<Plans />} />
+            <Route path="settings" element={<SiteSettings />} />
+            <Route path="admins" element={<Admins />} />
+          </Route>
         </Route>
 
         {/* accounts */}

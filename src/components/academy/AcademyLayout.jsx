@@ -11,6 +11,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 
 import { useAuth } from '../../context/AuthContext'
 import { useProgress } from '../../context/ProgressContext'
+import { useCatalog } from '../../context/CatalogContext'
 import AccountMenu, { displayName } from './AccountMenu'
 
 import markWhite from '../../assets/mark-white.png'
@@ -59,6 +60,9 @@ function SiteLayout() {
   const navigate = useNavigate()
   const { configured, user, profile, isAdmin, signOut } = useAuth()
   const { syncError, clearSyncError } = useProgress()
+  const { settings } = useCatalog()
+  // from Site settings in the admin dashboard
+  const linkedin = settings.social_links?.linkedin || 'https://www.linkedin.com/in/jana-saab/'
 
   // "Sign in" brings people back to the page they were on.
   const signInPath =
@@ -234,7 +238,7 @@ function SiteLayout() {
               <Link to="/terms">Terms &amp; conditions</Link>
               <Link to="/privacy">Privacy policy</Link>
               <a
-                href="https://www.linkedin.com/in/jana-saab/"
+                href={linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
               >

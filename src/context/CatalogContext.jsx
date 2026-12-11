@@ -11,11 +11,17 @@
  *
  * If the Supabase keys are missing, the starting data in src/data is used so
  * the public pages still work.
+ *
+ * Admins: the database also returns draft courses and lessons to them. Lists
+ * (courses, getCoursesByAudience) stay published-only so the site looks the
+ * same to them as to visitors; getCourse() also finds drafts, so "Preview"
+ * from the admin dashboard opens unfinished courses and lessons.
  * ---------------------------------------------------------------------------
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { useAuth } from './AuthContext'
 import { courses as seedCourses, paths as seedPaths } from '../data/courses'
 import { plans as seedPlans, institutions as seedInstitutions, currency as seedCurrency } from '../data/plans'
 
@@ -50,15 +56,16 @@ function toQuiz(row, counts) {
   }
 }
 
-function buildCourses(rows) {
+function buildCourses(rows, { drafts = false } = {}) {
   const { courses, modules, lessons, resources, quizzes, extras } = rows
+  const visible = (status) => status === 'published' || (drafts && status === 'draft')
   const counts = extras?.question_counts || {}
   const exercisesByLesson = new Map((extras?.exercises || []).map((e) => [e.lesson_id, e]))
 
   return courses
-    .filter((c) => c.status === 'published')
+    .filter((c) => visible(c.status))
     .map((c) => {
-      const courseLessons = lessons.filter((l) => l.course_id === c.id && l.status === 'published')
+      const courseLessons = lessons.filter((l) => l.course_id === c.id && visible(l.status))
       const courseResources = resources.filter((r) => r.course_id === c.id).sort(byPosition)
       const courseQuizzes = quizzes.filter((q) => q.course_id === c.id)
       const final = courseQuizzes.find((q) => q.kind === 'final_assessment')
@@ -83,6 +90,7 @@ function buildCourses(rows) {
                 title: l.title,
                 durationMinutes: l.duration_minutes,
                 isPreview: l.is_preview,
+                status: l.status,
                 // protected content: filled in on the lesson page
                 videoUrl: '',
                 intro: '',
@@ -99,6 +107,7 @@ function buildCourses(rows) {
       return {
         id: c.id,
         slug: c.slug,
+        status: c.status,
         audience: c.audience,
         title: c.title,
         subtitle: c.subtitle || '',
@@ -190,23 +199,27 @@ async function fetchCatalog() {
 
   const settingsMap = Object.fromEntries(check(settings, 'settings').map((s) => [s.key, s.value]))
 
+  const rows = {
+    courses: check(courses, 'courses'),
+    modules: check(modules, 'modules'),
+    lessons: check(lessons, 'lessons'),
+    resources: check(resources, 'resources'),
+    quizzes: check(quizzes, 'quizzes'),
+    // Exercise titles and question counts. If supabase/updates/001 has not
+    // been run yet, the courses still load; those two details stay hidden.
+    extras: extras.error ? (console.warn('catalog_extras unavailable:', extras.error.message), {}) : extras.data,
+  }
   return {
-    courses: buildCourses({
-      courses: check(courses, 'courses'),
-      modules: check(modules, 'modules'),
-      lessons: check(lessons, 'lessons'),
-      resources: check(resources, 'resources'),
-      quizzes: check(quizzes, 'quizzes'),
-      // Exercise titles and question counts. If supabase/updates/001 has not
-      // been run yet, the courses still load; those two details stay hidden.
-      extras: extras.error ? (console.warn('catalog_extras unavailable:', extras.error.message), {}) : extras.data,
-    }),
+    courses: buildCourses(rows),
+    // drafts only come back for admins (row level security)
+    allCourses: buildCourses(rows, { drafts: true }),
     plans: check(plans, 'packages').map(toPlan),
     settings: settingsMap,
   }
 }
 
 export function CatalogProvider({ children }) {
+  const { isAdmin } = useAuth()
   const [state, setState] = useState(() =>
     supabase
       ? { status: 'loading', error: null, data: null }
@@ -223,7 +236,8 @@ export function CatalogProvider({ children }) {
     return () => {
       active = false
     }
-  }, [attempt])
+    // load again when an admin signs in: they also see drafts
+  }, [attempt, isAdmin])
 
   const reload = useCallback(() => {
     setState((s) => (s.data ? s : { status: 'loading', error: null, data: null }))
@@ -233,9 +247,10 @@ export function CatalogProvider({ children }) {
   const value = useMemo(() => {
     const data = state.data || { courses: [], plans: [], settings: {} }
     const { courses, plans, settings } = data
+    const lookup = data.allCourses || courses
     const paths = settings.paths || seedPaths
-    const courseBySlug = new Map(courses.map((c) => [c.slug, c]))
-    const courseById = new Map(courses.map((c) => [c.id, c]))
+    const courseBySlug = new Map(lookup.map((c) => [c.slug, c]))
+    const courseById = new Map(lookup.map((c) => [c.id, c]))
 
     return {
       status: state.status,

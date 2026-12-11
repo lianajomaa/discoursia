@@ -14,7 +14,7 @@
 import { useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowRight, Check, Download, PlayCircle } from 'lucide-react'
-import { getLesson, getLessonNeighbours } from '../lib/courseHelpers'
+import { getLesson, getLessonNeighbours, videoEmbedUrl } from '../lib/courseHelpers'
 import { useLessonContent } from '../lib/learning'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
@@ -28,7 +28,7 @@ import ResourceLink from '../components/academy/ResourceLink'
  * Handles an empty videoUrl, an embed link, and a direct file.
  * ------------------------------------------------------------------ */
 function VideoPlayer({ lesson }) {
-  const url = lesson.videoUrl
+  const url = videoEmbedUrl(lesson.videoUrl)
 
   if (!url) {
     return (
@@ -194,7 +194,7 @@ function LessonPage() {
           <>
           {/* lesson introduction */}
           {lesson.intro && (
-            <p className="mt-6 max-w-2xl text-sm leading-relaxed text-navy/80 md:text-base">
+            <p className="mt-6 max-w-2xl whitespace-pre-line text-sm leading-relaxed text-navy/80 md:text-base">
               {lesson.intro}
             </p>
           )}

@@ -81,3 +81,19 @@ export function getPreviewLesson(course) {
 export function kwd(amount) {
   return `${Number(amount || 0).toFixed(3)} KWD`
 }
+
+/**
+ * Turns an ordinary YouTube or Vimeo link (the one copied from the address
+ * bar or the Share button) into the link that plays inside the page.
+ * Anything else (an embed link already, or a video file) is left alone.
+ */
+export function videoEmbedUrl(url) {
+  const value = String(url || '').trim()
+  let m = value.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i)
+  if (m) return `https://www.youtube-nocookie.com/embed/${m[1]}`
+  m = value.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([\da-f]+))?/i)
+  if (m && !/player\.vimeo\.com/i.test(value)) {
+    return `https://player.vimeo.com/video/${m[1]}${m[2] ? `?h=${m[2]}` : ''}`
+  }
+  return value
+}

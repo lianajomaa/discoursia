@@ -6,6 +6,9 @@
  * enquiries would be worse than no form.
  *
  * Swap in a real form once the backend exists.
+ *
+ * The email and LinkedIn link come from Site settings in the admin
+ * dashboard; the values below are used until those have loaded.
  */
 
 // lucide dropped brand icons, so LinkedIn uses the generic external-link mark
@@ -14,10 +17,15 @@ import { ArrowUpRight, ExternalLink, Mail } from 'lucide-react'
 import PageHead from '../components/academy/PageHead'
 import Reveal from '../components/academy/Reveal'
 import SectionHead from '../components/academy/SectionHead'
+import { useCatalog } from '../context/CatalogContext'
 
-const EMAIL = 'janamsaab15@gmail.com'
+const DEFAULT_EMAIL = 'janamsaab15@gmail.com'
+const DEFAULT_LINKEDIN = 'https://www.linkedin.com/in/jana-saab/'
 
 function Contact() {
+  const { settings } = useCatalog()
+  const EMAIL = settings.contact_email || DEFAULT_EMAIL
+  const LINKEDIN = settings.social_links?.linkedin || DEFAULT_LINKEDIN
   return (
     <>
       <PageHead
@@ -55,7 +63,7 @@ function Contact() {
             <Reveal className="fill" delay={110}>
               <a
                 className="xcard"
-                href="https://www.linkedin.com/in/jana-saab/"
+                href={LINKEDIN}
                 target="_blank"
                 rel="noopener noreferrer"
               >
