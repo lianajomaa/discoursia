@@ -1,0 +1,55 @@
+We are upgrading the platform so it feels like a premium learning product. I approved a design for three areas: the student portal, the lesson experience, and admin analytics. Save this whole message as docs/platform-upgrade.md, add a short pointer to it in CLAUDE.md, then do PART 1 only and stop.
+
+RULES FOR EVERY PART
+- All rules in docs/backend-plan.md still apply: security lives in the database, never the service_role key, build must pass, commit, never push unless I say "push", then stop and give me simple numbered steps for anything I must do by hand.
+- Database changes go in a new numbered file in supabase/updates/. Add security checks for every new table and function to the existing test suite and tell me how many pass. I will run the update when you say "copy update".
+- Use the existing design system (tokens and classes in src/index.css, Fraunces for headings, Inter for text, Reveal, CountUp). Navy #232942 and #333B60, accent #5A7FBF, light #8FADDC, paper #F7F8FB, tint #EEF2FA, lines #E3E6EF. Square corners, thin borders, white cards.
+- Motion everywhere, but calm: cards lift about 4px on hover with a soft shadow and the border turning light blue; progress rings and bars draw themselves in when they scroll into view; numbers count up; buttons change colour smoothly. Respect prefers-reduced-motion.
+- Everything shows REAL data. No sample numbers anywhere. Every section needs a good-looking empty state, because at launch there will be very few students.
+- Every page must work on a phone with no sideways scrolling. Real buttons and links, visible focus, readable contrast.
+- The old lesson, quiz, exercise, assessment, dashboard and certificate pages still use old Tailwind styling. Rebuild them in the design system as part of this work. You may fix the grey-blue background rule you flagged earlier.
+- Do not change the public marketing pages.
+
+PART 1 - STUDENT PORTAL (/dashboard, "My learning")
+Database:
+- profiles.weekly_goal (integer, default 5, between 1 and 14). Students may update it on their own profile.
+- A function my_learning_stats() for the signed-in student that returns: lessons completed, minutes learned (sum of duration of completed lessons), knowledge checks passed, certificates earned, current streak in days, which days of the current week had activity, and lessons completed this week. A day counts as active if the student completed a lesson, passed a check or submitted an exercise. Use Asia/Kuwait time for day boundaries and a Sunday-to-Saturday week.
+- Achievements are calculated from real data inside the database, never written by the browser: First lesson, First check passed, 5-day streak, Module complete, Course complete, First certificate.
+Page, top to bottom:
+1. Navy banner: small label "My learning", heading "Welcome back, [first name]." with the name in light-blue italics, one line under it that says how many steps remain to the next certificate (or a friendly line if no course is started). On the right, two glass cards: "Learning streak" with "N days in a row" and seven day dots for this week (filled = active, ringed = today, dashed = still to come), and "Weekly goal" with a small ring showing lessons this week out of the goal. The goal can be changed.
+2. A large white "Continue learning" card overlapping the bottom of the banner: lesson title, course name, module and lesson number, minutes, a progress bar with "X of Y steps complete", a dark "Continue lesson" button and an outline "View course outline" button, and a large progress ring with the percentage on the right. If nothing is started, this card invites them to pick a course.
+3. Four stat tiles: lessons completed, time spent learning, knowledge checks passed, certificates earned.
+4. Two columns. Left, "My courses": one card per course with a small progress ring, audience and status label, title, modules/lessons/hours line, and a Continue or Start course button; under them a tinted strip with the student's plan and its end date. Right, "Your learning path" for the current course: a vertical timeline of modules, then the final assessment, then the certificate, showing done (filled circle with a tick), "you are here" (ringed circle), and upcoming (empty circle).
+5. "Achievements": six badge cards, earned ones with a dark circle icon, locked ones dashed and grey with a short hint of how to earn them, and "N of 6 earned".
+6. Certificates earned, each linking to its certificate page.
+
+PART 2 - LESSON EXPERIENCE
+Database:
+- lesson_notes: user_id, lesson_id, body, updated_at, one per student per lesson. Only the student who wrote a note can read or change it. No admin access to notes, because the page promises "Only you can see it".
+- lesson_views: user_id, lesson_id, first_opened_at, last_opened_at, open_count. A student writes only their own rows, only for lessons they may open. Admins can read totals.
+- check_knowledge_answer(question_id, chosen_index): only for quizzes of kind knowledge_check, only with course access. Returns whether it is correct and the explanation, and records the student's first choice for scoring. The FINAL ASSESSMENT must keep using submit_quiz with everything submitted at once and no per-question feedback, so answers cannot be discovered by guessing.
+Page:
+- Slim navy top bar: back link with the course name, a course progress bar with "X of Y · N%", and an "Exit lesson" button.
+- Two columns on desktop. Left: a 16:9 video stage (dark navy, large white play button; plays the lesson's YouTube or Vimeo link), then the module label, lesson title, and a line with lesson number, minutes and what it includes. Tabs: Overview, My notes, Knowledge check, Exercise, Resources. Hide any tab the lesson does not have.
+- Overview: "In this lesson" with numbered objectives, the introduction, and takeaways.
+- My notes: a text box that saves automatically a moment after typing stops, shows "Saved", and a "Download my notes" button that downloads all the student's notes for the course as a text file.
+- Knowledge check: one question at a time. Options are full-width buttons with a letter circle. On click, the chosen option turns green with "Correct" or amber with "Try again", and a feedback box slides in with the explanation. Then "Next question". At the end show the score and whether they passed.
+- Bottom: previous-lesson button on the left, "Mark complete and continue" on the right. It completes the lesson and opens the next one.
+- Right column "Course content": every module and lesson with a status circle (tick = done, ring = current, empty = not started), small tags (Check, Exercise, Worksheet), minutes, the current lesson highlighted, locked lessons with a lock, and a dark card at the bottom for the final assessment and certificate. On a phone this column becomes a "Course content" button that opens a panel.
+- When the last step of a course is completed, show a celebration screen: heading, the course name, what they achieved, and a button to get the certificate.
+- Rebuild the exercise page, the final assessment page and the certificate page to match.
+
+PART 3 - ADMIN ANALYTICS (/admin overview)
+Database: admin_analytics(range) that checks is_admin() and returns everything below for 7 days, 30 days or 12 months, including the change against the previous period.
+Page:
+- Heading "Good [morning/afternoon/evening], [first name]." and a line saying what period is shown. Three range buttons: 7 days, 30 days, 12 months.
+- Four tiles: Students, Active paid plans, Lessons completed, Certificates issued. Each has the number, a small trend line, and the change in the period in green.
+- "New students per week": a line chart for the last 12 weeks with a soft fill under it. Draw charts as inline SVG, no chart library. The line draws itself in.
+- "Students by plan": a donut chart with the total in the middle and a legend with counts. Use shades that differ in lightness, not only colour.
+- "Where students stop": horizontal bars for Signed up, Started a course, Finished module 1, Passed the final assessment, Earned a certificate, each with count and percentage.
+- "Most opened lessons": top five with bars and counts, from lesson_views.
+- "Newest students": a real table with Student, Plan (as a small coloured tag), Progress (bar and percentage) and Joined, linking to the student's page. It scrolls sideways inside its box on a phone.
+- "Recent activity": the latest sign-ups, checks passed, certificates and messages, with a refresh button.
+- Keep the existing sidebar and all existing admin pages working.
+
+Start PART 1 now.

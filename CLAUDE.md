@@ -18,8 +18,8 @@ React 19, Vite, React Router 7, Tailwind v4, Supabase (see Backend).
   PageHead (short navy banner), SectionHead (numbered section head, pass
   `to` to make it a link), Reveal (scroll fade-in), Tier (package card),
   Explorer (list + live panel), Rotator, CountUp, CourseCard.
-- src/pages/: marketing pages use the design system; lesson, quiz,
-  exercise, dashboard and certificate pages are still Tailwind.
+- src/pages/: marketing pages and /dashboard use the design system; lesson,
+  quiz, exercise and certificate pages are still Tailwind (upgrade part 2).
 
 ## Design rules
 - Navy (#232942) only in the header, the short banner, and the closing
@@ -40,6 +40,11 @@ React 19, Vite, React Router 7, Tailwind v4, Supabase (see Backend).
 - Payments: MyFatoorah or Tap, because Stripe does not support KNET.
   Grant access on the server after the provider confirms, never in the browser.
 - Checkout is a design only: inputs are disabled and it says so.
+
+## Platform upgrade
+Approved design in docs/platform-upgrade.md, in three parts done one at a
+time: 1 student portal, 2 lesson experience, 3 admin analytics. Its rules
+(real data only, empty states, calm motion, phone width) apply to all three.
 
 ## Backend
 Full plan in docs/backend-plan.md (five phases, one at a time).
@@ -80,15 +85,15 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   load draft courses in the catalogue, so Preview opens drafts; public
   lists stay published-only. Contact email and LinkedIn come from site
   settings (fallback: the old values).
+- Student portal (upgrade part 1): Dashboard.jsx, src/lib/portal.js
+  (my_learning_stats, weekly goal), Progress.jsx (rings and bars that draw in),
+  useInView.js. Update 002 adds profiles.weekly_goal and my_learning_stats().
 - Database changes after phase 1 go in supabase/updates/NNN-*.sql (run
   once in the SQL Editor) and are also folded into schema.sql.
 
 ## Still to do
 - The Contact page is an email link, not a form, so the admin Messages
   inbox stays empty until a form is added (a public page change).
-- The design-system class `.grid` (index.css) also paints Tailwind's
-  `grid` utility with a grey-blue background: visible on lesson, quiz and
-  exercise pages. Needs renaming without changing the marketing pages.
 - Terms and Privacy are placeholder drafts.
 - Contact page email should change to the new Discoursia address
   (now editable in Admin > Site settings).
