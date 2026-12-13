@@ -19,25 +19,27 @@ import {
   PasswordField,
 } from '../../components/auth/AuthParts'
 import CheckEmail from './CheckEmail'
+import { useT } from '../../i18n/index.jsx'
 
 const TRACKS = [
-  { id: 'student', label: 'Student', sub: 'At university' },
-  { id: 'professional', label: 'Professional', sub: 'At work' },
+  { id: 'student', labelKey: 'portal.track.student', subKey: 'portal.track.studentSub' },
+  { id: 'professional', labelKey: 'portal.track.professional', subKey: 'portal.track.professionalSub' },
 ]
 
-function validate({ fullName, email, password }) {
+function validate({ fullName, email, password }, t) {
   const errors = {}
-  if (!fullName.trim()) errors.fullName = 'Please enter your name. It appears on your certificates.'
-  else if (fullName.trim().length > 120) errors.fullName = 'Please keep your name under 120 characters.'
-  if (!looksLikeEmail(email)) errors.email = 'Please enter a valid email address.'
+  if (!fullName.trim()) errors.fullName = t('portal.err.name')
+  else if (fullName.trim().length > 120) errors.fullName = t('portal.err.nameLong')
+  if (!looksLikeEmail(email)) errors.email = t('portal.err.email')
   if (password.length < PASSWORD_MIN) {
-    errors.password = `Please use at least ${PASSWORD_MIN} characters.`
+    errors.password = t('portal.err.passwordMin', { n: PASSWORD_MIN })
   }
   return errors
 }
 
 function SignUp() {
   const { configured, loading, user, signUp } = useAuth()
+  const { t, tr } = useT()
   const [params] = useSearchParams()
   const nextParam = params.get('next')
   const next = safeNext(nextParam)
@@ -52,7 +54,7 @@ function SignUp() {
 
   if (!configured) {
     return (
-      <AuthShell title="Create your account." lead="Save your progress and earn certificates.">
+      <AuthShell title={t('portal.signup.title')} lead={t('portal.signup.leadOff')}>
         <NotConfigured />
       </AuthShell>
     )
@@ -62,7 +64,7 @@ function SignUp() {
 
   if (sentTo) {
     return (
-      <AuthShell title="Check your email." lead="One last step to finish creating your account.">
+      <AuthShell title={t('portal.checkTitle')} lead={t('portal.signup.checkLead')}>
         <CheckEmail email={sentTo} next={nextParam ? next : ''} onRestart={() => setSentTo('')} />
       </AuthShell>
     )
@@ -71,7 +73,7 @@ function SignUp() {
   async function onSubmit(event) {
     event.preventDefault()
     setFormError('')
-    const found = validate(form)
+    const found = validate(form, t)
     setErrors(found)
     if (Object.keys(found).length) return
 
@@ -90,27 +92,27 @@ function SignUp() {
 
   return (
     <AuthShell
-      title="Create your account."
-      lead="Save your progress, pick up where you left off, and earn certificates."
+      title={t('portal.signup.title')}
+      lead={t('portal.signup.lead')}
     >
       <div className="auth-card">
-        <h2>Sign up</h2>
-        <p className="sub">It takes a minute. We will email you a link to confirm.</p>
+        <h2>{t('portal.signup.h2')}</h2>
+        <p className="sub">{t('portal.signup.sub')}</p>
 
         {formError ? <Notice tone="error">{formError}</Notice> : null}
 
         <form className="auth-form" onSubmit={onSubmit} noValidate>
           <Field
-            label="Full name"
+            label={t('portal.field.fullName')}
             autoComplete="name"
             value={form.fullName}
             onChange={set('fullName')}
             error={errors.fullName}
             maxLength={120}
-            hint="As you would like it on your certificates."
+            hint={t('portal.signup.nameHint')}
           />
           <Field
-            label="Email address"
+            label={t('portal.field.email')}
             type="email"
             autoComplete="email"
             inputMode="email"
@@ -123,11 +125,11 @@ function SignUp() {
             value={form.password}
             onChange={set('password')}
             error={errors.password}
-            hint={`At least ${PASSWORD_MIN} characters.`}
+            hint={t('portal.pw.hintMin', { n: PASSWORD_MIN })}
           />
 
           <div className="co-field">
-            <span id="track-label">I am a</span>
+            <span id="track-label">{t('portal.signup.iAm')}</span>
             <div className="choices" role="radiogroup" aria-labelledby="track-label">
               {TRACKS.map((track) => (
                 <label
@@ -141,27 +143,29 @@ function SignUp() {
                     checked={form.track === track.id}
                     onChange={set('track')}
                   />
-                  <span className="ck">{track.label}</span>
-                  <span className="cs">{track.sub}</span>
+                  <span className="ck">{t(track.labelKey)}</span>
+                  <span className="cs">{t(track.subKey)}</span>
                 </label>
               ))}
             </div>
           </div>
 
           <button type="submit" className="btn btn--solid auth-submit" disabled={busy}>
-            {busy ? 'Creating your account…' : 'Create account'}
+            {busy ? t('portal.signup.busy') : t('portal.signup.submit')}
           </button>
 
           <p className="auth-fine">
-            By creating an account you agree to the <Link to="/terms">terms</Link> and the{' '}
-            <Link to="/privacy">privacy policy</Link>.
+            {tr('portal.signup.fine', {
+              terms: <Link to="/terms">{t('portal.signup.terms')}</Link>,
+              privacy: <Link to="/privacy">{t('portal.signup.privacy')}</Link>,
+            })}
           </p>
         </form>
       </div>
 
       <p className="auth-alt">
-        Already have an account?{' '}
-        <Link to={nextParam ? `/signin?next=${encodeURIComponent(next)}` : '/signin'}>Sign in</Link>
+        {t('portal.haveAccount')}{' '}
+        <Link to={nextParam ? `/signin?next=${encodeURIComponent(next)}` : '/signin'}>{t('portal.signIn')}</Link>
       </p>
     </AuthShell>
   )

@@ -364,6 +364,61 @@ create index if not exists admin_audit_log_actor_idx           on public.admin_a
 create index if not exists profiles_role_idx                   on public.profiles (role);
 
 
+-- BEGIN ARABIC COLUMNS
+-- The student's language ('en' or 'ar'), so the choice follows them
+-- across devices. They may change it on their own profile only.
+alter table public.profiles add column if not exists language text not null default 'en'
+  check (language in ('en', 'ar'));
+
+-- Arabic text next to every English text a student reads. Empty = no
+-- Arabic yet: the site then shows the English.
+alter table public.courses
+  add column if not exists title_ar                text  not null default '' check (char_length(title_ar) <= 200),
+  add column if not exists subtitle_ar             text  not null default '' check (char_length(subtitle_ar) <= 300),
+  add column if not exists description_ar          text  not null default '' check (char_length(description_ar) <= 2000),
+  add column if not exists long_description_ar     text  not null default '' check (char_length(long_description_ar) <= 10000),
+  add column if not exists level_ar                text  not null default '' check (char_length(level_ar) <= 60),
+  add column if not exists duration_ar             text  not null default '' check (char_length(duration_ar) <= 60),
+  add column if not exists outcomes_ar             jsonb not null default '[]' check (jsonb_typeof(outcomes_ar) = 'array'),
+  add column if not exists includes_ar             jsonb not null default '[]' check (jsonb_typeof(includes_ar) = 'array'),
+  add column if not exists certificate_title_ar    text  not null default '' check (char_length(certificate_title_ar) <= 200),
+  add column if not exists certificate_description_ar text not null default '' check (char_length(certificate_description_ar) <= 1000);
+alter table public.modules
+  add column if not exists title_ar text not null default '' check (char_length(title_ar) <= 200);
+alter table public.lessons
+  add column if not exists title_ar text not null default '' check (char_length(title_ar) <= 200);
+alter table public.lesson_content
+  add column if not exists intro_ar      text  not null default '' check (char_length(intro_ar) <= 20000),
+  add column if not exists objectives_ar jsonb not null default '[]' check (jsonb_typeof(objectives_ar) = 'array'),
+  add column if not exists takeaways_ar  jsonb not null default '[]' check (jsonb_typeof(takeaways_ar) = 'array');
+alter table public.resources
+  add column if not exists title_ar text not null default '' check (char_length(title_ar) <= 200);
+alter table public.quizzes
+  add column if not exists title_ar       text not null default '' check (char_length(title_ar) <= 200),
+  add column if not exists description_ar text not null default '' check (char_length(description_ar) <= 2000);
+alter table public.quiz_questions
+  add column if not exists prompt_ar  text  not null default '' check (char_length(prompt_ar) <= 2000),
+  add column if not exists options_ar jsonb not null default '[]'
+    check (jsonb_typeof(options_ar) = 'array' and jsonb_array_length(options_ar) <= 10);
+alter table public.quiz_answer_keys
+  add column if not exists explanation_ar text not null default '' check (char_length(explanation_ar) <= 4000);
+alter table public.exercises
+  add column if not exists title_ar    text not null default '' check (char_length(title_ar) <= 200),
+  add column if not exists scenario_ar text not null default '' check (char_length(scenario_ar) <= 10000),
+  add column if not exists task_ar     text not null default '' check (char_length(task_ar) <= 10000);
+alter table public.exercise_solutions
+  add column if not exists model_answer_ar       text  not null default '' check (char_length(model_answer_ar) <= 20000),
+  add column if not exists key_considerations_ar jsonb not null default '[]' check (jsonb_typeof(key_considerations_ar) = 'array');
+alter table public.plans
+  add column if not exists name_ar         text  not null default '' check (char_length(name_ar) <= 80),
+  add column if not exists tagline_ar      text  not null default '' check (char_length(tagline_ar) <= 300),
+  add column if not exists features_ar     jsonb not null default '[]' check (jsonb_typeof(features_ar) = 'array'),
+  add column if not exists not_included_ar jsonb not null default '[]' check (jsonb_typeof(not_included_ar) = 'array'),
+  add column if not exists cta_ar          text  not null default '' check (char_length(cta_ar) <= 60),
+  add column if not exists badge_ar        text  not null default '' check (char_length(badge_ar) <= 40);
+-- END ARABIC COLUMNS
+
+
 -- =====================================================================
 -- 2. HELPER FUNCTIONS
 -- Every function pins search_path to '' and names everything in full,
@@ -511,7 +566,8 @@ as $$
   select jsonb_build_object(
     'exercises', coalesce((
       select jsonb_agg(jsonb_build_object(
-               'id', e.id, 'lesson_id', e.lesson_id, 'key', e.key, 'title', e.title))
+               'id', e.id, 'lesson_id', e.lesson_id, 'key', e.key, 'title', e.title,
+               'title_ar', e.title_ar))
       from public.exercises e
       join public.lessons l on l.id = e.lesson_id
       join public.courses c on c.id = l.course_id
@@ -645,7 +701,8 @@ begin
   end if;
 
   for r in
-    select q.id, q.position, k.correct_index, coalesce(k.explanation, '') as explanation
+    select q.id, q.position, k.correct_index, coalesce(k.explanation, '') as explanation,
+           coalesce(k.explanation_ar, '') as explanation_ar
     from public.quiz_questions q
     left join public.quiz_answer_keys k on k.question_id = q.id
     where q.quiz_id = p_quiz_id
@@ -666,7 +723,8 @@ begin
     v_saved := v_saved || jsonb_build_array(jsonb_build_object('question_id', r.id, 'chosen', v_chosen));
     v_marks := v_marks || jsonb_build_array(jsonb_build_object(
       'question_id', r.id, 'chosen', v_chosen, 'is_correct', v_correct,
-      'correct_index', r.correct_index, 'explanation', r.explanation));
+      'correct_index', r.correct_index, 'explanation', r.explanation,
+      'explanation_ar', r.explanation_ar));
   end loop;
 
   if v_total = 0 then
@@ -825,15 +883,20 @@ $$;
 
 -- Public certificate check for /verify/:serial. Returns only what is
 -- printed on the certificate itself, and whether it is still valid.
-create or replace function public.verify_certificate(p_serial text)
-returns table (learner_name text, course_title text, issued_at timestamptz, is_valid boolean)
+-- The return columns grew (course_title_ar), so the old version is dropped first.
+drop function if exists public.verify_certificate(text);
+create function public.verify_certificate(p_serial text)
+returns table (learner_name text, course_title text, issued_at timestamptz, is_valid boolean,
+               course_title_ar text)
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select c.learner_name, c.course_title, c.issued_at, c.revoked_at is null
+  select c.learner_name, c.course_title, c.issued_at, c.revoked_at is null,
+         coalesce(co.title_ar, '')
   from public.certificates c
+  left join public.courses co on co.id = c.course_id
   where c.serial = upper(btrim(p_serial));
 $$;
 
@@ -1174,14 +1237,16 @@ set search_path = ''
 as $$
 declare
   v_track text := new.raw_user_meta_data ->> 'track';
+  v_lang  text := new.raw_user_meta_data ->> 'language';
 begin
-  insert into public.profiles (id, email, full_name, track, role)
+  insert into public.profiles (id, email, full_name, track, role, language)
   values (
     new.id,
     left(new.email, 320),
     left(btrim(coalesce(new.raw_user_meta_data ->> 'full_name', '')), 120),
     case when v_track in ('student', 'professional') then v_track else 'student' end,
-    'student'
+    'student',
+    case when v_lang in ('en', 'ar') then v_lang else 'en' end
   )
   on conflict (id) do nothing;
   return new;
@@ -1604,6 +1669,7 @@ declare
   v_options   integer;
   v_key       integer;
   v_explain   text;
+  v_explain_ar text;
   v_correct   boolean;
   v_first     boolean;
   v_counted   boolean;
@@ -1642,7 +1708,8 @@ begin
   -- one student, one quiz at a time: two quick clicks cannot save two attempts
   perform pg_advisory_xact_lock(hashtextextended(v_uid::text || v_quiz.id::text, 0));
 
-  select k.correct_index, coalesce(k.explanation, '') into v_key, v_explain
+  select k.correct_index, coalesce(k.explanation, ''), coalesce(k.explanation_ar, '')
+    into v_key, v_explain, v_explain_ar
   from public.quiz_answer_keys k where k.question_id = p_question_id;
   v_correct := v_key is not null and p_chosen_index = v_key;
 
@@ -1685,6 +1752,7 @@ begin
   return jsonb_build_object(
     'is_correct',      v_correct,
     'explanation',     v_explain,
+    'explanation_ar',  v_explain_ar,
     'first_try',       v_first,
     'counted_correct', coalesce(v_counted, v_correct),
     'result',          v_result
@@ -1938,7 +2006,7 @@ grant insert (name, email, topic, message) on public.contact_messages to authent
 grant update (status) on public.contact_messages to authenticated;
 
 -- signed in: the student's own records, column by column
-grant update (full_name, phone, track, weekly_goal) on public.profiles      to authenticated;
+grant update (full_name, phone, track, weekly_goal, language) on public.profiles to authenticated;
 grant insert (user_id, course_id, last_lesson_id) on public.enrollments      to authenticated;
 grant update (last_lesson_id)                 on public.enrollments          to authenticated;
 grant delete                                  on public.enrollments          to authenticated;

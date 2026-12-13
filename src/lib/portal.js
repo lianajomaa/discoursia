@@ -39,13 +39,14 @@ export async function saveWeeklyGoal(userId, goal) {
   return value
 }
 
+// The words are in src/i18n/*/portal.js: portal.ach.<key>.title and .hint
 export const ACHIEVEMENTS = {
-  first_lesson: { title: 'First lesson', hint: 'Complete any lesson.' },
-  first_check: { title: 'First check passed', hint: 'Pass a knowledge check.' },
-  streak_5: { title: '5-day streak', hint: 'Learn five days in a row.' },
-  module_complete: { title: 'Module complete', hint: 'Finish every lesson in a module.' },
-  course_complete: { title: 'Course complete', hint: 'Finish a course and its final assessment.' },
-  first_certificate: { title: 'First certificate', hint: 'Earn your first certificate.' },
+  first_lesson: { titleKey: 'portal.ach.first_lesson.title', hintKey: 'portal.ach.first_lesson.hint' },
+  first_check: { titleKey: 'portal.ach.first_check.title', hintKey: 'portal.ach.first_check.hint' },
+  streak_5: { titleKey: 'portal.ach.streak_5.title', hintKey: 'portal.ach.streak_5.hint' },
+  module_complete: { titleKey: 'portal.ach.module_complete.title', hintKey: 'portal.ach.module_complete.hint' },
+  course_complete: { titleKey: 'portal.ach.course_complete.title', hintKey: 'portal.ach.course_complete.hint' },
+  first_certificate: { titleKey: 'portal.ach.first_certificate.title', hintKey: 'portal.ach.first_certificate.hint' },
 }
 
 /** 135 -> "2h 15m", 40 -> "40 min" */

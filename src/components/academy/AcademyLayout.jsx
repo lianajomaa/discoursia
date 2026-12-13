@@ -13,41 +13,44 @@ import { useAuth } from '../../context/AuthContext'
 import { useProgress } from '../../context/ProgressContext'
 import { useCatalog } from '../../context/CatalogContext'
 import AccountMenu, { displayName } from './AccountMenu'
+import LanguageSwitch from '../LanguageSwitch'
+import { useT } from '../../i18n/index.jsx'
 
 import markWhite from '../../assets/mark-white.png'
 import wordWhite from '../../assets/wordmark-white.png'
 
 const links = [
-  { name: 'Home', path: '/', end: true },
-  { name: 'About', path: '/about' },
-  { name: 'Students', path: '/students' },
-  { name: 'Professionals', path: '/professionals' },
-  { name: 'Courses', path: '/courses' },
-  { name: 'Packages', path: '/packages' },
+  { nameKey: 'site.nav.home', path: '/', end: true },
+  { nameKey: 'site.nav.about', path: '/about' },
+  { nameKey: 'site.nav.students', path: '/students' },
+  { nameKey: 'site.nav.professionals', path: '/professionals' },
+  { nameKey: 'site.nav.courses', path: '/courses' },
+  { nameKey: 'site.nav.packages', path: '/packages' },
 ]
 
 const footerColumns = [
   {
-    heading: 'Learn',
+    headingKey: 'site.footer.learn',
     items: [
-      { name: 'Courses', path: '/courses' },
-      { name: 'Students', path: '/students' },
-      { name: 'Professionals', path: '/professionals' },
+      { nameKey: 'site.nav.courses', path: '/courses' },
+      { nameKey: 'site.nav.students', path: '/students' },
+      { nameKey: 'site.nav.professionals', path: '/professionals' },
     ],
   },
   {
-    heading: 'Company',
+    headingKey: 'site.footer.company',
     items: [
-      { name: 'About', path: '/about' },
-      { name: 'Packages', path: '/packages' },
-      { name: 'Contact', path: '/contact' },
+      { nameKey: 'site.nav.about', path: '/about' },
+      { nameKey: 'site.nav.packages', path: '/packages' },
+      { nameKey: 'site.nav.contact', path: '/contact' },
     ],
   },
 ]
 
 function Brand({ onClick }) {
+  const { t } = useT()
   return (
-    <Link to="/" className="brand" onClick={onClick} aria-label="Discoursia.ai home">
+    <Link to="/" className="brand" onClick={onClick} aria-label={t('site.nav.homeAria')}>
       <img className="mark" src={markWhite} alt="" />
       <img className="word" src={wordWhite} alt="Discoursia.ai" />
     </Link>
@@ -61,6 +64,7 @@ function SiteLayout() {
   const { configured, user, profile, isAdmin, signOut } = useAuth()
   const { syncError, clearSyncError } = useProgress()
   const { settings } = useCatalog()
+  const { t } = useT()
   // from Site settings in the admin dashboard
   const linkedin = settings.social_links?.linkedin || 'https://www.linkedin.com/in/jana-saab/'
 
@@ -111,29 +115,30 @@ function SiteLayout() {
           <nav className="nav">
             {links.map((link) => (
               <NavLink
-                key={link.name}
+                key={link.path}
                 to={link.path}
                 end={link.end}
                 aria-current={undefined}
                 className={({ isActive }) => (isActive ? 'is-active' : undefined)}
               >
-                {link.name}
+                {t(link.nameKey)}
               </NavLink>
             ))}
           </nav>
 
           <div className="head-actions">
+            <LanguageSwitch tone="dark" className="head-lang" />
             {user ? (
               <AccountMenu />
             ) : (
               <>
                 {configured ? (
                   <Link className="head-link" to={signInPath}>
-                    Sign in
+                    {t('site.nav.signIn')}
                   </Link>
                 ) : null}
                 <Link className="btn btn--light btn--sm" to="/packages">
-                  Get started<span className="arw">&rarr;</span>
+                  {t('site.nav.getStarted')}<span className="arw">&rarr;</span>
                 </Link>
               </>
             )}
@@ -144,7 +149,7 @@ function SiteLayout() {
             className="menu-btn"
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={menuOpen ? t('site.nav.closeMenu') : t('site.nav.openMenu')}
             onClick={() => setMenuOpen((open) => !open)}
           >
             <span /><span /><span />
@@ -154,39 +159,40 @@ function SiteLayout() {
         {menuOpen && (
           <nav className="mobile-nav" id="mobile-nav">
             <div className="wrap">
+              <LanguageSwitch tone="dark" className="m-lang" />
               {links.map((link) => (
-                <Link key={link.name} className="m-link" to={link.path}>
-                  {link.name}
+                <Link key={link.path} className="m-link" to={link.path}>
+                  {t(link.nameKey)}
                   <span className="chev">&rarr;</span>
                 </Link>
               ))}
               {user ? (
                 <>
-                  <div className="m-who">Signed in as {displayName(profile, user)}</div>
+                  <div className="m-who">{t('site.nav.signedInAs', { name: displayName(profile, user) })}</div>
                   <Link className="m-link" to="/dashboard">
-                    My learning
+                    {t('site.nav.myLearning')}
                     <span className="chev">&rarr;</span>
                   </Link>
                   {isAdmin ? (
                     <Link className="m-link" to="/admin">
-                      Admin
+                      {t('site.nav.admin')}
                       <span className="chev">&rarr;</span>
                     </Link>
                   ) : null}
                   <button type="button" className="m-link" onClick={onMobileSignOut}>
-                    Sign out
+                    {t('site.nav.signOut')}
                   </button>
                 </>
               ) : (
                 <>
                   {configured ? (
                     <Link className="m-link" to={signInPath}>
-                      Sign in
+                      {t('site.nav.signIn')}
                       <span className="chev">&rarr;</span>
                     </Link>
                   ) : null}
                   <Link className="btn btn--light" to="/packages">
-                    Get started<span className="arw">&rarr;</span>
+                    {t('site.nav.getStarted')}<span className="arw">&rarr;</span>
                   </Link>
                 </>
               )}
@@ -202,7 +208,7 @@ function SiteLayout() {
       {syncError ? (
         <div className="toast" role="alert">
           <span>{syncError}</span>
-          <button type="button" onClick={clearSyncError} aria-label="Dismiss">
+          <button type="button" onClick={clearSyncError} aria-label={t('site.toast.dismiss')}>
             &times;
           </button>
         </div>
@@ -214,17 +220,17 @@ function SiteLayout() {
             <div>
               <img src={wordWhite} alt="Discoursia.ai" style={{ height: '19px', width: 'auto' }} />
               <p style={{ marginTop: '16px', maxWidth: '30ch', fontSize: '14.5px', lineHeight: 1.7 }}>
-                AI, research and communication skills for university students and professionals.
+                {t('site.footer.tagline')}
               </p>
             </div>
 
             <div className="foot-links">
               {footerColumns.map((column) => (
-                <div key={column.heading}>
-                  <span className="h">{column.heading}</span>
+                <div key={column.headingKey}>
+                  <span className="h">{t(column.headingKey)}</span>
                   {column.items.map((item) => (
-                    <Link key={item.name} to={item.path}>
-                      {item.name}
+                    <Link key={item.path} to={item.path}>
+                      {t(item.nameKey)}
                     </Link>
                   ))}
                 </div>
@@ -233,10 +239,11 @@ function SiteLayout() {
           </div>
 
           <div className="foot-bottom">
-            <span>© {new Date().getFullYear()} Discoursia.ai. All rights reserved. Kuwait.</span>
+            <span>{t('site.footer.rights', { year: new Date().getFullYear() })}</span>
+            <LanguageSwitch tone="dark" className="foot-lang" />
             <nav>
-              <Link to="/terms">Terms &amp; conditions</Link>
-              <Link to="/privacy">Privacy policy</Link>
+              <Link to="/terms">{t('site.footer.terms')}</Link>
+              <Link to="/privacy">{t('site.footer.privacy')}</Link>
               <a
                 href={linkedin}
                 target="_blank"

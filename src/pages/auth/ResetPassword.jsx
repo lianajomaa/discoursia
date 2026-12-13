@@ -18,18 +18,17 @@ import {
   Notice,
   PasswordField,
 } from '../../components/auth/AuthParts'
+import { useT } from '../../i18n/index.jsx'
 
 function ExpiredLink() {
+  const { t } = useT()
   return (
     <div className="auth-card">
-      <h2>This link has expired</h2>
-      <p className="sub">
-        Reset links work once and only for a short time. Ask for a new one and use it
-        straight away.
-      </p>
+      <h2>{t('portal.reset.expiredH2')}</h2>
+      <p className="sub">{t('portal.reset.expiredText')}</p>
       <div className="auth-actions">
         <Link className="btn btn--solid" to="/forgot-password">
-          Send a new link<span className="arw">&rarr;</span>
+          {t('portal.reset.expiredCta')}<span className="arw">&rarr;</span>
         </Link>
       </div>
     </div>
@@ -38,6 +37,7 @@ function ExpiredLink() {
 
 function ResetPassword() {
   const { configured, loading, user, updatePassword } = useAuth()
+  const { t, tr } = useT()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [errors, setErrors] = useState({})
@@ -48,7 +48,7 @@ function ResetPassword() {
 
   if (!configured) {
     return (
-      <AuthShell title="Choose a new password.">
+      <AuthShell title={t('portal.reset.title')}>
         <NotConfigured />
       </AuthShell>
     )
@@ -57,13 +57,13 @@ function ResetPassword() {
 
   if (done) {
     return (
-      <AuthShell title="Password updated." lead="You are signed in.">
+      <AuthShell title={t('portal.reset.doneTitle')} lead={t('portal.reset.doneLead')}>
         <div className="auth-card">
-          <h2>All set</h2>
-          <p className="sub">Your new password is saved. Use it next time you sign in.</p>
+          <h2>{t('portal.reset.doneH2')}</h2>
+          <p className="sub">{t('portal.reset.doneText')}</p>
           <div className="auth-actions">
             <Link className="btn btn--solid" to="/dashboard">
-              Go to My learning<span className="arw">&rarr;</span>
+              {t('portal.goMyLearning')}<span className="arw">&rarr;</span>
             </Link>
           </div>
         </div>
@@ -73,7 +73,7 @@ function ResetPassword() {
 
   if (brokenLink || !user) {
     return (
-      <AuthShell title="Choose a new password.">
+      <AuthShell title={t('portal.reset.title')}>
         <ExpiredLink />
       </AuthShell>
     )
@@ -83,8 +83,8 @@ function ResetPassword() {
     event.preventDefault()
     setFormError('')
     const found = {}
-    if (password.length < PASSWORD_MIN) found.password = `Please use at least ${PASSWORD_MIN} characters.`
-    if (confirm !== password) found.confirm = 'The two passwords do not match.'
+    if (password.length < PASSWORD_MIN) found.password = t('portal.err.passwordMin', { n: PASSWORD_MIN })
+    if (confirm !== password) found.confirm = t('portal.err.mismatch')
     setErrors(found)
     if (Object.keys(found).length) return
 
@@ -99,33 +99,33 @@ function ResetPassword() {
   }
 
   return (
-    <AuthShell title="Choose a new password." lead="Pick something you have not used here before.">
+    <AuthShell title={t('portal.reset.title')} lead={t('portal.reset.lead')}>
       <div className="auth-card">
-        <h2>New password</h2>
+        <h2>{t('portal.reset.h2')}</h2>
         <p className="sub">
-          For <strong>{user.email}</strong>
+          {tr('portal.reset.for', { email: <strong>{user.email}</strong> })}
         </p>
 
         {formError ? <Notice tone="error">{formError}</Notice> : null}
 
         <form className="auth-form" onSubmit={onSubmit} noValidate>
           <PasswordField
-            label="New password"
+            label={t('portal.reset.h2')}
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             error={errors.password}
-            hint={`At least ${PASSWORD_MIN} characters.`}
+            hint={t('portal.pw.hintMin', { n: PASSWORD_MIN })}
           />
           <PasswordField
-            label="Type it again"
+            label={t('portal.reset.again')}
             autoComplete="new-password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             error={errors.confirm}
           />
           <button type="submit" className="btn btn--solid auth-submit" disabled={busy}>
-            {busy ? 'Saving…' : 'Save new password'}
+            {busy ? t('portal.saving') : t('portal.reset.submit')}
           </button>
         </form>
       </div>

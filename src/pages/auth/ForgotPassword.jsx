@@ -10,9 +10,11 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { friendlyAuthError, looksLikeEmail } from '../../lib/authMessages'
 import { AuthShell, Field, NotConfigured, Notice } from '../../components/auth/AuthParts'
+import { useT } from '../../i18n/index.jsx'
 
 function ForgotPassword() {
   const { configured, sendPasswordReset } = useAuth()
+  const { t, tr } = useT()
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [formError, setFormError] = useState('')
@@ -21,7 +23,7 @@ function ForgotPassword() {
 
   if (!configured) {
     return (
-      <AuthShell title="Reset your password.">
+      <AuthShell title={t('portal.forgot.title')}>
         <NotConfigured />
       </AuthShell>
     )
@@ -31,7 +33,7 @@ function ForgotPassword() {
     event.preventDefault()
     setFormError('')
     if (!looksLikeEmail(email)) {
-      setError('Please enter a valid email address.')
+      setError(t('portal.err.email'))
       return
     }
     setError('')
@@ -47,22 +49,21 @@ function ForgotPassword() {
 
   if (sentTo) {
     return (
-      <AuthShell title="Check your email." lead="A reset link is on its way.">
+      <AuthShell title={t('portal.checkTitle')} lead={t('portal.forgot.sentLead')}>
         <div className="auth-card">
-          <h2>Look for our email</h2>
+          <h2>{t('portal.forgot.sentH2')}</h2>
           <p className="sub">
-            If there is an account for <strong>{sentTo}</strong>, we have sent it a link to
-            choose a new password. It can take a minute; check your spam folder too.
+            {tr('portal.forgot.sentText', { email: <strong>{sentTo}</strong> })}
           </p>
           <div className="auth-actions">
             <Link className="btn btn--ghost" to="/signin">
-              Back to sign in
+              {t('portal.forgot.back')}
             </Link>
           </div>
           <p className="auth-alt" style={{ marginTop: '18px' }}>
-            Nothing arrived?{' '}
+            {t('portal.forgot.nothing')}{' '}
             <button type="button" className="auth-link" onClick={() => setSentTo('')}>
-              Try again
+              {t('common.tryAgain')}
             </button>
           </p>
         </div>
@@ -71,16 +72,16 @@ function ForgotPassword() {
   }
 
   return (
-    <AuthShell title="Reset your password." lead="We will email you a link to choose a new one.">
+    <AuthShell title={t('portal.forgot.title')} lead={t('portal.forgot.lead')}>
       <div className="auth-card">
-        <h2>Forgot your password?</h2>
-        <p className="sub">Enter the email you signed up with.</p>
+        <h2>{t('portal.forgot.h2')}</h2>
+        <p className="sub">{t('portal.forgot.sub')}</p>
 
         {formError ? <Notice tone="error">{formError}</Notice> : null}
 
         <form className="auth-form" onSubmit={onSubmit} noValidate>
           <Field
-            label="Email address"
+            label={t('portal.field.email')}
             type="email"
             autoComplete="email"
             inputMode="email"
@@ -89,13 +90,13 @@ function ForgotPassword() {
             error={error}
           />
           <button type="submit" className="btn btn--solid auth-submit" disabled={busy}>
-            {busy ? 'Sending…' : 'Send reset link'}
+            {busy ? t('portal.forgot.busy') : t('portal.forgot.submit')}
           </button>
         </form>
       </div>
 
       <p className="auth-alt">
-        Remembered it? <Link to="/signin">Sign in</Link>
+        {t('portal.forgot.remembered')} <Link to="/signin">{t('portal.signIn')}</Link>
       </p>
     </AuthShell>
   )

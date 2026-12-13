@@ -11,20 +11,20 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ExternalLink } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { linesToList, listToLines, must, nextKey, useAdminQuery } from '../../lib/admin'
-import { loadCourseTree, treeKeys, treePrefix } from '../../lib/adminCourse'
+import { hasAr, loadCourseTree, treeKeys, treePrefix } from '../../lib/adminCourse'
 import { useCatalog } from '../../context/CatalogContext'
+import { useT } from '../../i18n/index.jsx'
+import BilingualField, { ArabicPending } from '../../components/admin/BilingualField'
 import QuizEditor, { QuizSection } from '../../components/admin/QuizEditor'
 import ResourceManager from '../../components/admin/ResourceManager'
 import {
   AdminPage,
   Card,
   Empty,
-  ListInput,
   Query,
   SaveButton,
   Select,
   Status,
-  TextArea,
   TextInput,
   Toggle,
   useAdmin,
@@ -46,9 +46,12 @@ async function loadLesson(courseId, lessonId) {
 /* ---------------- 1. Lesson ---------------- */
 
 function LessonCard({ lesson, modules, onSaved }) {
+  const { t } = useT()
   const [run, busy] = useSave()
+  const ar = hasAr(lesson)
   const initial = {
     title: lesson.title,
+    ...(ar ? { title_ar: lesson.title_ar || '' } : {}),
     duration_minutes: String(lesson.duration_minutes ?? 0),
     module_id: lesson.module_id,
     is_preview: lesson.is_preview,
@@ -67,6 +70,7 @@ function LessonCard({ lesson, modules, onSaved }) {
         duration_minutes: Number(form.duration_minutes) || 0,
         is_preview: form.is_preview,
         status: form.published ? 'published' : 'draft',
+        ...(ar ? { title_ar: form.title_ar.trim() } : {}),
       }
       if (form.module_id !== lesson.module_id) {
         // moved to another module: put it at the end there
@@ -82,29 +86,40 @@ function LessonCard({ lesson, modules, onSaved }) {
       }
       const row = must(await supabase.from('lessons').update(change).eq('id', lesson.id).select('*').single())
       onSaved(row)
-    }, 'Lesson saved.')
+    }, t('ac.lesson.saved'))
   }
 
   return (
-    <Card title="Lesson">
+    <Card title={t('ac.lesson.card')}>
       <form className="adm-form" onSubmit={save}>
-        <TextInput label="Title" value={form.title} onChange={set('title')} required maxLength={200} />
+        <BilingualField
+          label={t('ac.f.title')}
+          value={form.title}
+          onChange={set('title')}
+          arValue={form.title_ar}
+          onArChange={set('title_ar')}
+          arReady={ar}
+          required
+          maxLength={200}
+        />
         <div className="adm-two">
-          <TextInput label="Length in minutes" type="number" min={0} max={600} value={form.duration_minutes} onChange={set('duration_minutes')} />
+          <TextInput label={t('ac.lesson.minutes')} type="number" min={0} max={600} value={form.duration_minutes} onChange={set('duration_minutes')} />
           <Select
-            label="Module"
+            label={t('ac.lesson.module')}
             value={form.module_id}
             onChange={set('module_id')}
-            options={[...modules].sort((a, b) => a.position - b.position).map((m, i) => ({ value: m.id, label: `Module ${i + 1}: ${m.title}` }))}
+            options={[...modules]
+              .sort((a, b) => a.position - b.position)
+              .map((m, i) => ({ value: m.id, label: t('ac.lesson.moduleOption', { n: i + 1, title: m.title }) }))}
           />
         </div>
-        <Toggle label="Published" hint="Students see it once the course is published too." checked={form.published} onChange={set('published')} />
-        <Toggle label="Free preview" hint="Anyone signed in can open it, without a plan." checked={form.is_preview} onChange={set('is_preview')} />
+        <Toggle label={t('ac.lesson.published')} hint={t('ac.lesson.publishedHint')} checked={form.published} onChange={set('published')} />
+        <Toggle label={t('ac.lesson.preview')} hint={t('ac.lesson.previewHint')} checked={form.is_preview} onChange={set('is_preview')} />
         <div className="adm-form-actions">
           <SaveButton busy={busy} disabled={busy || !dirty}>
-            Save lesson
+            {t('ac.lesson.save')}
           </SaveButton>
-          {dirty ? <span className="adm-unsaved">Unsaved changes</span> : null}
+          {dirty ? <span className="adm-unsaved">{t('ac.unsaved')}</span> : null}
         </div>
       </form>
     </Card>
@@ -113,13 +128,23 @@ function LessonCard({ lesson, modules, onSaved }) {
 
 /* ---------------- 2. Content ---------------- */
 
-function ContentCard({ lessonId, content, onSaved }) {
+function ContentCard({ lessonId, content, arFallback, onSaved }) {
+  const { t } = useT()
   const [run, busy] = useSave()
+  // no content row yet: go by the course row
+  const ar = hasAr(content, 'intro_ar', arFallback)
   const initial = {
     video_url: content?.video_url || '',
     intro: content?.intro || '',
     objectives: listToLines(content?.objectives),
     takeaways: listToLines(content?.takeaways),
+    ...(ar
+      ? {
+          intro_ar: content?.intro_ar || '',
+          objectives_ar: listToLines(content?.objectives_ar),
+          takeaways_ar: listToLines(content?.takeaways_ar),
+        }
+      : {}),
   }
   const [form, setForm] = useState(initial)
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
@@ -127,7 +152,9 @@ function ContentCard({ lessonId, content, onSaved }) {
   useUnsavedWarning(dirty)
 
   const videoProblem =
-    form.video_url.trim() && !/^https:\/\//i.test(form.video_url.trim()) ? 'The video link must start with https://' : ''
+    form.video_url.trim() && !/^https:\/\//i.test(form.video_url.trim()) ? t('ac.content.videoProblem') : ''
+
+  const bi = (key) => ({ value: form[key], onChange: set(key), arValue: form[`${key}_ar`], onArChange: set(`${key}_ar`), arReady: ar })
 
   const save = async (event) => {
     event.preventDefault()
@@ -142,35 +169,42 @@ function ContentCard({ lessonId, content, onSaved }) {
             intro: form.intro.trim(),
             objectives: linesToList(form.objectives),
             takeaways: linesToList(form.takeaways),
+            ...(ar
+              ? {
+                  intro_ar: form.intro_ar.trim(),
+                  objectives_ar: linesToList(form.objectives_ar),
+                  takeaways_ar: linesToList(form.takeaways_ar),
+                }
+              : {}),
           })
           .select('*')
           .single()
       )
       onSaved(row)
-    }, 'Lesson content saved.')
+    }, t('ac.content.saved'))
   }
 
   return (
-    <Card title="Content" lead="Empty parts are hidden from students, so an unfinished lesson still looks tidy.">
+    <Card title={t('ac.content.title')} lead={t('ac.content.lead')}>
       <form className="adm-form" onSubmit={save}>
         <TextInput
-          label="Video link"
+          label={t('ac.content.video')}
           optional
           type="url"
           placeholder="https://www.youtube.com/watch?v=…"
-          hint={videoProblem || 'Paste a YouTube or Vimeo link, or a direct link to a video file.'}
+          hint={videoProblem || t('ac.content.videoHint')}
           value={form.video_url}
           onChange={set('video_url')}
           maxLength={500}
         />
-        <TextArea label="Introduction" optional rows={8} value={form.intro} onChange={set('intro')} maxLength={20000} hint="Line breaks are kept as you type them." />
-        <ListInput label="Learning objectives" value={form.objectives} onChange={set('objectives')} rows={4} />
-        <ListInput label="Key takeaways" value={form.takeaways} onChange={set('takeaways')} rows={4} />
+        <BilingualField {...bi('intro')} kind="textarea" label={t('ac.content.intro')} optional rows={8} maxLength={20000} hint={t('ac.content.introHint')} />
+        <BilingualField {...bi('objectives')} kind="list" label={t('ac.content.objectives')} rows={4} />
+        <BilingualField {...bi('takeaways')} kind="list" label={t('ac.content.takeaways')} rows={4} />
         <div className="adm-form-actions adm-sticky">
           <SaveButton busy={busy} disabled={busy || !dirty || Boolean(videoProblem)}>
-            Save content
+            {t('ac.content.save')}
           </SaveButton>
-          {dirty ? <span className="adm-unsaved">Unsaved changes</span> : null}
+          {dirty ? <span className="adm-unsaved">{t('ac.unsaved')}</span> : null}
         </div>
       </form>
     </Card>
@@ -180,13 +214,20 @@ function ContentCard({ lessonId, content, onSaved }) {
 /* ---------------- 4. Exercise ---------------- */
 
 function ExerciseForm({ exercise, solution, onSaved, onDelete }) {
+  const { t } = useT()
   const [run, busy] = useSave()
+  const ar = hasAr(exercise) // exercises table
+  const arSol = hasAr(solution, 'model_answer_ar', ar) // exercise_solutions table
   const initial = {
     title: exercise.title,
     scenario: exercise.scenario || '',
     task: exercise.task || '',
     model_answer: solution?.model_answer || '',
     key_considerations: listToLines(solution?.key_considerations),
+    ...(ar ? { title_ar: exercise.title_ar || '', scenario_ar: exercise.scenario_ar || '', task_ar: exercise.task_ar || '' } : {}),
+    ...(arSol
+      ? { model_answer_ar: solution?.model_answer_ar || '', key_considerations_ar: listToLines(solution?.key_considerations_ar) }
+      : {}),
   }
   const [form, setForm] = useState(initial)
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
@@ -199,7 +240,12 @@ function ExerciseForm({ exercise, solution, onSaved, onDelete }) {
       const ex = must(
         await supabase
           .from('exercises')
-          .update({ title: form.title.trim(), scenario: form.scenario.trim(), task: form.task.trim() })
+          .update({
+            title: form.title.trim(),
+            scenario: form.scenario.trim(),
+            task: form.task.trim(),
+            ...(ar ? { title_ar: form.title_ar.trim(), scenario_ar: form.scenario_ar.trim(), task_ar: form.task_ar.trim() } : {}),
+          })
           .eq('id', exercise.id)
           .select('*')
           .single()
@@ -211,32 +257,37 @@ function ExerciseForm({ exercise, solution, onSaved, onDelete }) {
             exercise_id: exercise.id,
             model_answer: form.model_answer.trim(),
             key_considerations: linesToList(form.key_considerations),
+            ...(arSol
+              ? { model_answer_ar: form.model_answer_ar.trim(), key_considerations_ar: linesToList(form.key_considerations_ar) }
+              : {}),
           })
           .select('*')
           .single()
       )
       onSaved(ex, sol)
-    }, 'Exercise saved.')
+    }, t('ac.exercise.saved'))
   }
+
+  const bi = (key, ready) => ({ value: form[key], onChange: set(key), arValue: form[`${key}_ar`], onArChange: set(`${key}_ar`), arReady: ready })
 
   return (
     <form className="adm-form" onSubmit={save}>
-      <TextInput label="Title" value={form.title} onChange={set('title')} required maxLength={200} />
-      <TextArea label="Scenario" hint="The situation the student is in." rows={5} value={form.scenario} onChange={set('scenario')} maxLength={10000} />
-      <TextArea label="Task" hint="What they must write." rows={4} value={form.task} onChange={set('task')} maxLength={10000} />
+      <BilingualField {...bi('title', ar)} label={t('ac.f.title')} required maxLength={200} />
+      <BilingualField {...bi('scenario', ar)} kind="textarea" label={t('ac.exercise.scenario')} hint={t('ac.exercise.scenarioHint')} rows={5} maxLength={10000} />
+      <BilingualField {...bi('task', ar)} kind="textarea" label={t('ac.exercise.task')} hint={t('ac.exercise.taskHint')} rows={4} maxLength={10000} />
       <div className="adm-sub">
-        <h3>Model answer</h3>
-        <p className="adm-muted">Shown to a student only after they submit their own answer.</p>
+        <h3>{t('ac.exercise.model')}</h3>
+        <p className="adm-muted">{t('ac.exercise.modelLead')}</p>
       </div>
-      <TextArea label="Model answer" rows={7} value={form.model_answer} onChange={set('model_answer')} maxLength={20000} />
-      <ListInput label="Key considerations" value={form.key_considerations} onChange={set('key_considerations')} rows={4} />
+      <BilingualField {...bi('model_answer', arSol)} kind="textarea" label={t('ac.exercise.model')} rows={7} maxLength={20000} />
+      <BilingualField {...bi('key_considerations', arSol)} kind="list" label={t('ac.exercise.considerations')} rows={4} />
       <div className="adm-form-actions">
         <SaveButton busy={busy} disabled={busy || !dirty}>
-          Save exercise
+          {t('ac.exercise.save')}
         </SaveButton>
-        {dirty ? <span className="adm-unsaved">Unsaved changes</span> : null}
+        {dirty ? <span className="adm-unsaved">{t('ac.unsaved')}</span> : null}
         <button type="button" className="adm-textlink is-danger" onClick={onDelete} disabled={busy}>
-          Delete exercise
+          {t('ac.exercise.delete')}
         </button>
       </div>
     </form>
@@ -246,6 +297,7 @@ function ExerciseForm({ exercise, solution, onSaved, onDelete }) {
 /* ---------------- Page ---------------- */
 
 function LessonEdit() {
+  const { t, tr } = useT()
   const { courseId, lessonId } = useParams()
   const navigate = useNavigate()
   const catalog = useCatalog()
@@ -260,13 +312,13 @@ function LessonEdit() {
   }
 
   return (
-    <Query query={query} label="Loading lesson…">
+    <Query query={query} label={t('ac.lesson.loading')}>
       {(data) => {
         const lesson = data.lessons.find((l) => l.id === lessonId)
         if (!data.course || !lesson) {
           return (
-            <AdminPage title="Lesson not found" back={{ to: `/admin/courses/${courseId}`, label: 'Course' }}>
-              <Empty>This lesson no longer exists.</Empty>
+            <AdminPage title={t('ac.lesson.notFound')} back={{ to: `/admin/courses/${courseId}`, label: t('ac.lesson.backCourse') }}>
+              <Empty>{t('ac.lesson.gone')}</Empty>
             </AdminPage>
           )
         }
@@ -292,19 +344,19 @@ function LessonEdit() {
                 .single()
             )
             changed((d) => ({ ...d, quizzes: [...d.quizzes, row] }))
-          }, 'Knowledge check added. Now add its questions.')
+          }, t('ac.kc.added'))
 
         const deleteQuiz = async () => {
           const ok = await confirm({
-            title: 'Delete this knowledge check?',
-            body: "All its questions and students' results are deleted. This cannot be undone.",
-            action: 'Delete quiz',
+            title: t('ac.kc.deleteTitle'),
+            body: t('ac.kc.deleteBody'),
+            action: t('ac.kc.delete'),
           })
           if (!ok) return
           await run(async () => {
             must(await supabase.from('quizzes').delete().eq('id', quiz.id).select('id').single())
             changed((d) => ({ ...d, quizzes: d.quizzes.filter((q) => q.id !== quiz.id) }))
-          }, 'Knowledge check deleted.')
+          }, t('ac.kc.deleted'))
         }
 
         const createExercise = () =>
@@ -321,13 +373,13 @@ function LessonEdit() {
               exercise: row,
               exercises: [...d.exercises, { id: row.id, lesson_id: row.lesson_id, key: row.key, title: row.title }],
             }))
-          }, 'Exercise added. Now write its scenario and task.')
+          }, t('ac.exercise.added'))
 
         const deleteExercise = async () => {
           const ok = await confirm({
-            title: 'Delete this exercise?',
-            body: "Its model answer and every student's response are deleted. This cannot be undone.",
-            action: 'Delete exercise',
+            title: t('ac.exercise.deleteTitle'),
+            body: t('ac.exercise.deleteBody'),
+            action: t('ac.exercise.delete'),
           })
           if (!ok) return
           await run(async () => {
@@ -338,19 +390,19 @@ function LessonEdit() {
               solution: null,
               exercises: d.exercises.filter((e) => e.id !== data.exercise.id),
             }))
-          }, 'Exercise deleted.')
+          }, t('ac.exercise.deleted'))
         }
 
         const deleteLesson = async () => {
           const ok = await confirm({
-            title: `Delete the lesson "${lesson.title}"?`,
-            body: "Its content, quiz, exercise and downloads are deleted too, and every student's progress in it. This cannot be undone.",
-            action: 'Delete lesson',
+            title: t('ac.lesson.deleteTitle', { title: lesson.title }),
+            body: t('ac.lesson.deleteBody'),
+            action: t('ac.lesson.delete'),
           })
           if (!ok) return
           const done = await run(
             async () => must(await supabase.from('lessons').delete().eq('id', lesson.id).select('id').single()),
-            'Lesson deleted.'
+            t('ac.lesson.deleted')
           )
           if (done) {
             catalog.reload()
@@ -366,7 +418,7 @@ function LessonEdit() {
             lead={
               <>
                 <Status value={lesson.status} /> {course.title}
-                {lesson.is_preview ? ' · free preview' : ''}
+                {lesson.is_preview ? ` · ${t('ac.freePreview')}` : ''}
               </>
             }
             back={{ to: `/admin/courses/${course.id}`, label: course.title }}
@@ -376,19 +428,29 @@ function LessonEdit() {
                 href={`/courses/${course.slug}/lessons/${lesson.key}`}
                 target="_blank"
                 rel="noreferrer"
-                title="Opens the lesson as students see it. As an admin you can open every lesson, drafts included."
+                title={t('ac.lesson.previewTitle')}
               >
-                Preview as student <ExternalLink size={14} aria-hidden="true" />
+                {t('ac.previewStudent')} <ExternalLink size={14} aria-hidden="true" />
               </a>
             }
           >
             {!visible ? (
               <p className="notice adm-notice">
-                Students cannot see this lesson yet: {lesson.status !== 'published' ? 'the lesson is a draft' : ''}
-                {lesson.status !== 'published' && course.status !== 'published' ? ' and ' : ''}
-                {course.status !== 'published' ? <>the course is a {course.status} (<Link to="/admin/courses">publish it</Link>)</> : ''}.
+                {tr(
+                  lesson.status !== 'published' && course.status !== 'published'
+                    ? 'ac.lesson.hiddenBoth'
+                    : lesson.status !== 'published'
+                      ? 'ac.lesson.hiddenLesson'
+                      : 'ac.lesson.hiddenCourse',
+                  {
+                    status: t(`ac.statusWord.${course.status}`),
+                    link: <Link to="/admin/courses">{t('ac.lesson.publishIt')}</Link>,
+                  }
+                )}
               </p>
             ) : null}
+
+            <ArabicPending show={!hasAr(course)} />
 
             <LessonCard
               key={lesson.updated_at}
@@ -401,12 +463,14 @@ function LessonEdit() {
               key={data.content?.updated_at || 'new'}
               lessonId={lesson.id}
               content={data.content}
+              arFallback={hasAr(course)}
               onSaved={(row) => setData((d) => ({ ...d, content: row }))}
             />
 
             <QuizSection
-              title="Knowledge check"
-              lead="A short quiz at the end of the lesson. Students see the right answer and explanation after each attempt."
+              title={t('ac.kc.title')}
+              lead={t('ac.kc.lead')}
+              addLabel={t('ac.kc.add')}
               quiz={quiz}
               onCreate={createQuiz}
               creating={busy}
@@ -423,7 +487,7 @@ function LessonEdit() {
               ) : null}
             </QuizSection>
 
-            <Card title="Exercise" lead="A short written task. Students submit an answer, then see the model answer.">
+            <Card title={t('ac.exercise.title')} lead={t('ac.exercise.lead')}>
               {data.exercise ? (
                 <ExerciseForm
                   key={`${data.exercise.updated_at}:${data.solution?.updated_at || ''}`}
@@ -442,13 +506,13 @@ function LessonEdit() {
               ) : (
                 <div className="adm-form-actions">
                   <button type="button" className="btn btn--solid btn--sm" onClick={createExercise} disabled={busy}>
-                    Add an exercise
+                    {t('ac.exercise.add')}
                   </button>
                 </div>
               )}
             </Card>
 
-            <Card title="Download" lead="One worksheet for this lesson, shown at the end of it.">
+            <Card title={t('ac.lesson.download')} lead={t('ac.lesson.downloadLead')}>
               <ResourceManager
                 course={course}
                 lessonId={lesson.id}
@@ -459,10 +523,10 @@ function LessonEdit() {
               />
             </Card>
 
-            <Card title="Delete this lesson">
+            <Card title={t('ac.lesson.deleteCard')}>
               <div className="adm-form-actions">
                 <button type="button" className="btn btn--danger btn--sm" onClick={deleteLesson} disabled={busy}>
-                  Delete lesson
+                  {t('ac.lesson.delete')}
                 </button>
               </div>
             </Card>

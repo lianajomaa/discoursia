@@ -9,22 +9,24 @@ import { Link, useLocation } from 'react-router-dom'
 import { Download } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { resourceDownloadUrl } from '../../lib/learning'
+import { useT } from '../../i18n/index.jsx'
 
 // noteClassName: style for "Coming soon" and errors (the lesson pages pass
 // their own; the course page keeps the original look)
 function ResourceLink({ resource, className = '', noteClassName = 'text-[12px] text-navy/45' }) {
   const { user } = useAuth()
+  const { t } = useT()
   const { pathname } = useLocation()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  if (!resource.file) return <span className={noteClassName}>Coming soon</span>
+  if (!resource.file) return <span className={noteClassName}>{t('portal.res.soon')}</span>
 
   if (!user) {
     return (
       <Link to={`/signin?next=${encodeURIComponent(pathname)}`} className={className}>
         <Download size={14} aria-hidden="true" />
-        Sign in to download
+        {t('portal.res.signIn')}
       </Link>
     )
   }
@@ -36,7 +38,7 @@ function ResourceLink({ resource, className = '', noteClassName = 'text-[12px] t
       const url = await resourceDownloadUrl(resource.file)
       window.location.assign(url)
     } catch {
-      setError('Available with a paid plan')
+      setError(t('portal.res.paid'))
     } finally {
       setBusy(false)
     }
@@ -46,7 +48,7 @@ function ResourceLink({ resource, className = '', noteClassName = 'text-[12px] t
     <span className={noteClassName === 'text-[12px] text-navy/45' ? 'inline-flex flex-col items-start gap-1' : 'res-wrap'}>
       <button type="button" onClick={download} disabled={busy} className={className}>
         <Download size={14} aria-hidden="true" />
-        {busy ? 'Preparing…' : `Download ${resource.type}`}
+        {busy ? t('portal.res.preparing') : t('portal.res.download', { type: resource.type })}
       </button>
       {error ? <span className={noteClassName === 'text-[12px] text-navy/45' ? 'text-[12px] text-navy/55' : noteClassName}>{error}</span> : null}
     </span>

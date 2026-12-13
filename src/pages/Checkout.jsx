@@ -24,20 +24,18 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Lock, Mail, CreditCard, ShieldCheck } from 'lucide-react'
 import { useCatalog } from '../context/CatalogContext'
+import { useT } from '../i18n/index.jsx'
 import PageHead from '../components/academy/PageHead'
 
 /* KWD is a three-decimal currency — 1 dinar is 1000 fils. Showing 3.00 instead
-   of 3.000 is the kind of detail a Kuwaiti customer notices immediately. */
-function kwd(amount) {
-  return `${amount.toFixed(3)} KWD`
-}
+   of 3.000 is the kind of detail a Kuwaiti customer notices immediately.
+   money() from useT() always gives three decimals: "5.000 KWD" / "5.000 د.ك". */
 
 function PreviewNotice() {
+  const { t } = useT()
   return (
     <div className="co-preview">
-      <strong>Payment is not live yet.</strong> This page shows how checkout will
-      look. The fields below are switched off — nothing is collected, nothing is
-      sent, and you cannot be charged here.
+      <strong>{t('info.checkout.preview.strong')}</strong> {t('info.checkout.preview.text')}
     </div>
   )
 }
@@ -45,6 +43,7 @@ function PreviewNotice() {
 function Checkout() {
   const { planId } = useParams()
   const { getPlan } = useCatalog()
+  const { t, tr, isAr, money: kwd } = useT()
   const plan = getPlan(planId)
 
   /* unknown plan in the URL */
@@ -52,12 +51,12 @@ function Checkout() {
     return (
       <>
         <PageHead
-          eyebrow="Checkout"
-          title="Package not found."
-          lead="That package does not exist, or it has been renamed since the link was made."
+          eyebrow={t('info.checkout.eyebrow')}
+          title={t('info.checkout.missing.title')}
+          lead={t('info.checkout.missing.lead')}
         >
           <Link className="btn btn--light" to="/packages">
-            View packages<span className="arw">&rarr;</span>
+            {t('info.checkout.viewPackages')}<span className="arw">&rarr;</span>
           </Link>
         </PageHead>
       </>
@@ -71,21 +70,21 @@ function Checkout() {
     return (
       <>
         <PageHead
-          eyebrow="Checkout"
-          title="Start learning for free."
-          lead="No payment, no card, no trial that quietly turns into a subscription. Open a course and begin."
+          eyebrow={t('info.checkout.eyebrow')}
+          title={t('info.checkout.free.title')}
+          lead={t('info.checkout.free.lead')}
         >
           <Link className="btn btn--light" to="/courses">
-            Browse courses<span className="arw">&rarr;</span>
+            {t('info.checkout.free.browse')}<span className="arw">&rarr;</span>
           </Link>
           <Link className="btn btn--outline-light" to="/packages">
-            Compare packages
+            {t('info.checkout.free.compare')}
           </Link>
         </PageHead>
 
         <section className="band band--surface">
           <div className="wrap">
-            <div className="eyebrow">What you get on Free</div>
+            <div className="eyebrow">{t('info.checkout.free.eyebrow')}</div>
             <h2 className="section-title">{plan.tagline}</h2>
 
             <div className="grid grid--3" style={{ marginTop: '44px' }}>
@@ -97,8 +96,9 @@ function Checkout() {
             </div>
 
             <p className="section-sub" style={{ marginTop: '36px' }}>
-              Not included on Free: {plan.notIncluded.join(', ').toLowerCase()}. You can
-              upgrade at any point without losing your progress.
+              {t('info.checkout.free.notIncluded', {
+                list: isAr ? plan.notIncluded.join('، ') : plan.notIncluded.join(', ').toLowerCase(),
+              })}
             </p>
           </div>
         </section>
@@ -111,16 +111,16 @@ function Checkout() {
     <>
       <PageHead
         tight
-        eyebrow="Checkout"
-        title="Complete your enrolment."
-        lead={`You are enrolling on ${plan.name}. One payment, immediate access, cancel whenever you like.`}
+        eyebrow={t('info.checkout.eyebrow')}
+        title={t('info.checkout.paid.title')}
+        lead={t('info.checkout.paid.lead', { plan: plan.name })}
       />
 
       <section className="band band--surface" style={{ paddingTop: 'clamp(34px, 4vw, 52px)' }}>
         <div className="wrap">
           <Link className="co-back" to="/packages">
             <ArrowLeft size={15} aria-hidden="true" />
-            Back to packages
+            {t('info.checkout.back')}
           </Link>
 
           <div className="checkout">
@@ -132,24 +132,24 @@ function Checkout() {
               <div className="co-step">
                 <div className="co-step-head">
                   <span className="n">1</span>
-                  <h2>Your details</h2>
+                  <h2>{t('info.checkout.step1')}</h2>
                 </div>
 
                 <div className="co-fields">
                   <label className="co-field">
-                    <span>Full name</span>
-                    <input type="text" placeholder="Jana Saab" disabled />
+                    <span>{t('info.checkout.name')}</span>
+                    <input type="text" placeholder={t('info.checkout.namePh')} disabled />
                   </label>
 
                   <label className="co-field">
-                    <span>Email address</span>
+                    <span>{t('info.checkout.email')}</span>
                     <input type="email" placeholder="you@example.com" disabled />
-                    <small>Your receipt and certificate are sent here.</small>
+                    <small>{t('info.checkout.emailHint')}</small>
                   </label>
 
                   <label className="co-field">
-                    <span>University or organisation <em>optional</em></span>
-                    <input type="text" placeholder="Kuwait University" disabled />
+                    <span>{t('info.checkout.org')} <em>{t('info.checkout.optional')}</em></span>
+                    <input type="text" placeholder={t('info.checkout.orgPh')} disabled />
                   </label>
                 </div>
               </div>
@@ -158,37 +158,37 @@ function Checkout() {
               <div className="co-step">
                 <div className="co-step-head">
                   <span className="n">2</span>
-                  <h2>Payment</h2>
+                  <h2>{t('info.checkout.step2')}</h2>
                 </div>
 
-                <div className="co-methods" role="group" aria-label="Payment method">
+                <div className="co-methods" role="group" aria-label={t('info.checkout.methodLabel')}>
                   <label className="co-method is-on">
                     <input type="radio" name="method" defaultChecked disabled />
-                    <span className="mk">KNET</span>
-                    <span className="ms">Kuwaiti debit card</span>
+                    <span className="mk">{t('info.checkout.knet')}</span>
+                    <span className="ms">{t('info.checkout.knetSub')}</span>
                   </label>
                   <label className="co-method">
                     <input type="radio" name="method" disabled />
                     <span className="mk">
-                      <CreditCard size={15} aria-hidden="true" /> Card
+                      <CreditCard size={15} aria-hidden="true" /> {t('info.checkout.card')}
                     </span>
-                    <span className="ms">Visa or Mastercard</span>
+                    <span className="ms">{t('info.checkout.cardSub')}</span>
                   </label>
                 </div>
 
                 <div className="co-card-fields">
                   <label className="co-field">
-                    <span>Card number</span>
+                    <span>{t('info.checkout.cardNumber')}</span>
                     <input type="text" inputMode="numeric" placeholder="•••• •••• •••• ••••" disabled />
                   </label>
 
                   <div className="co-row">
                     <label className="co-field">
-                      <span>Expiry</span>
-                      <input type="text" placeholder="MM / YY" disabled />
+                      <span>{t('info.checkout.expiry')}</span>
+                      <input type="text" placeholder={t('info.checkout.expiryPh')} disabled />
                     </label>
                     <label className="co-field">
-                      <span>Security code</span>
+                      <span>{t('info.checkout.cvc')}</span>
                       <input type="text" placeholder="•••" disabled />
                     </label>
                   </div>
@@ -196,8 +196,7 @@ function Checkout() {
 
                 <p className="co-secure">
                   <Lock size={14} aria-hidden="true" />
-                  Card details will be handled by the payment provider, never stored by
-                  Discoursia.ai.
+                  {t('info.checkout.secure')}
                 </p>
               </div>
 
@@ -205,46 +204,42 @@ function Checkout() {
               <div className="co-step">
                 <div className="co-step-head">
                   <span className="n">3</span>
-                  <h2>Confirm</h2>
+                  <h2>{t('info.checkout.step3')}</h2>
                 </div>
 
                 <label className="co-check">
                   <input type="checkbox" disabled />
                   <span>
-                    I agree to the <Link to="/terms">terms &amp; conditions</Link> and the{' '}
-                    <Link to="/privacy">privacy policy</Link>.
+                    {tr('info.checkout.agree', {
+                      terms: <Link to="/terms">{t('info.checkout.terms')}</Link>,
+                      privacy: <Link to="/privacy">{t('info.checkout.privacy')}</Link>,
+                    })}
                   </span>
                 </label>
 
                 <button type="button" className="btn btn--solid co-pay" disabled>
-                  Pay {kwd(plan.price)}
+                  {t('info.checkout.pay', { amount: kwd(plan.price) })}
                 </button>
 
-                <p className="co-fine">
-                  Payment is not connected yet, so this button does nothing. No card details
-                  have been collected on this page.
-                </p>
+                <p className="co-fine">{t('info.checkout.fine')}</p>
               </div>
 
               {/* the honest route to actually enrolling, today */}
               <div className="b2b" style={{ marginTop: '34px' }}>
                 <div>
-                  <h3>Want to enrol now?</h3>
-                  <p>
-                    Until online payment is live, get in touch and we will arrange your
-                    enrolment on {plan.name} directly.
-                  </p>
+                  <h3>{t('info.checkout.enrolNow.title')}</h3>
+                  <p>{t('info.checkout.enrolNow.text', { plan: plan.name })}</p>
                 </div>
                 <Link className="btn btn--solid" to="/contact">
                   <Mail size={15} aria-hidden="true" />
-                  Contact us
+                  {t('info.checkout.contact')}
                 </Link>
               </div>
             </div>
 
             {/* ------------------------------ right: the summary -------------- */}
             <aside className="summary">
-              <div className="summary-head">Order summary</div>
+              <div className="summary-head">{t('info.checkout.summary')}</div>
 
               <div className="summary-body">
                 <div className="summary-plan">
@@ -261,30 +256,29 @@ function Checkout() {
 
                 <div className="summary-rows">
                   <div className="summary-row">
-                    <span>Subtotal</span>
+                    <span>{t('info.checkout.subtotal')}</span>
                     <span>{kwd(plan.price)}</span>
                   </div>
                   <div className="summary-row">
-                    <span>Tax</span>
+                    <span>{t('info.checkout.tax')}</span>
                     <span>—</span>
                   </div>
                 </div>
 
                 <div className="summary-total">
-                  <span>Total due today</span>
+                  <span>{t('info.checkout.total')}</span>
                   <span className="t">{kwd(plan.price)}</span>
                 </div>
 
                 <Link className="summary-change" to="/packages">
-                  Change package
+                  {t('info.checkout.change')}
                 </Link>
               </div>
 
               <div className="summary-foot">
                 <ShieldCheck size={16} aria-hidden="true" />
                 <span>
-                  <strong>Full access immediately.</strong> Every lesson, worksheet and
-                  certificate in your package, as soon as payment clears.
+                  <strong>{t('info.checkout.foot.strong')}</strong> {t('info.checkout.foot.text')}
                 </span>
               </div>
             </aside>

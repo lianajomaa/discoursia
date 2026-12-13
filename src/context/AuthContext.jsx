@@ -12,10 +12,13 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { isSupabaseConfigured, siteUrl, supabase } from '../lib/supabase'
+import { currentLang } from '../i18n/core'
 
 const AuthContext = createContext(null)
 
-const PROFILE_COLUMNS = 'id, full_name, email, phone, track, role'
+// '*' so profiles.language comes along once update 005 has run (and the
+// profile still loads before it has)
+const PROFILE_COLUMNS = '*'
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
@@ -103,7 +106,8 @@ export function AuthProvider({ children }) {
       options: {
         // Only a name and a track. The role is never sent: the database
         // makes every new account a student, whatever is sent here.
-        data: { full_name: fullName.trim(), track },
+        // the language the visitor is using becomes their profile language
+        data: { full_name: fullName.trim(), track, language: currentLang() },
         emailRedirectTo: siteUrl(callback),
       },
     })

@@ -10,8 +10,10 @@ import { must, useAdminQuery } from '../../lib/admin'
 import { looksLikeEmail } from '../../lib/authMessages'
 import { useCatalog } from '../../context/CatalogContext'
 import { AdminPage, Card, Query, SaveButton, TextInput, useSave, useUnsavedWarning } from '../../components/admin/AdminUI'
+import { useT } from '../../i18n/index.jsx'
 
 function SettingsForm({ settings, onSaved }) {
+  const { t } = useT()
   const [run, busy] = useSave()
   const links = settings.social_links || {}
   const initial = { contact_email: settings.contact_email || '', linkedin: links.linkedin || '' }
@@ -21,9 +23,9 @@ function SettingsForm({ settings, onSaved }) {
   useUnsavedWarning(dirty)
 
   const problem = !looksLikeEmail(form.contact_email.trim())
-    ? 'Enter a valid contact email.'
+    ? t('admin.settings.badEmail')
     : !/^https:\/\/\S+$/i.test(form.linkedin.trim())
-      ? 'The LinkedIn link must start with https://'
+      ? t('admin.settings.badLinkedin')
       : ''
 
   const save = async (event) => {
@@ -41,18 +43,19 @@ function SettingsForm({ settings, onSaved }) {
           .select('key, value')
       )
       onSaved(rows)
-    }, 'Settings saved.')
+    }, t('admin.settings.savedOk'))
   }
 
   return (
     <form className="adm-form" onSubmit={save}>
-      <Card title="Contact email" lead="Shown on the Contact page.">
-        <TextInput label="Email" type="email" value={form.contact_email} onChange={set('contact_email')} required maxLength={320} />
+      <Card title={t('admin.settings.email.title')} lead={t('admin.settings.email.lead')}>
+        <TextInput label={t('admin.settings.email.label')} type="email" dir="ltr" value={form.contact_email} onChange={set('contact_email')} required maxLength={320} />
       </Card>
-      <Card title="LinkedIn" lead="Shown in the footer and on the Contact page.">
+      <Card title={t('admin.settings.linkedin.title')} lead={t('admin.settings.linkedin.lead')}>
         <TextInput
-          label="LinkedIn link"
+          label={t('admin.settings.linkedin.label')}
           type="url"
+          dir="ltr"
           placeholder="https://www.linkedin.com/company/…"
           value={form.linkedin}
           onChange={set('linkedin')}
@@ -62,15 +65,16 @@ function SettingsForm({ settings, onSaved }) {
       </Card>
       <div className="adm-form-actions adm-sticky">
         <SaveButton busy={busy} disabled={busy || !dirty || Boolean(problem)}>
-          Save settings
+          {t('admin.settings.save')}
         </SaveButton>
-        {problem && dirty ? <span className="adm-unsaved">{problem}</span> : dirty ? <span className="adm-unsaved">Unsaved changes</span> : null}
+        {problem && dirty ? <span className="adm-unsaved">{problem}</span> : dirty ? <span className="adm-unsaved">{t('admin.settings.unsaved')}</span> : null}
       </div>
     </form>
   )
 }
 
 function SiteSettings() {
+  const { t } = useT()
   const catalog = useCatalog()
   const query = useAdminQuery('settings', async () => {
     const rows = must(await supabase.from('site_settings').select('key, value').in('key', ['contact_email', 'social_links']))
@@ -78,8 +82,8 @@ function SiteSettings() {
   })
 
   return (
-    <AdminPage title="Site settings" lead="Details visitors see across the site.">
-      <Query query={query} label="Loading settings…">
+    <AdminPage title={t('admin.nav.siteSettings')} lead={t('admin.settings.lead')}>
+      <Query query={query} label={t('admin.settings.loading')}>
         {(settings) => (
           <SettingsForm
             key={JSON.stringify(settings)}

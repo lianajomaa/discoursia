@@ -7,8 +7,10 @@
 import { useState } from 'react'
 import { Check, Download, Lock } from 'lucide-react'
 import { downloadCourseNotes, useLessonNote } from '../../lib/lessonTools'
+import { useT } from '../../i18n/index.jsx'
 
 function NotesPanel({ course, lesson, userId }) {
+  const { t } = useT()
   const note = useLessonNote(userId, lesson.dbId)
   const [download, setDownload] = useState({ busy: false, message: '' })
 
@@ -16,48 +18,49 @@ function NotesPanel({ course, lesson, userId }) {
     setDownload({ busy: true, message: '' })
     try {
       const count = await downloadCourseNotes(course, userId)
-      setDownload({ busy: false, message: count ? '' : 'You have no notes in this course yet.' })
+      setDownload({ busy: false, message: count ? '' : t('learn.notes.none') })
     } catch {
-      setDownload({ busy: false, message: 'Your notes could not be downloaded. Please try again.' })
+      setDownload({ busy: false, message: t('learn.notes.downloadError') })
     }
   }
 
   const status = {
-    loading: 'Loading…',
-    saving: 'Saving…',
+    loading: t('common.loading'),
+    saving: t('learn.status.saving'),
     saved: (
       <>
-        <Check size={14} aria-hidden="true" /> Saved
+        <Check size={14} aria-hidden="true" /> {t('learn.status.saved')}
       </>
     ),
     error: (
       <>
-        Not saved.{' '}
+        {t('learn.notes.notSaved')}{' '}
         <button type="button" className="link-btn" onClick={note.retry}>
-          Try again
+          {t('common.tryAgain')}
         </button>
       </>
     ),
-    idle: note.body ? 'Saves automatically' : '',
+    idle: note.body ? t('learn.notes.auto') : '',
   }[note.status]
 
   return (
     <div className="notes">
       <div className="notes-head">
-        <label htmlFor={`note-${lesson.id}`}>Your notes for this lesson</label>
+        <label htmlFor={`note-${lesson.id}`}>{t('learn.notes.label')}</label>
         <span className="notes-private">
-          <Lock size={13} aria-hidden="true" /> Only you can see it
+          <Lock size={13} aria-hidden="true" /> {t('learn.notes.private')}
         </span>
       </div>
       <textarea
         id={`note-${lesson.id}`}
         className="notes-box"
+        dir="auto"
         value={note.body}
         onChange={(e) => note.change(e.target.value)}
         disabled={note.status === 'loading'}
         maxLength={20000}
         rows={9}
-        placeholder="Key ideas, questions, examples from your own work…"
+        placeholder={t('learn.notes.placeholder')}
       />
       <div className="notes-foot">
         <span className={`notes-status is-${note.status}`} role="status" aria-live="polite">
@@ -65,7 +68,7 @@ function NotesPanel({ course, lesson, userId }) {
         </span>
         <button type="button" className="btn btn--ghost" onClick={save} disabled={download.busy}>
           <Download size={15} aria-hidden="true" />
-          {download.busy ? 'Preparing…' : 'Download my notes'}
+          {download.busy ? t('learn.notes.preparing') : t('learn.notes.download')}
         </button>
       </div>
       {download.message ? <p className="notes-msg">{download.message}</p> : null}

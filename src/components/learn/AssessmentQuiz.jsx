@@ -9,22 +9,23 @@ import { RotateCcw } from 'lucide-react'
 import { useQuizQuestions } from '../../lib/learning'
 import { questionCount } from '../../lib/courseHelpers'
 import { ProgressRing } from '../academy/Progress'
+import { useT } from '../../i18n/index.jsx'
 
-const LETTERS = 'ABCDEFGHIJ'
 const ERRORS = {
-  no_access: 'The final assessment is part of a paid plan.',
-  sign_in_required: 'Please sign in again to submit your answers.',
-  quiz_has_no_questions: 'This assessment has no questions yet.',
+  no_access: 'learn.aq.errNoAccess',
+  sign_in_required: 'learn.aq.errSignIn',
+  quiz_has_no_questions: 'learn.aq.errNoQuestions',
 }
+/** The dictionary key of the message for a failed submit. */
 function friendly(error) {
   const code = Object.keys(ERRORS).find((k) => String(error?.message || '').includes(k))
   if (code) return ERRORS[code]
-  return /fetch|network/i.test(String(error?.message || ''))
-    ? 'We could not reach the server. Your answers are still here: check your connection and submit again.'
-    : 'Your answers could not be submitted. Please try again.'
+  return /fetch|network/i.test(String(error?.message || '')) ? 'learn.aq.errNetwork' : 'learn.aq.errOther'
 }
 
 function AssessmentQuiz({ quiz, onSubmit, onPassed, after }) {
+  const { t } = useT()
+  const letters = t('learn.letters').split(',')
   const expected = questionCount(quiz)
   const loaded = useQuizQuestions(expected > 0 ? quiz.dbId : null, expected)
   const questions = loaded.data || []
@@ -34,19 +35,19 @@ function AssessmentQuiz({ quiz, onSubmit, onPassed, after }) {
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
 
-  if (expected === 0) return <div className="kc kc-note">The questions for this assessment are being written.</div>
-  if (loaded.status === 'loading') return <div className="kc kc-note">Loading the questions…</div>
+  if (expected === 0) return <div className="kc kc-note">{t('learn.aq.beingWritten')}</div>
+  if (loaded.status === 'loading') return <div className="kc kc-note">{t('learn.loadingQuestions')}</div>
   if (loaded.status === 'error') {
     return (
       <div className="kc kc-note">
-        The questions could not be loaded.{' '}
+        {t('learn.questionsError')}{' '}
         <button type="button" className="link-btn" onClick={loaded.reload}>
-          Try again
+          {t('common.tryAgain')}
         </button>
       </div>
     )
   }
-  if (loaded.status === 'locked') return <div className="kc kc-note">The final assessment is part of a paid plan.</div>
+  if (loaded.status === 'locked') return <div className="kc kc-note">{t('learn.aq.errNoAccess')}</div>
 
   const retry = () => {
     setAnswers([])
@@ -62,20 +63,20 @@ function AssessmentQuiz({ quiz, onSubmit, onPassed, after }) {
           <span className="pt-ring-big">{result.percentage}%</span>
         </ProgressRing>
         <div className="kc-result-text">
-          <span className={`kc-verdict${result.passed ? ' is-pass' : ''}`}>{result.passed ? 'Passed' : 'Not passed yet'}</span>
+          <span className={`kc-verdict${result.passed ? ' is-pass' : ''}`}>{result.passed ? t('learn.result.passed') : t('learn.result.notYet')}</span>
           <h3>
-            {result.score} of {result.total} correct
+            {t('learn.aq.score', { score: result.score, total: result.total })}
           </h3>
           <p>
             {result.passed
-              ? 'Congratulations. You have passed the final assessment.'
-              : `The pass mark is ${result.passing_score}%. Review the lessons and try again whenever you are ready. For fairness, the assessment does not show which answers were wrong.`}
+              ? t('learn.aq.passText')
+              : t('learn.aq.failText', { n: result.passing_score })}
           </p>
           <div className="kc-actions">
             {after}
             {!result.passed ? (
               <button type="button" className="btn btn--solid" onClick={retry}>
-                <RotateCcw size={15} aria-hidden="true" /> Try again
+                <RotateCcw size={15} aria-hidden="true" /> {t('common.tryAgain')}
               </button>
             ) : null}
           </div>
@@ -103,7 +104,7 @@ function AssessmentQuiz({ quiz, onSubmit, onPassed, after }) {
     const outcome = await onSubmit(questions.map((_, i) => answers[i] ?? null))
     setBusy(false)
     if (outcome.error) {
-      setError(friendly(outcome.error))
+      setError(t(friendly(outcome.error)))
       return
     }
     setResult(outcome.data)
@@ -113,19 +114,17 @@ function AssessmentQuiz({ quiz, onSubmit, onPassed, after }) {
   return (
     <div className="kc">
       <div className="kc-top">
-        <span>
-          Question {index + 1} of {questions.length}
-        </span>
-        <span>{answeredCount} answered</span>
+        <span>{t('learn.questionOf', { n: index + 1, total: questions.length })}</span>
+        <span>{t('learn.aq.answered', { n: answeredCount })}</span>
       </div>
-      <nav className="kc-jump" aria-label="Questions">
+      <nav className="kc-jump" aria-label={t('learn.aq.nav')}>
         {questions.map((q, i) => (
           <button
             key={q.id}
             type="button"
             className={`${answers[i] != null ? 'is-done' : ''}${i === index ? ' is-now' : ''}`}
             onClick={() => setIndex(i)}
-            aria-label={`Question ${i + 1}${answers[i] != null ? ', answered' : ''}`}
+            aria-label={t(answers[i] != null ? 'learn.aq.jumpAnswered' : 'learn.aq.jump', { n: i + 1 })}
             aria-current={i === index ? 'step' : undefined}
           >
             {i + 1}
@@ -146,7 +145,7 @@ function AssessmentQuiz({ quiz, onSubmit, onPassed, after }) {
               aria-pressed={selected === i}
             >
               <span className="kc-letter" aria-hidden="true">
-                {LETTERS[i]}
+                {letters[i]}
               </span>
               <span className="kc-opt-text">{option}</span>
             </button>
@@ -163,20 +162,21 @@ function AssessmentQuiz({ quiz, onSubmit, onPassed, after }) {
       <div className="kc-actions">
         {index > 0 ? (
           <button type="button" className="btn btn--ghost" onClick={() => setIndex(index - 1)}>
-            &larr; Previous
+            <span className="chev" aria-hidden="true">&larr;</span> {t('learn.previous')}
           </button>
         ) : null}
         {!isLast ? (
           <button type="button" className="btn btn--solid" onClick={() => setIndex(index + 1)} disabled={selected === null}>
-            Next question<span className="arw">&rarr;</span>
+            {t('learn.next')}
+            <span className="arw">&rarr;</span>
           </button>
         ) : (
           <button type="button" className="btn btn--solid" onClick={submit} disabled={!allAnswered || busy}>
-            {busy ? 'Marking…' : 'Submit my answers'}
+            {busy ? t('learn.aq.marking') : t('learn.aq.submit')}
           </button>
         )}
         {isLast && !allAnswered ? (
-          <span className="kc-hint">Answer every question to submit ({questions.length - answeredCount} left).</span>
+          <span className="kc-hint">{t('learn.aq.left', { count: questions.length - answeredCount })}</span>
         ) : null}
       </div>
     </div>

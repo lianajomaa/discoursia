@@ -7,12 +7,14 @@
 import { useState } from 'react'
 import { Lock, Play } from 'lucide-react'
 import { videoEmbedUrl } from '../../lib/courseHelpers'
+import { useT } from '../../i18n/index.jsx'
 
 function withAutoplay(url) {
   return `${url}${url.includes('?') ? '&' : '?'}autoplay=1`
 }
 
 function VideoStage({ lesson, locked = false, loading = false }) {
+  const { t } = useT()
   const [playing, setPlaying] = useState(false)
   const url = locked || loading ? '' : videoEmbedUrl(lesson.videoUrl)
   const isEmbed = /youtube|youtu\.be|vimeo/i.test(url)
@@ -23,14 +25,14 @@ function VideoStage({ lesson, locked = false, loading = false }) {
         {isEmbed ? (
           <iframe
             src={withAutoplay(url)}
-            title={`Video: ${lesson.title}`}
+            title={t('learn.video.title', { title: lesson.title })}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
           />
         ) : (
           <video controls autoPlay>
             <source src={url} />
-            Your browser cannot play this video.
+            {t('learn.video.unsupported')}
           </video>
         )}
       </div>
@@ -45,7 +47,7 @@ function VideoStage({ lesson, locked = false, loading = false }) {
           <span className="vstage-ic" aria-hidden="true">
             <Lock size={22} />
           </span>
-          <p>This lesson is part of a paid plan</p>
+          <p>{t('learn.video.locked')}</p>
         </div>
       ) : url ? (
         <button type="button" className="vstage-play" onClick={() => setPlaying(true)}>
@@ -53,7 +55,9 @@ function VideoStage({ lesson, locked = false, loading = false }) {
             <Play size={30} fill="currentColor" />
           </span>
           <span className="vstage-label">
-            Play video{lesson.durationMinutes ? ` · ${lesson.durationMinutes} min` : ''}
+            {lesson.durationMinutes
+              ? t('learn.video.playWith', { duration: t('common.minutes', { count: lesson.durationMinutes }) })
+              : t('learn.video.play')}
           </span>
         </button>
       ) : (
@@ -61,8 +65,10 @@ function VideoStage({ lesson, locked = false, loading = false }) {
           <span className="vstage-ic is-soft" aria-hidden="true">
             <Play size={22} />
           </span>
-          <p>{loading ? 'Loading the lesson…' : 'Video coming soon'}</p>
-          {!loading && lesson.durationMinutes ? <span>About {lesson.durationMinutes} minutes</span> : null}
+          <p>{loading ? t('learn.video.loading') : t('learn.video.soon')}</p>
+          {!loading && lesson.durationMinutes ? (
+            <span>{t('learn.video.about', { count: lesson.durationMinutes })}</span>
+          ) : null}
         </div>
       )}
     </div>

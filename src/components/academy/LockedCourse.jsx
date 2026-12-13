@@ -14,15 +14,16 @@ import { Link } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import { useProgress } from '../../context/ProgressContext'
 import { getPreviewLesson } from '../../lib/courseHelpers'
+import { useT } from '../../i18n/index.jsx'
 
-const UNLOCK_ERRORS = {
-  no_active_plan: 'Your plan is no longer active.',
-  course_limit_reached: 'Your plan has no courses left to unlock.',
-  course_not_found: 'This course is not available.',
-}
+const UNLOCK_ERRORS = ['no_active_plan', 'course_limit_reached', 'course_not_found']
+
+// what: 'lesson' | 'quiz' | 'exercise' | 'final assessment' (anything else reads as "lesson")
+const WHAT = { lesson: 'lesson', quiz: 'quiz', exercise: 'exercise', 'final assessment': 'assessment' }
 
 function LockedCourse({ course, what = 'lesson', onUnlocked }) {
   const { subscription, unlockedSlugs, canUnlock, unlockCourse } = useProgress()
+  const { t, tr } = useT()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -36,8 +37,8 @@ function LockedCourse({ course, what = 'lesson', onUnlocked }) {
     const { error: unlockError } = await unlockCourse(course.slug)
     setBusy(false)
     if (unlockError) {
-      const code = Object.keys(UNLOCK_ERRORS).find((k) => String(unlockError.message).includes(k))
-      setError(code ? UNLOCK_ERRORS[code] : 'The course could not be unlocked. Please try again.')
+      const code = UNLOCK_ERRORS.find((k) => String(unlockError.message).includes(k))
+      setError(code ? t(`portal.locked.err.${code}`) : t('portal.locked.err.generic'))
       return
     }
     onUnlocked?.()
@@ -48,18 +49,21 @@ function LockedCourse({ course, what = 'lesson', onUnlocked }) {
       <span className="locked-ic" aria-hidden="true">
         <Lock size={20} />
       </span>
-      <h2>This {what} is part of a paid plan</h2>
+      <h2>{t(`portal.locked.title.${WHAT[what] || 'lesson'}`)}</h2>
 
       {ok && subscription ? (
         <>
           <p>
-            Your <strong>{subscription.planName}</strong> plan can open <strong>{course.title}</strong>.
+            {tr('portal.locked.canOpen', {
+              plan: <strong>{subscription.planName}</strong>,
+              course: <strong>{course.title}</strong>,
+            })}{' '}
             {limit != null
-              ? ` You have used ${unlockedSlugs.length} of ${limit} course${limit === 1 ? '' : 's'}.`
-              : ' It includes every course.'}
+              ? t('portal.locked.used', { count: limit, used: unlockedSlugs.length })
+              : t('portal.locked.every')}
           </p>
           {limit != null ? (
-            <p className="locked-small">Once unlocked, a course stays part of your plan. It cannot be swapped later.</p>
+            <p className="locked-small">{t('portal.locked.noSwap')}</p>
           ) : null}
           {error ? (
             <p className="locked-error" role="alert">
@@ -68,7 +72,7 @@ function LockedCourse({ course, what = 'lesson', onUnlocked }) {
           ) : null}
           <div className="locked-actions">
             <button type="button" onClick={unlock} disabled={busy} className="btn btn--solid">
-              {busy ? 'Unlocking…' : 'Unlock this course'}
+              {busy ? t('portal.locked.busy') : t('portal.locked.unlock')}
             </button>
           </div>
         </>
@@ -76,22 +80,21 @@ function LockedCourse({ course, what = 'lesson', onUnlocked }) {
         <>
           <p>
             {reason === 'limit'
-              ? `Your ${subscription?.planName} plan's ${limit} course${limit === 1 ? ' is' : 's are'} already in use. A larger package opens this one too.`
-              : 'Choose a package to open every lesson, check, exercise and the certificate in this course.'}
+              ? t('portal.locked.full', { count: limit, plan: subscription?.planName })
+              : t('portal.locked.choose')}
           </p>
           <div className="locked-actions">
             <Link to="/packages" className="btn btn--solid">
-              See packages<span className="arw">&rarr;</span>
+              {t('portal.seePackages')}<span className="arw">&rarr;</span>
             </Link>
             {preview ? (
               <Link to={`/courses/${course.slug}/lessons/${preview.id}`} className="btn btn--ghost">
-                Try the free lesson
+                {t('portal.locked.free')}
               </Link>
             ) : null}
           </div>
           <p className="locked-small">
-            Online payment is coming soon. Until then, <Link to="/contact">contact us</Link> and we will open your
-            package for you.
+            {tr('portal.locked.payment', { contact: <Link to="/contact">{t('portal.locked.contact')}</Link> })}
           </p>
         </>
       )}

@@ -10,12 +10,28 @@ import { dateTime, must, shortDate, useAdminQuery } from '../../lib/admin'
 import { looksLikeEmail } from '../../lib/authMessages'
 import { useAuth } from '../../context/AuthContext'
 import { AdminPage, Card, Empty, Query, TextInput, useAdmin, useSave } from '../../components/admin/AdminUI'
+import { useT } from '../../i18n/index.jsx'
 
-const ACTIONS = {
-  set_role: (d) => (d.to === 'admin' ? 'made an admin' : 'removed as admin'),
-  grant_plan: (d) => `gave the ${d.plan_id} plan`,
-  revoke_plan: (d) => `ended the ${d.plan_id} plan`,
-  set_course_access: (d) => (d.full_access ? 'opened a course' : 'closed a course'),
+/**
+ * The dictionary key for one audit log row. Each sentence names {actor},
+ * and {target} unless an admin changed their own role.
+ */
+function actionKey(row) {
+  const d = row.details || {}
+  const self = row.action === 'set_role' && row.row_id === row.actor_id
+  switch (row.action) {
+    case 'set_role':
+      if (d.to === 'admin') return self ? 'admin.admins.log.madeAdminSelf' : 'admin.admins.log.madeAdmin'
+      return self ? 'admin.admins.log.removedAdminSelf' : 'admin.admins.log.removedAdmin'
+    case 'grant_plan':
+      return 'admin.admins.log.grantPlan'
+    case 'revoke_plan':
+      return 'admin.admins.log.revokePlan'
+    case 'set_course_access':
+      return d.full_access ? 'admin.admins.log.openedCourse' : 'admin.admins.log.closedCourse'
+    default:
+      return 'admin.admins.log.other'
+  }
 }
 
 async function loadAdmins() {
@@ -29,16 +45,18 @@ async function loadAdmins() {
   const name = new Map(people.map((p) => [p.id, p.full_name || p.email]))
   return {
     admins: must(admins),
+    // null names are filled in at render time ("Someone", "a deleted account")
     log: logRows.map((r) => ({
       ...r,
-      actor: name.get(r.actor_id) || 'Someone',
-      target: name.get(r.details?.user_id || r.row_id) || 'a deleted account',
+      actor: name.get(r.actor_id) || null,
+      target: name.get(r.details?.user_id || r.row_id) || null,
     })),
   }
 }
 
 function Admins() {
   const { user, refreshProfile } = useAuth()
+  const { t, tr } = useT()
   const { confirm } = useAdmin()
   const [run, busy] = useSave()
   const [email, setEmail] = useState('')
@@ -50,7 +68,7 @@ function Admins() {
     setProblem('')
     const wanted = email.trim().toLowerCase()
     if (!looksLikeEmail(wanted)) {
-      setProblem('Enter their email address.')
+      setProblem(t('admin.admins.add.needEmail'))
       return
     }
     const { data: person, error } = await supabase
@@ -59,27 +77,28 @@ function Admins() {
       .ilike('email', wanted.replace(/[\\%_]/g, (c) => `\\${c}`))
       .maybeSingle()
     if (error) {
-      setProblem('Could not look that account up. Try again.')
+      setProblem(t('admin.admins.add.lookupFailed'))
       return
     }
     if (!person) {
-      setProblem('No account uses that email. Ask them to sign up and confirm their email first, then add them here.')
+      setProblem(t('admin.admins.add.noAccount'))
       return
     }
+    const name = person.full_name || person.email
     if (person.role === 'admin') {
-      setProblem(`${person.full_name || person.email} is already an admin.`)
+      setProblem(t('admin.admins.add.already', { name }))
       return
     }
     const ok = await confirm({
-      title: `Make ${person.full_name || person.email} an admin?`,
-      body: 'They will be able to see every student, give plans, change prices and edit or delete any course.',
-      action: 'Make admin',
+      title: t('admin.admins.add.confirmTitle', { name }),
+      body: t('admin.admins.add.confirmBody'),
+      action: t('admin.admins.add.confirmAction'),
       danger: false,
     })
     if (!ok) return
     const done = await run(
       async () => must(await supabase.rpc('admin_set_role', { p_user_id: person.id, p_role: 'admin' })),
-      `${person.full_name || person.email} is now an admin. They may need to sign out and in again.`
+      t('admin.admins.add.ok', { name })
     )
     if (done) {
       setEmail('')
@@ -90,16 +109,14 @@ function Admins() {
   const remove = async (person) => {
     const self = person.id === user?.id
     const ok = await confirm({
-      title: self ? 'Remove your own admin rights?' : `Remove ${person.full_name || person.email} as admin?`,
-      body: self
-        ? 'You will lose access to this dashboard straight away. Another admin would have to add you back.'
-        : 'They keep their account and their learning, but can no longer open the admin dashboard.',
-      action: 'Remove admin',
+      title: self ? t('admin.admins.remove.selfTitle') : t('admin.admins.remove.title', { name: person.full_name || person.email }),
+      body: self ? t('admin.admins.remove.selfBody') : t('admin.admins.remove.body'),
+      action: t('admin.admins.remove.action'),
     })
     if (!ok) return
     const done = await run(
       async () => must(await supabase.rpc('admin_set_role', { p_user_id: person.id, p_role: 'student' })),
-      self ? 'You are no longer an admin.' : 'Admin removed.'
+      self ? t('admin.admins.remove.selfOk') : t('admin.admins.remove.ok')
     )
     if (done) {
       if (self) await refreshProfile()
@@ -108,8 +125,8 @@ function Admins() {
   }
 
   return (
-    <AdminPage title="Admins" lead="People who can open this dashboard.">
-      <Query query={query} label="Loading admins…">
+    <AdminPage title={t('admin.nav.admins')} lead={t('admin.admins.lead')}>
+      <Query query={query} label={t('admin.admins.loading')}>
         {({ admins, log }) => (
           <>
             <Card>
@@ -118,51 +135,55 @@ function Admins() {
                   <li key={person.id}>
                     <span className="main">
                       <strong>
-                        {person.full_name || 'No name yet'}
-                        {person.id === user?.id ? ' (you)' : ''}
+                        {person.full_name || t('admin.noName')}
+                        {person.id === user?.id ? t('admin.admins.you') : ''}
                       </strong>
                       <span>{person.email}</span>
                     </span>
                     <span className="meta adm-actions">
-                      Joined {shortDate(person.created_at)}
+                      {t('admin.joined', { date: shortDate(person.created_at) })}
                       <button
                         type="button"
                         className="adm-textlink is-danger"
                         disabled={busy || admins.length <= 1}
-                        title={admins.length <= 1 ? 'The last admin cannot be removed.' : undefined}
+                        title={admins.length <= 1 ? t('admin.admins.lastAdmin') : undefined}
                         onClick={() => remove(person)}
                       >
-                        Remove
+                        {t('admin.admins.remove')}
                       </button>
                     </span>
                   </li>
                 ))}
               </ul>
-              {admins.length <= 1 ? <p className="adm-foot-note">The last admin cannot be removed. Add someone else first.</p> : null}
+              {admins.length <= 1 ? <p className="adm-foot-note">{t('admin.admins.lastAdminNote')}</p> : null}
             </Card>
 
-            <Card title="Add an admin" lead="They must already have an account with a confirmed email.">
+            <Card title={t('admin.admins.add.title')} lead={t('admin.admins.add.lead')}>
               <form className="adm-form adm-inline-form" onSubmit={add} noValidate>
-                <TextInput label="Their email" type="email" value={email} onChange={setEmail} maxLength={320} autoComplete="off" hint={problem || undefined} />
+                <TextInput label={t('admin.admins.add.email')} type="email" dir="ltr" value={email} onChange={setEmail} maxLength={320} autoComplete="off" hint={problem || undefined} />
                 <div className="adm-form-actions">
                   <button type="submit" className="btn btn--solid btn--sm" disabled={busy || !email.trim()}>
-                    Add admin
+                    {t('admin.admins.add.button')}
                   </button>
                 </div>
               </form>
             </Card>
 
-            <Card title="Recent admin actions" lead="Plans, course access and admin changes, newest first.">
+            <Card title={t('admin.admins.log.title')} lead={t('admin.admins.log.lead')}>
               {log.length === 0 ? (
-                <Empty>Nothing yet.</Empty>
+                <Empty>{t('admin.admins.log.empty')}</Empty>
               ) : (
                 <ul className="adm-rows is-plain is-compact">
                   {log.map((row) => (
                     <li key={row.id}>
                       <span className="main">
                         <span>
-                          <strong>{row.actor}</strong> {(ACTIONS[row.action] || (() => row.action))(row.details || {})}
-                          {row.action !== 'set_role' || row.row_id !== row.actor_id ? ` for ${row.target}` : ''}
+                          {tr(actionKey(row), {
+                            actor: <strong>{row.actor || t('admin.admins.log.someone')}</strong>,
+                            target: row.target || t('admin.admins.log.deleted'),
+                            plan: row.details?.plan_id ?? '',
+                            action: row.action,
+                          })}
                         </span>
                       </span>
                       <span className="meta">{dateTime(row.created_at)}</span>

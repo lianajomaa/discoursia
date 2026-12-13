@@ -24,14 +24,16 @@ import { getCourseStats } from '../lib/courseHelpers'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import ResourceLink from '../components/academy/ResourceLink'
+import { useT } from '../i18n/index.jsx'
 
 /* Small label describing what a lesson contains. */
 function LessonTags({ lesson }) {
+  const { t } = useT()
   const tags = []
-  tags.push({ icon: PlayCircle, label: `Video — ${lesson.durationMinutes} min` })
-  if (lesson.quiz) tags.push({ icon: CheckCircle2, label: 'Knowledge Check' })
-  if (lesson.resource) tags.push({ icon: FileText, label: 'Worksheet' })
-  if (lesson.exercise) tags.push({ icon: PenLine, label: 'Practical Exercise' })
+  tags.push({ icon: PlayCircle, label: t('site.course.videoMin', { count: lesson.durationMinutes }) })
+  if (lesson.quiz) tags.push({ icon: CheckCircle2, label: t('site.course.knowledgeCheck') })
+  if (lesson.resource) tags.push({ icon: FileText, label: t('site.course.worksheet') })
+  if (lesson.exercise) tags.push({ icon: PenLine, label: t('site.course.exercise') })
 
   return (
     <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
@@ -48,6 +50,7 @@ function LessonTags({ lesson }) {
 /* One expandable module in the curriculum. */
 function ModuleRow({ module, index, slug, isLessonComplete, defaultOpen }) {
   const [open, setOpen] = useState(defaultOpen)
+  const { t } = useT()
   const done = module.lessons.filter((l) => isLessonComplete(slug, l.id)).length
 
   return (
@@ -55,18 +58,20 @@ function ModuleRow({ module, index, slug, isLessonComplete, defaultOpen }) {
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-4 py-5 text-left"
+        className="flex w-full items-center justify-between gap-4 py-5 text-start"
       >
         <div>
           <span className="text-[11px] tracking-[0.18em] text-navy/50">
-            MODULE {index + 1}
+            {t('site.course.module', { n: index + 1 })}
           </span>
           <h3 className="mt-1 text-base font-medium text-navy md:text-lg">{module.title}</h3>
         </div>
 
         <div className="flex flex-shrink-0 items-center gap-4">
           <span className="hidden text-[12px] text-navy/60 sm:inline">
-            {done > 0 ? `${done}/${module.lessons.length} done` : `${module.lessons.length} lessons`}
+            {done > 0
+              ? t('site.course.moduleDone', { done, total: module.lessons.length })
+              : t('site.count.lessons', { count: module.lessons.length })}
           </span>
           <ChevronDown
             size={18}
@@ -118,21 +123,22 @@ function CourseLanding() {
   const course = getCourse(slug)
   const { enroll, isEnrolled, isLessonComplete, getCourseProgress, getAssessment, getCertificate } =
     useProgress()
+  const { t } = useT()
 
   // Unknown slug — don't crash, offer a way back.
   if (!course) {
     return (
       <section className="px-8 py-24 md:px-12">
         <div className="mx-auto max-w-5xl">
-          <h1 className="font-serif text-3xl font-medium text-navy">Course not found</h1>
+          <h1 className="font-serif text-3xl font-medium text-navy">{t('site.course.notFound')}</h1>
           <p className="mt-3 text-sm text-navy/70">
-            That course doesn&apos;t exist or has been moved.
+            {t('site.course.notFoundText')}
           </p>
           <Link
             to="/courses"
             className="mt-6 inline-block rounded-md bg-navy px-5 py-2.5 text-sm font-medium text-white"
           >
-            Browse courses
+            {t('site.cta.browseCourses')}
           </Link>
         </div>
       </section>
@@ -149,12 +155,20 @@ function CourseLanding() {
   const certificate = getCertificate(course.slug)
 
   const info = [
-    { icon: GraduationCap, label: 'Level', value: course.level },
-    { icon: Clock, label: 'Duration', value: course.durationHours ? `${course.durationHours} hours` : course.duration },
-    { icon: BookOpen, label: 'Lessons', value: stats.lessons },
-    { icon: CheckCircle2, label: 'Quizzes', value: stats.quizzes },
-    { icon: PenLine, label: 'Exercises', value: stats.exercises },
-    { icon: Award, label: 'Certificate', value: course.hasCertificate ? 'Yes' : 'No' },
+    { icon: GraduationCap, label: t('site.course.info.level'), value: course.level },
+    {
+      icon: Clock,
+      label: t('site.course.info.duration'),
+      value: course.durationHours ? t('site.count.hours', { count: course.durationHours }) : course.duration,
+    },
+    { icon: BookOpen, label: t('site.course.info.lessons'), value: stats.lessons },
+    { icon: CheckCircle2, label: t('site.course.info.quizzes'), value: stats.quizzes },
+    { icon: PenLine, label: t('site.course.info.exercises'), value: stats.exercises },
+    {
+      icon: Award,
+      label: t('site.course.info.certificate'),
+      value: course.hasCertificate ? t('site.course.yes') : t('site.course.no'),
+    },
   ]
 
   /* Enrol, then jump to where the learner should be. */
@@ -177,7 +191,9 @@ function CourseLanding() {
               to={course.audience === 'students' ? '/students' : '/professionals'}
               className="text-xs tracking-[0.2em] text-navy hover:underline"
             >
-              {course.audience === 'students' ? 'UNIVERSITY STUDENTS' : 'PROFESSIONALS'}
+              {course.audience === 'students'
+                ? t('site.course.audUpper.students')
+                : t('site.course.audUpper.professionals')}
             </Link>
           </div>
 
@@ -212,9 +228,9 @@ function CourseLanding() {
           {started && (
             <div className="mt-8 max-w-md">
               <div className="mb-1.5 flex items-center justify-between text-[12px] text-navy/70">
-                <span>{progress.percent}% complete</span>
+                <span>{t('site.card.complete', { percent: progress.percent })}</span>
                 <span>
-                  {progress.completed} of {progress.total}
+                  {t('site.card.ofTotal', { done: progress.completed, total: progress.total })}
                 </span>
               </div>
               <div
@@ -237,11 +253,11 @@ function CourseLanding() {
               onClick={startCourse}
               className="rounded-md bg-navy px-6 py-3 text-sm font-medium text-white transition hover:bg-navy/90 md:text-base"
             >
-              {enrolled ? 'Continue Course' : 'Start Course'}
+              {enrolled ? t('site.course.continue') : t('site.course.start')}
             </button>
             {enrolled && progress.resumeLesson && (
               <span className="text-[13px] text-navy/60">
-                Next: {progress.resumeLesson.title}
+                {t('site.course.next', { title: progress.resumeLesson.title })}
               </span>
             )}
           </div>
@@ -254,10 +270,10 @@ function CourseLanding() {
       <section className="border-b border-slate-100 bg-slate-50 px-8 py-16 md:px-12 md:py-20">
         <div className="mx-auto max-w-5xl">
           <h2 className="font-serif text-3xl font-medium tracking-tight text-navy md:text-4xl">
-            What You&apos;ll Learn
+            {t('site.course.learn.title')}
           </h2>
           <p className="mt-3 text-sm text-navy/70 md:text-base">
-            By the end of the course, you will be able to:
+            {t('site.course.learn.lead')}
           </p>
 
           <ul className="mt-8 grid gap-x-10 gap-y-3 md:grid-cols-2">
@@ -277,10 +293,10 @@ function CourseLanding() {
       <section className="border-b border-slate-100 bg-white px-8 py-16 md:px-12 md:py-20">
         <div className="mx-auto max-w-5xl">
           <h2 className="font-serif text-3xl font-medium tracking-tight text-navy md:text-4xl">
-            Course Structure
+            {t('site.course.structure')}
           </h2>
           <p className="mt-3 text-sm text-navy/70 md:text-base">
-            {stats.modules} modules · {stats.lessons} lessons · {course.duration}
+            {t('site.count.modules', { count: stats.modules })} · {t('site.count.lessons', { count: stats.lessons })} · {course.duration}
           </p>
 
           <div className="mt-8 max-w-3xl rounded-xl border border-slate-200 px-5 md:px-7">
@@ -299,7 +315,7 @@ function CourseLanding() {
           {/* FINAL ASSESSMENT */}
           {course.finalAssessment && (
             <div className="mt-8 max-w-3xl rounded-xl border border-navy/20 bg-baby/40 p-6 md:p-7">
-              <span className="text-[11px] tracking-[0.18em] text-navy/60">FINAL ASSESSMENT</span>
+              <span className="text-[11px] tracking-[0.18em] text-navy/60">{t('site.course.final.label')}</span>
               <h3 className="mt-1.5 text-lg font-medium text-navy">
                 {course.finalAssessment.title}
               </h3>
@@ -311,11 +327,11 @@ function CourseLanding() {
               )}
 
               <p className="mt-3 text-[13px] text-navy/70">
-                Passing requirement: {course.finalAssessment.passingScore}%
+                {t('site.course.final.passing', { score: course.finalAssessment.passingScore })}
                 {assessment && (
                   <span className={assessment.passed ? 'text-navy' : 'text-navy/70'}>
-                    {' '}· Your score: {assessment.percentage}%{' '}
-                    {assessment.passed ? '(passed)' : '(not yet passed)'}
+                    {' '}· {t('site.course.final.yourScore', { score: assessment.percentage })}{' '}
+                    {assessment.passed ? t('site.course.final.passed') : t('site.course.final.notPassed')}
                   </span>
                 )}
               </p>
@@ -324,7 +340,7 @@ function CourseLanding() {
                 to={`/courses/${course.slug}/assessment`}
                 className="mt-5 inline-block rounded-md bg-navy px-5 py-2.5 text-sm font-medium text-white transition hover:bg-navy/90"
               >
-                {assessment ? 'Retake Final Assessment' : 'Start Final Assessment'}
+                {assessment ? t('site.course.final.retake') : t('site.course.final.start')}
               </Link>
             </div>
           )}
@@ -338,10 +354,10 @@ function CourseLanding() {
         <section className="border-b border-slate-100 bg-slate-50 px-8 py-16 md:px-12 md:py-20">
           <div className="mx-auto max-w-5xl">
             <h2 className="font-serif text-3xl font-medium tracking-tight text-navy md:text-4xl">
-              Course Resources
+              {t('site.course.resources.title')}
             </h2>
             <p className="mt-3 text-sm text-navy/70 md:text-base">
-              Downloadable materials to use alongside the lessons.
+              {t('site.course.resources.lead')}
             </p>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -394,11 +410,11 @@ function CourseLanding() {
                 to={`/certificate/${course.slug}`}
                 className="flex-shrink-0 rounded-md bg-white px-6 py-3 text-sm font-medium text-navy transition hover:bg-baby"
               >
-                View Certificate
+                {t('site.course.viewCertificate')}
               </Link>
             ) : (
               <span className="flex-shrink-0 rounded-md border border-white/30 px-6 py-3 text-sm text-white/70">
-                {progress.percent}% complete
+                {t('site.card.complete', { percent: progress.percent })}
               </span>
             )}
           </div>
@@ -415,14 +431,13 @@ function CourseLanding() {
         <div className="wrap">
           <div className="b2b" style={{ marginTop: 0 }}>
             <div>
-              <h3>Get full access to this course</h3>
+              <h3>{t('site.course.buy.title')}</h3>
               <p>
-                Every lesson, worksheet, quiz and the Certificate of Completion — from 3 KWD.
-                Start free first if you would rather see the course before you decide.
+                {t('site.course.buy.text')}
               </p>
             </div>
             <Link className="btn btn--solid" to="/packages">
-              See packages<span className="arw">&rarr;</span>
+              {t('site.cta.seePackages')}<span className="arw">&rarr;</span>
             </Link>
           </div>
         </div>

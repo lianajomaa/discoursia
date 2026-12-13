@@ -9,6 +9,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useT } from '../../i18n/index.jsx'
 
 const INTERVAL = 4000
 const SWIPE = 40 // px before a drag counts as a swipe
@@ -20,6 +21,7 @@ function Rotator({ lines }) {
   const [run, setRun] = useState(0)
   const startX = useRef(null)
   const viewRef = useRef(null)
+  const { t } = useT()
 
   const go = useCallback(
     (next) => {
@@ -85,7 +87,7 @@ function Rotator({ lines }) {
             // restarts its fill animation from zero
             key={i === index ? `${line}-${run}` : line}
             type="button"
-            aria-label={`Show line ${i + 1}`}
+            aria-label={t('site.rotator.showLine', { n: i + 1 })}
             className={i === index ? 'on' : i < index ? 'done' : undefined}
             onClick={() => go(i)}
           >

@@ -9,9 +9,11 @@ import { Link } from 'react-router-dom'
 import { Award, X } from 'lucide-react'
 import { useProgress } from '../../context/ProgressContext'
 import { getLessons, questionCount } from '../../lib/courseHelpers'
+import { useT } from '../../i18n/index.jsx'
 
 function Celebration({ course, onClose }) {
   const { getQuizScore, getExercise, getAssessment, getCertificate } = useProgress()
+  const { t } = useT()
   const headingRef = useRef(null)
   const closeRef = useRef(onClose)
   useEffect(() => {
@@ -40,17 +42,26 @@ function Celebration({ course, onClose }) {
   }, [])
 
   const facts = [
-    { value: lessons.length, label: lessons.length === 1 ? 'lesson completed' : 'lessons completed' },
-    minutes ? { value: minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes} min`, label: 'of learning' } : null,
-    checksPassed ? { value: `${checksPassed}/${checks.length}`, label: 'knowledge checks passed' } : null,
-    exercisesDone ? { value: `${exercisesDone}/${exercises.length}`, label: 'exercises submitted' } : null,
-    final ? { value: `${final.percentage}%`, label: 'on the final assessment' } : null,
+    { id: 'lessons', value: lessons.length, label: t('learn.celebrate.lessons', { count: lessons.length }) },
+    minutes
+      ? {
+          id: 'minutes',
+          value:
+            minutes >= 60
+              ? t('learn.celebrate.hoursMinutes', { h: Math.floor(minutes / 60), m: minutes % 60 })
+              : t('common.minutes', { count: minutes }),
+          label: t('learn.celebrate.learning'),
+        }
+      : null,
+    checksPassed ? { id: 'checks', value: `${checksPassed}/${checks.length}`, label: t('learn.celebrate.checks') } : null,
+    exercisesDone ? { id: 'exercises', value: `${exercisesDone}/${exercises.length}`, label: t('learn.celebrate.exercises') } : null,
+    final ? { id: 'final', value: `${final.percentage}%`, label: t('learn.celebrate.final') } : null,
   ].filter(Boolean)
 
   return (
     <div className="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebrate-title">
       <div className="celebrate-card">
-        <button type="button" className="celebrate-x" onClick={onClose} aria-label="Close">
+        <button type="button" className="celebrate-x" onClick={onClose} aria-label={t('common.close')}>
           <X size={18} />
         </button>
         <span className="celebrate-badge" aria-hidden="true">
@@ -59,14 +70,14 @@ function Celebration({ course, onClose }) {
           </svg>
           <Award size={38} />
         </span>
-        <p className="pt-k">Course complete</p>
+        <p className="pt-k">{t('learn.celebrate.kicker')}</p>
         <h2 id="celebrate-title" ref={headingRef} tabIndex={-1}>
-          You did it.
+          {t('learn.celebrate.title')}
         </h2>
         <p className="celebrate-course">{course.title}</p>
         <ul className="celebrate-facts">
           {facts.map((fact) => (
-            <li key={fact.label}>
+            <li key={fact.id}>
               <strong>{fact.value}</strong>
               <span>{fact.label}</span>
             </li>
@@ -75,12 +86,12 @@ function Celebration({ course, onClose }) {
         <div className="celebrate-actions">
           {course.hasCertificate ? (
             <Link className="btn btn--solid" to={`/certificate/${course.slug}`}>
-              {certificate ? 'View your certificate' : 'Get your certificate'}
+              {certificate ? t('learn.celebrate.viewCert') : t('learn.getCertificate')}
               <span className="arw">&rarr;</span>
             </Link>
           ) : null}
           <Link className="btn btn--ghost" to="/dashboard">
-            Back to My learning
+            {t('learn.celebrate.back')}
           </Link>
         </div>
       </div>

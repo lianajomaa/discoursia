@@ -13,20 +13,20 @@ import { Link, useParams } from 'react-router-dom'
 import { ExternalLink } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { linesToList, listToLines, must, nextKey, swapOrder, useAdminQuery } from '../../lib/admin'
-import { loadCourseTree, treeKeys, treePrefix } from '../../lib/adminCourse'
+import { arabicMissing, hasAr, loadCourseTree, treeKeys, treePrefix } from '../../lib/adminCourse'
 import { useCatalog } from '../../context/CatalogContext'
+import { useT } from '../../i18n/index.jsx'
 import ResourceManager from '../../components/admin/ResourceManager'
+import BilingualField, { ArabicPending, MissingMark } from '../../components/admin/BilingualField'
 import {
   AdminPage,
   Card,
   Empty,
-  ListInput,
   MoveButtons,
   Query,
   SaveButton,
   Select,
   Status,
-  TextArea,
   TextInput,
   Toggle,
   useAdmin,
@@ -38,7 +38,11 @@ import {
  * 1. Details
  * ------------------------------------------------------------------ */
 
-const toForm = (c) => ({
+// Arabic text fields (update 005); lists are kept as lines while editing
+const AR_TEXT = ['title', 'subtitle', 'description', 'long_description', 'level', 'duration', 'certificate_title', 'certificate_description']
+const AR_LISTS = ['outcomes', 'includes']
+
+const toForm = (c, ar) => ({
   title: c.title,
   subtitle: c.subtitle,
   audience: c.audience,
@@ -52,15 +56,46 @@ const toForm = (c) => ({
   has_certificate: c.has_certificate,
   certificate_title: c.certificate_title,
   certificate_description: c.certificate_description,
+  ...(ar
+    ? {
+        ...Object.fromEntries(AR_TEXT.map((k) => [`${k}_ar`, c[`${k}_ar`] || ''])),
+        ...Object.fromEntries(AR_LISTS.map((k) => [`${k}_ar`, listToLines(c[`${k}_ar`])])),
+      }
+    : {}),
 })
 
 function DetailsCard({ course, onSaved }) {
+  const { t } = useT()
   const [run, busy] = useSave()
-  const initial = toForm(course)
+  const ar = hasAr(course)
+  const initial = toForm(course, ar)
   const [form, setForm] = useState(initial)
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
   const dirty = JSON.stringify(form) !== JSON.stringify(initial)
   useUnsavedWarning(dirty)
+
+  // value / Arabic value / change handlers for one BilingualField
+  const bi = (key) => ({
+    value: form[key],
+    onChange: set(key),
+    arValue: form[`${key}_ar`],
+    onArChange: set(`${key}_ar`),
+    arReady: ar,
+  })
+  const audienceField = (
+    <Select
+      label={t('ac.f.audience')}
+      value={form.audience}
+      onChange={set('audience')}
+      options={[
+        { value: 'students', label: t('ac.audience.students') },
+        { value: 'professionals', label: t('ac.audience.professionals') },
+      ]}
+    />
+  )
+  const hoursField = (
+    <TextInput label={t('ac.details.hours')} optional type="number" min={0} step={0.5} value={form.duration_hours} onChange={set('duration_hours')} />
+  )
 
   const save = async (event) => {
     event.preventDefault()
@@ -82,52 +117,71 @@ function DetailsCard({ course, onSaved }) {
             has_certificate: form.has_certificate,
             certificate_title: form.certificate_title.trim(),
             certificate_description: form.certificate_description.trim(),
+            // only once the Arabic columns exist
+            ...(ar
+              ? {
+                  ...Object.fromEntries(AR_TEXT.map((k) => [`${k}_ar`, form[`${k}_ar`].trim()])),
+                  ...Object.fromEntries(AR_LISTS.map((k) => [`${k}_ar`, linesToList(form[`${k}_ar`])])),
+                }
+              : {}),
           })
           .eq('id', course.id)
           .select('*')
           .single()
       )
       onSaved(row)
-    }, 'Course details saved.')
+    }, t('ac.details.saved'))
   }
 
   return (
-    <Card title="Details" lead="What visitors read on the course page.">
+    <Card title={t('ac.details.title')} lead={t('ac.details.lead')}>
       <form className="adm-form" onSubmit={save}>
-        <TextInput label="Title" value={form.title} onChange={set('title')} required maxLength={200} />
-        <TextInput label="Subtitle" optional value={form.subtitle} onChange={set('subtitle')} maxLength={300} />
-        <div className="adm-two">
-          <Select
-            label="Audience"
-            value={form.audience}
-            onChange={set('audience')}
-            options={[
-              { value: 'students', label: 'University students' },
-              { value: 'professionals', label: 'Professionals' },
-            ]}
-          />
-          <TextInput label="Level" optional placeholder="Beginner" value={form.level} onChange={set('level')} maxLength={60} />
-        </div>
-        <div className="adm-two">
-          <TextInput label="Duration (text)" optional placeholder="About 3 hours" value={form.duration} onChange={set('duration')} maxLength={60} />
-          <TextInput label="Duration in hours" optional type="number" min={0} step={0.5} value={form.duration_hours} onChange={set('duration_hours')} />
-        </div>
-        <TextArea label="Short description" hint="Shown on course cards." value={form.description} onChange={set('description')} rows={3} maxLength={2000} />
-        <TextArea label="Full description" optional value={form.long_description} onChange={set('long_description')} rows={6} maxLength={10000} />
-        <ListInput label="What you will learn" value={form.outcomes} onChange={set('outcomes')} rows={5} />
-        <ListInput label="This course includes" value={form.includes} onChange={set('includes')} rows={4} />
-        <Toggle label="Certificate of Completion" hint="Students earn one when they finish." checked={form.has_certificate} onChange={set('has_certificate')} />
+        <BilingualField {...bi('title')} label={t('ac.f.title')} required maxLength={200} />
+        <BilingualField {...bi('subtitle')} label={t('ac.details.subtitle')} optional maxLength={300} />
+        {ar ? (
+          <>
+            <div className="adm-two">
+              {audienceField}
+              {hoursField}
+            </div>
+            <BilingualField {...bi('level')} label={t('ac.details.level')} optional placeholder="Beginner" arPlaceholder="مبتدئ" maxLength={60} />
+            <BilingualField {...bi('duration')} label={t('ac.details.duration')} optional placeholder="About 3 hours" arPlaceholder="نحو 3 ساعات" maxLength={60} />
+          </>
+        ) : (
+          <>
+            <div className="adm-two">
+              {audienceField}
+              <TextInput label={t('ac.details.level')} optional placeholder="Beginner" value={form.level} onChange={set('level')} maxLength={60} />
+            </div>
+            <div className="adm-two">
+              <TextInput label={t('ac.details.duration')} optional placeholder="About 3 hours" value={form.duration} onChange={set('duration')} maxLength={60} />
+              {hoursField}
+            </div>
+          </>
+        )}
+        <BilingualField {...bi('description')} kind="textarea" label={t('ac.details.short')} hint={t('ac.details.shortHint')} rows={3} maxLength={2000} />
+        <BilingualField {...bi('long_description')} kind="textarea" label={t('ac.details.long')} optional rows={6} maxLength={10000} />
+        <BilingualField {...bi('outcomes')} kind="list" label={t('ac.details.outcomes')} rows={5} />
+        <BilingualField {...bi('includes')} kind="list" label={t('ac.details.includes')} rows={4} />
+        <Toggle label={t('ac.details.certificate')} hint={t('ac.details.certificateHint')} checked={form.has_certificate} onChange={set('has_certificate')} />
         {form.has_certificate ? (
-          <div className="adm-two">
-            <TextInput label="Certificate title" optional placeholder="Certificate of Completion" value={form.certificate_title} onChange={set('certificate_title')} maxLength={200} />
-            <TextInput label="Certificate description" optional value={form.certificate_description} onChange={set('certificate_description')} maxLength={1000} />
-          </div>
+          ar ? (
+            <>
+              <BilingualField {...bi('certificate_title')} label={t('ac.details.certTitle')} optional placeholder="Certificate of Completion" arPlaceholder="شهادة إتمام" maxLength={200} />
+              <BilingualField {...bi('certificate_description')} label={t('ac.details.certDescription')} optional maxLength={1000} />
+            </>
+          ) : (
+            <div className="adm-two">
+              <TextInput label={t('ac.details.certTitle')} optional placeholder="Certificate of Completion" value={form.certificate_title} onChange={set('certificate_title')} maxLength={200} />
+              <TextInput label={t('ac.details.certDescription')} optional value={form.certificate_description} onChange={set('certificate_description')} maxLength={1000} />
+            </div>
+          )
         ) : null}
         <div className="adm-form-actions adm-sticky">
           <SaveButton busy={busy} disabled={busy || !dirty}>
-            Save details
+            {t('ac.details.save')}
           </SaveButton>
-          {dirty ? <span className="adm-unsaved">Unsaved changes</span> : null}
+          {dirty ? <span className="adm-unsaved">{t('ac.unsaved')}</span> : null}
         </div>
       </form>
     </Card>
@@ -139,6 +193,7 @@ function DetailsCard({ course, onSaved }) {
  * ------------------------------------------------------------------ */
 
 function Outline({ tree, setTree }) {
+  const { t } = useT()
   const { confirm } = useAdmin()
   const catalog = useCatalog()
   const [run, busy] = useSave()
@@ -156,7 +211,7 @@ function Outline({ tree, setTree }) {
   const addModule = async (event) => {
     event.preventDefault()
     const key = nextKey(prefix, 'm', treeKeys(tree))
-    await saved('Module added.')(async () => {
+    await saved(t('ac.outline.moduleAdded'))(async () => {
       const row = must(
         await supabase
           .from('modules')
@@ -164,35 +219,42 @@ function Outline({ tree, setTree }) {
           .select('*')
           .single()
       )
-      setTree((t) => ({ ...t, modules: [...t.modules, row] }))
+      setTree((tr) => ({ ...tr, modules: [...tr.modules, row] }))
       setNewModule('')
     })
   }
 
   const renameModule = async (module, title) => {
     if (!title.trim() || title.trim() === module.title) return
-    await saved('Module renamed.')(async () => {
+    await saved(t('ac.outline.moduleRenamed'))(async () => {
       const row = must(await supabase.from('modules').update({ title: title.trim() }).eq('id', module.id).select('*').single())
-      setTree((t) => ({ ...t, modules: t.modules.map((m) => (m.id === row.id ? row : m)) }))
+      setTree((tr) => ({ ...tr, modules: tr.modules.map((m) => (m.id === row.id ? row : m)) }))
+    })
+  }
+
+  // Arabic module title (only when the column exists); may be cleared
+  const renameModuleAr = async (module, title) => {
+    if (title.trim() === (module.title_ar || '')) return
+    await saved(t('ac.outline.moduleArSaved'))(async () => {
+      const row = must(await supabase.from('modules').update({ title_ar: title.trim() }).eq('id', module.id).select('*').single())
+      setTree((tr) => ({ ...tr, modules: tr.modules.map((m) => (m.id === row.id ? row : m)) }))
     })
   }
 
   const deleteModule = async (module, lessonCount) => {
     const ok = await confirm({
-      title: `Delete the module "${module.title}"?`,
-      body: lessonCount
-        ? `Its ${lessonCount} lesson${lessonCount === 1 ? '' : 's'} are deleted too, with their content, quizzes, exercises, downloads and every student's progress in them. This cannot be undone.`
-        : 'This cannot be undone.',
-      action: 'Delete module',
+      title: t('ac.outline.deleteModuleTitle', { title: module.title }),
+      body: lessonCount ? t('ac.outline.deleteModuleBody', { count: lessonCount }) : t('ac.cannotUndo'),
+      action: t('ac.outline.deleteModule'),
       typeToConfirm: lessonCount ? 'DELETE' : undefined,
     })
     if (!ok) return
-    await saved('Module deleted.')(async () => {
+    await saved(t('ac.outline.moduleDeleted'))(async () => {
       must(await supabase.from('modules').delete().eq('id', module.id).select('id').single())
-      setTree((t) => ({
-        ...t,
-        modules: t.modules.filter((m) => m.id !== module.id),
-        lessons: t.lessons.filter((l) => l.module_id !== module.id),
+      setTree((tr) => ({
+        ...tr,
+        modules: tr.modules.filter((m) => m.id !== module.id),
+        lessons: tr.lessons.filter((l) => l.module_id !== module.id),
       }))
     })
   }
@@ -203,7 +265,7 @@ function Outline({ tree, setTree }) {
     const key = nextKey(prefix, 'l', treeKeys(tree))
     const siblings = tree.lessons.filter((l) => l.module_id === module.id)
     const lastPosition = Math.max(0, ...tree.lessons.map((l) => l.position))
-    await saved('Lesson added as a draft.')(async () => {
+    await saved(t('ac.outline.lessonAdded'))(async () => {
       const row = must(
         await supabase
           .from('lessons')
@@ -219,7 +281,7 @@ function Outline({ tree, setTree }) {
           .select('*')
           .single()
       )
-      setTree((t) => ({ ...t, lessons: [...t.lessons, row] }))
+      setTree((tr) => ({ ...tr, lessons: [...tr.lessons, row] }))
       setNewLesson((n) => ({ ...n, [module.id]: '' }))
     })
   }
@@ -227,31 +289,31 @@ function Outline({ tree, setTree }) {
   const updateLesson = async (lesson, change, okText) => {
     await saved(okText)(async () => {
       const row = must(await supabase.from('lessons').update(change).eq('id', lesson.id).select('*').single())
-      setTree((t) => ({ ...t, lessons: t.lessons.map((l) => (l.id === row.id ? row : l)) }))
+      setTree((tr) => ({ ...tr, lessons: tr.lessons.map((l) => (l.id === row.id ? row : l)) }))
     })
   }
 
   const deleteLesson = async (lesson) => {
     const ok = await confirm({
-      title: `Delete the lesson "${lesson.title}"?`,
-      body: "Its content, quiz, exercise and downloads are deleted too, and every student's progress in it. Links to it stop working. This cannot be undone.",
-      action: 'Delete lesson',
+      title: t('ac.lesson.deleteTitle', { title: lesson.title }),
+      body: t('ac.outline.deleteLessonBody'),
+      action: t('ac.lesson.delete'),
     })
     if (!ok) return
-    await saved('Lesson deleted.')(async () => {
+    await saved(t('ac.lesson.deleted'))(async () => {
       must(await supabase.from('lessons').delete().eq('id', lesson.id).select('id').single())
-      setTree((t) => ({ ...t, lessons: t.lessons.filter((l) => l.id !== lesson.id) }))
+      setTree((tr) => ({ ...tr, lessons: tr.lessons.filter((l) => l.id !== lesson.id) }))
     })
   }
 
   const moveRow = async (table, list, index, direction, key) => {
     const a = list[index]
     const b = list[index + direction]
-    await saved('Order saved.')(async () => {
+    await saved(t('ac.orderSaved'))(async () => {
       const { aValue, bValue } = await swapOrder(table, 'position', a, b)
-      setTree((t) => ({
-        ...t,
-        [key]: t[key].map((r) => (r.id === a.id ? { ...r, position: aValue } : r.id === b.id ? { ...r, position: bValue } : r)),
+      setTree((tr) => ({
+        ...tr,
+        [key]: tr[key].map((r) => (r.id === a.id ? { ...r, position: aValue } : r.id === b.id ? { ...r, position: bValue } : r)),
       }))
     })
   }
@@ -267,8 +329,8 @@ function Outline({ tree, setTree }) {
   )
 
   return (
-    <Card title="Modules and lessons" lead="Click a lesson to write its content, quiz and exercise. The first lesson marked “free preview” is open to everyone.">
-      {modules.length === 0 ? <Empty>No modules yet. Add the first one below.</Empty> : null}
+    <Card title={t('ac.outline.title')} lead={t('ac.outline.lead')}>
+      {modules.length === 0 ? <Empty>{t('ac.outline.empty')}</Empty> : null}
 
       {modules.map((module, mi) => {
         const lessons = tree.lessons.filter((l) => l.module_id === module.id).sort((a, b) => a.position - b.position)
@@ -280,17 +342,33 @@ function Outline({ tree, setTree }) {
                 onUp={mi > 0 && !busy ? () => moveRow('modules', modules, mi, -1, 'modules') : null}
                 onDown={mi < modules.length - 1 && !busy ? () => moveRow('modules', modules, mi, 1, 'modules') : null}
               />
-              <span className="adm-module-no">Module {mi + 1}</span>
+              <span className="adm-module-no">{t('ac.outline.moduleNo', { n: mi + 1 })}</span>
               <input
                 className="adm-inline-input is-title"
                 defaultValue={module.title}
-                aria-label={`Module ${mi + 1} title`}
+                aria-label={t('ac.outline.moduleTitleLabel', { n: mi + 1 })}
                 maxLength={200}
                 onBlur={(e) => renameModule(module, e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
               />
+              {hasAr(module) ? (
+                <>
+                  <input
+                    className="adm-inline-input is-title"
+                    dir="rtl"
+                    lang="ar"
+                    defaultValue={module.title_ar || ''}
+                    placeholder={t('ac.outline.moduleArPlaceholder')}
+                    aria-label={t('ac.outline.moduleArLabel', { n: mi + 1 })}
+                    maxLength={200}
+                    onBlur={(e) => renameModuleAr(module, e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                  />
+                  <MissingMark show={arabicMissing(module.title, module.title_ar)} />
+                </>
+              ) : null}
               <button type="button" className="adm-textlink is-danger" disabled={busy} onClick={() => deleteModule(module, lessons.length)}>
-                Delete
+                {t('ac.delete')}
               </button>
             </div>
 
@@ -310,9 +388,15 @@ function Outline({ tree, setTree }) {
                         {lessonNumber.get(lesson.id)}. {lesson.title}
                       </Link>
                       <span>
-                        {lesson.duration_minutes ? `${lesson.duration_minutes} min · ` : ''}
-                        {quiz ? 'quiz' : 'no quiz'} · {exercise ? 'exercise' : 'no exercise'}
-                        {lesson.is_preview ? ' · free preview' : ''}
+                        {lesson.duration_minutes ? `${t('common.minutes', { count: lesson.duration_minutes })} · ` : ''}
+                        {quiz ? t('ac.outline.quiz') : t('ac.outline.noQuiz')} · {exercise ? t('ac.outline.exercise') : t('ac.outline.noExercise')}
+                        {lesson.is_preview ? ` · ${t('ac.freePreview')}` : ''}
+                        {hasAr(lesson) && arabicMissing(lesson.title, lesson.title_ar) ? (
+                          <>
+                            {' '}
+                            <MissingMark show />
+                          </>
+                        ) : null}
                       </span>
                     </span>
                     <span className="meta adm-actions">
@@ -325,11 +409,11 @@ function Outline({ tree, setTree }) {
                           updateLesson(
                             lesson,
                             { status: lesson.status === 'published' ? 'draft' : 'published' },
-                            lesson.status === 'published' ? 'Lesson moved back to draft.' : 'Lesson published.'
+                            lesson.status === 'published' ? t('ac.outline.lessonDrafted') : t('ac.outline.lessonPublished')
                           )
                         }
                       >
-                        {lesson.status === 'published' ? 'Unpublish' : 'Publish'}
+                        {lesson.status === 'published' ? t('ac.unpublish') : t('ac.publish')}
                       </button>
                       <button
                         type="button"
@@ -339,14 +423,14 @@ function Outline({ tree, setTree }) {
                           updateLesson(
                             lesson,
                             { is_preview: !lesson.is_preview },
-                            lesson.is_preview ? 'No longer a free preview.' : 'Marked as free preview.'
+                            lesson.is_preview ? t('ac.outline.previewOff') : t('ac.outline.previewOn')
                           )
                         }
                       >
-                        {lesson.is_preview ? 'Remove preview' : 'Make preview'}
+                        {lesson.is_preview ? t('ac.outline.removePreview') : t('ac.outline.makePreview')}
                       </button>
                       <button type="button" className="adm-textlink is-danger" disabled={busy} onClick={() => deleteLesson(lesson)}>
-                        Delete
+                        {t('ac.delete')}
                       </button>
                     </span>
                   </li>
@@ -356,14 +440,14 @@ function Outline({ tree, setTree }) {
 
             <form className="adm-add-row" onSubmit={(e) => addLesson(module, e)}>
               <input
-                placeholder="New lesson title"
-                aria-label={`New lesson in module ${mi + 1}`}
+                placeholder={t('ac.outline.newLesson')}
+                aria-label={t('ac.outline.newLessonLabel', { n: mi + 1 })}
                 maxLength={200}
                 value={newLesson[module.id] || ''}
                 onChange={(e) => setNewLesson((n) => ({ ...n, [module.id]: e.target.value }))}
               />
               <button type="submit" className="btn btn--ghost btn--sm" disabled={busy || !(newLesson[module.id] || '').trim()}>
-                Add lesson
+                {t('ac.outline.addLesson')}
               </button>
             </form>
           </div>
@@ -371,9 +455,9 @@ function Outline({ tree, setTree }) {
       })}
 
       <form className="adm-add-row is-module" onSubmit={addModule}>
-        <input placeholder="New module title" aria-label="New module title" maxLength={200} value={newModule} onChange={(e) => setNewModule(e.target.value)} />
+        <input placeholder={t('ac.outline.newModule')} aria-label={t('ac.outline.newModule')} maxLength={200} value={newModule} onChange={(e) => setNewModule(e.target.value)} />
         <button type="submit" className="btn btn--solid btn--sm" disabled={busy || !newModule.trim()}>
-          Add module
+          {t('ac.outline.addModule')}
         </button>
       </form>
     </Card>
@@ -385,18 +469,19 @@ function Outline({ tree, setTree }) {
  * ------------------------------------------------------------------ */
 
 function CourseEdit() {
+  const { t, tr } = useT()
   const { courseId } = useParams()
   const catalog = useCatalog()
   const query = useAdminQuery(`course:${courseId}`, () => loadCourseTree(courseId))
   const setTree = query.setData
 
   return (
-    <Query query={query} label="Loading course…">
+    <Query query={query} label={t('ac.page.loadingCourse')}>
       {(tree) => {
         if (!tree.course) {
           return (
-            <AdminPage title="Course not found" back={{ to: '/admin/courses', label: 'Courses' }}>
-              <Empty>This course no longer exists.</Empty>
+            <AdminPage title={t('ac.page.courseNotFound')} back={{ to: '/admin/courses', label: t('ac.list.title') }}>
+              <Empty>{t('ac.page.courseGone')}</Empty>
             </AdminPage>
           )
         }
@@ -410,49 +495,50 @@ function CourseEdit() {
                 <Status value={course.status} /> /courses/{course.slug}
               </>
             }
-            back={{ to: '/admin/courses', label: 'Courses' }}
+            back={{ to: '/admin/courses', label: t('ac.list.title') }}
             actions={
               <a className="btn btn--ghost btn--sm" href={`/courses/${course.slug}`} target="_blank" rel="noreferrer">
-                Preview <ExternalLink size={14} aria-hidden="true" />
+                {t('ac.page.preview')} <ExternalLink size={14} aria-hidden="true" />
               </a>
             }
           >
             {course.status !== 'published' ? (
               <p className="notice adm-notice">
-                This course is a {course.status}: only admins can see it. Publish it from the{' '}
-                <Link to="/admin/courses">Courses</Link> list.
+                {tr('ac.page.notPublished', {
+                  status: t(`ac.statusWord.${course.status}`),
+                  link: <Link to="/admin/courses">{t('ac.list.title')}</Link>,
+                })}
               </p>
             ) : null}
+
+            <ArabicPending show={!hasAr(course)} />
 
             <DetailsCard
               key={course.updated_at}
               course={course}
               onSaved={(row) => {
-                setTree((t) => ({ ...t, course: row }))
+                setTree((d) => ({ ...d, course: row }))
                 catalog.reload()
               }}
             />
 
             <Outline tree={tree} setTree={setTree} />
 
-            <Card
-              title="Final assessment"
-              lead="Passing it is the last step before the certificate. While it has no questions, finishing every lesson is enough."
-            >
+            <Card title={t('ac.final.title')} lead={t('ac.final.courseLead')}>
               <div className="adm-form-actions">
                 <Link className="btn btn--solid btn--sm" to={`/admin/courses/${course.id}/assessment`}>
-                  {final ? 'Edit the final assessment' : 'Add a final assessment'}
+                  {final ? t('ac.final.edit') : t('ac.final.add')}
                 </Link>
               </div>
             </Card>
 
-            <Card title="Course downloads" lead="Workbooks and checklists for the whole course, listed on the course page.">
+            <Card title={t('ac.page.downloads')} lead={t('ac.page.downloadsLead')}>
               <ResourceManager
                 course={course}
                 resources={tree.resources}
                 allKeys={treeKeys(tree)}
                 onChange={(change) => {
-                  setTree((t) => ({ ...t, resources: change(t.resources) }))
+                  setTree((d) => ({ ...d, resources: change(d.resources) }))
                   catalog.reload()
                 }}
               />

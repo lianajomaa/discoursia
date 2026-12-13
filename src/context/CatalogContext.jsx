@@ -22,6 +22,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
+import { useT } from '../i18n/index.jsx'
+import { localize, translate } from '../i18n/core'
 import { courses as seedCourses, paths as seedPaths } from '../data/courses'
 import { plans as seedPlans, institutions as seedInstitutions, currency as seedCurrency } from '../data/plans'
 
@@ -56,7 +58,18 @@ function toQuiz(row, counts) {
   }
 }
 
-function buildCourses(rows, { drafts = false } = {}) {
+// Rows are built for one language: Arabic fields (title_ar ...) replace the
+// English ones when Arabic is on and they are not empty.
+function buildCourses(rawRows, { drafts = false, lang = 'en' } = {}) {
+  const L = (list) => (list || []).map((row) => localize(row, lang))
+  const rows = {
+    courses: L(rawRows.courses),
+    modules: L(rawRows.modules),
+    lessons: L(rawRows.lessons),
+    resources: L(rawRows.resources),
+    quizzes: L(rawRows.quizzes),
+    extras: rawRows.extras ? { ...rawRows.extras, exercises: L(rawRows.extras.exercises) } : rawRows.extras,
+  }
   const { courses, modules, lessons, resources, quizzes, extras } = rows
   const visible = (status) => status === 'published' || (drafts && status === 'draft')
   const counts = extras?.question_counts || {}
@@ -124,7 +137,7 @@ function buildCourses(rows, { drafts = false } = {}) {
         modules: builtModules,
         finalAssessment: final ? toQuiz(final, counts) : null,
         certificate: {
-          title: c.certificate_title || 'Certificate of Completion',
+          title: c.certificate_title || translate(lang, 'app.certificateTitle'),
           description: c.certificate_description || '',
         },
       }
@@ -186,12 +199,12 @@ async function fetchCatalog() {
 
   const [courses, modules, lessons, resources, quizzes, plans, settings, extras] = await Promise.all([
     supabase.from('courses').select('*').order('sort_order'),
-    supabase.from('modules').select('id, course_id, key, title, position'),
-    supabase
-      .from('lessons')
-      .select('id, course_id, module_id, key, title, duration_minutes, position, is_preview, status'),
-    supabase.from('resources').select('id, course_id, lesson_id, key, title, type, file_path, position'),
-    supabase.from('quizzes').select('id, course_id, lesson_id, kind, key, title, description, passing_score'),
+    // '*' so the Arabic columns come along once update 005 has run (and
+    // nothing breaks before it has)
+    supabase.from('modules').select('*'),
+    supabase.from('lessons').select('*'),
+    supabase.from('resources').select('*'),
+    supabase.from('quizzes').select('*'),
     supabase.from('plans').select('*').eq('is_active', true).order('sort_order'),
     supabase.from('site_settings').select('key, value').eq('is_public', true),
     supabase.rpc('catalog_extras'),
@@ -209,17 +222,13 @@ async function fetchCatalog() {
     // been run yet, the courses still load; those two details stay hidden.
     extras: extras.error ? (console.warn('catalog_extras unavailable:', extras.error.message), {}) : extras.data,
   }
-  return {
-    courses: buildCourses(rows),
-    // drafts only come back for admins (row level security)
-    allCourses: buildCourses(rows, { drafts: true }),
-    plans: check(plans, 'packages').map(toPlan),
-    settings: settingsMap,
-  }
+  // built per language in the provider
+  return { rows, planRows: check(plans, 'packages'), settings: settingsMap }
 }
 
 export function CatalogProvider({ children }) {
   const { isAdmin } = useAuth()
+  const { lang } = useT()
   const [state, setState] = useState(() =>
     supabase
       ? { status: 'loading', error: null, data: null }
@@ -245,10 +254,29 @@ export function CatalogProvider({ children }) {
   }, [])
 
   const value = useMemo(() => {
-    const data = state.data || { courses: [], plans: [], settings: {} }
+    let data = state.data || { courses: [], plans: [], settings: {} }
+    if (data.rows) {
+      data = {
+        courses: buildCourses(data.rows, { lang }),
+        // drafts only come back for admins (row level security)
+        allCourses: buildCourses(data.rows, { drafts: true, lang }),
+        plans: data.planRows.map((row) => toPlan(localize(row, lang))),
+        settings: data.settings,
+      }
+    }
     const { courses, plans, settings } = data
     const lookup = data.allCourses || courses
-    const paths = settings.paths || seedPaths
+    // Arabic copies of the audience paths and institutions, when present
+    const basePaths = settings.paths || seedPaths
+    const pathsAr = lang === 'ar' ? settings.paths_ar : null
+    const paths = pathsAr
+      ? basePaths.map((p) => {
+          const ar = Array.isArray(pathsAr) ? pathsAr.find((x) => x.id === p.id) : pathsAr[p.id]
+          return ar ? { ...p, ...Object.fromEntries(Object.entries(ar).filter(([, v]) => v)) } : p
+        })
+      : basePaths
+    const baseInstitutions = settings.institutions || seedInstitutions
+    const institutionsAr = lang === 'ar' ? settings.institutions_ar : null
     const courseBySlug = new Map(lookup.map((c) => [c.slug, c]))
     const courseById = new Map(lookup.map((c) => [c.id, c]))
 
@@ -259,7 +287,7 @@ export function CatalogProvider({ children }) {
       courses,
       plans,
       paths,
-      institutions: settings.institutions || seedInstitutions,
+      institutions: institutionsAr ? { ...baseInstitutions, ...institutionsAr } : baseInstitutions,
       currency: settings.currency || 'KWD',
       settings,
       getCourse: (slug) => courseBySlug.get(slug) || null,
@@ -268,7 +296,7 @@ export function CatalogProvider({ children }) {
       getPath: (id) => paths.find((p) => p.id === id) || null,
       getPlan: (id) => plans.find((p) => p.id === id) || null,
     }
-  }, [state, reload])
+  }, [state, reload, lang])
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>
 }

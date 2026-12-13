@@ -7,14 +7,16 @@ import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { dateTime, must, useAdminQuery } from '../../lib/admin'
 import { AdminPage, Card, Empty, Query, Status, useAdmin, useSave } from '../../components/admin/AdminUI'
+import { useT } from '../../i18n/index.jsx'
 
 const TABS = [
-  ['new', 'New'],
-  ['read', 'Read'],
-  ['archived', 'Archived'],
+  ['new', 'admin.messages.tab.new'],
+  ['read', 'admin.messages.tab.read'],
+  ['archived', 'admin.messages.tab.archived'],
 ]
 
 function Messages() {
+  const { t, num } = useT()
   const { confirm } = useAdmin()
   const [run, busy] = useSave()
   const [tab, setTab] = useState('new')
@@ -44,24 +46,24 @@ function Messages() {
 
   const remove = async (message) => {
     const ok = await confirm({
-      title: 'Delete this message?',
-      body: `From ${message.name}. This cannot be undone.`,
-      action: 'Delete',
+      title: t('admin.messages.deleteTitle'),
+      body: t('admin.messages.deleteBody', { name: message.name }),
+      action: t('admin.messages.delete'),
     })
     if (!ok) return
     const done = await run(
       async () => must(await supabase.from('contact_messages').delete().eq('id', message.id).select('id').single()),
-      'Message deleted.'
+      t('admin.messages.deletedOk')
     )
     if (done) query.setData((list) => list.filter((m) => m.id !== message.id))
   }
 
   return (
-    <AdminPage title="Messages" lead="What visitors have sent through the site.">
+    <AdminPage title={t('admin.nav.messages')} lead={t('admin.messages.lead')}>
       <Card>
         <div className="adm-toolbar">
-          <div className="adm-chips" role="group" aria-label="Show">
-            {TABS.map(([value, label]) => {
+          <div className="adm-chips" role="group" aria-label={t('admin.messages.show')}>
+            {TABS.map(([value, labelKey]) => {
               const count = (query.data || []).filter((m) => m.status === value).length
               return (
                 <button
@@ -74,15 +76,15 @@ function Messages() {
                     setOpenId(null)
                   }}
                 >
-                  {label}
-                  {count ? ` (${count})` : ''}
+                  {t(labelKey)}
+                  {count ? ` (${num(count)})` : ''}
                 </button>
               )
             })}
           </div>
         </div>
 
-        <Query query={query} label="Loading messages…">
+        <Query query={query} label={t('admin.messages.loading')}>
           {(list) => {
             // the open message stays in view even after opening marks it read
             const shown = list.filter((m) => m.status === tab || m.id === openId)
@@ -90,8 +92,8 @@ function Messages() {
               return (
                 <Empty>
                   {list.length === 0
-                    ? 'No messages yet. The Contact page currently opens an email to you instead of a form, so messages arrive in your inbox, not here.'
-                    : `No ${tab} messages.`}
+                    ? t('admin.messages.emptyAll')
+                    : t(`admin.messages.empty.${tab}`)}
                 </Empty>
               )
             }
@@ -119,26 +121,26 @@ function Messages() {
                         <div className="adm-form-actions">
                           <a
                             className="btn btn--solid btn--sm"
-                            href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.topic || 'Your message to Discoursia'}`)}`}
+                            href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.topic || t('admin.messages.replySubject')}`)}`}
                           >
-                            Reply by email
+                            {t('admin.messages.reply')}
                           </a>
                           {m.status !== 'archived' ? (
-                            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setStatus(m, 'archived', 'Archived.')}>
-                              Archive
+                            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setStatus(m, 'archived', t('admin.messages.archivedOk'))}>
+                              {t('admin.messages.archive')}
                             </button>
                           ) : (
-                            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setStatus(m, 'read', 'Moved back to Read.')}>
-                              Unarchive
+                            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setStatus(m, 'read', t('admin.messages.unarchivedOk'))}>
+                              {t('admin.messages.unarchive')}
                             </button>
                           )}
                           {m.status === 'read' ? (
-                            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setStatus(m, 'new', 'Marked as new.')}>
-                              Mark as new
+                            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setStatus(m, 'new', t('admin.messages.markedNewOk'))}>
+                              {t('admin.messages.markNew')}
                             </button>
                           ) : null}
                           <button type="button" className="adm-textlink is-danger" disabled={busy} onClick={() => remove(m)}>
-                            Delete
+                            {t('admin.messages.delete')}
                           </button>
                         </div>
                       </div>

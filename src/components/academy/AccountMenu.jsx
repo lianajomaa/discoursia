@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { useT } from '../../i18n/index.jsx'
 
 /** "Jana Saab" -> "JS"; falls back to the first letter of the email. */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -27,6 +28,7 @@ function AccountMenu() {
   const [open, setOpen] = useState(false)
   const box = useRef(null)
   const navigate = useNavigate()
+  const { t } = useT()
 
   useEffect(() => {
     if (!open) return undefined
@@ -62,7 +64,7 @@ function AccountMenu() {
         onClick={() => setOpen((o) => !o)}
       >
         <span className="avatar" aria-hidden="true">{initials(name, user?.email)}</span>
-        <span className="nm">{name.split(' ')[0] || 'Account'}</span>
+        <span className="nm">{name.split(' ')[0] || t('site.nav.account')}</span>
         <span className="chev" aria-hidden="true">&#9662;</span>
       </button>
 
@@ -73,16 +75,16 @@ function AccountMenu() {
             <span>{user?.email}</span>
           </div>
           <Link role="menuitem" to="/dashboard" onClick={() => setOpen(false)}>
-            My learning
+            {t('site.nav.myLearning')}
           </Link>
           {isAdmin ? (
             <Link role="menuitem" to="/admin" onClick={() => setOpen(false)}>
-              Admin
+              {t('site.nav.admin')}
             </Link>
           ) : null}
           <div className="sep" />
           <button type="button" role="menuitem" onClick={onSignOut}>
-            Sign out
+            {t('site.nav.signOut')}
           </button>
         </div>
       ) : null}

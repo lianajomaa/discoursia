@@ -2,6 +2,8 @@
  * Loads one course with everything inside it, for the admin course,
  * lesson and assessment editors. Admins can read drafts and protected
  * tables (row level security).
+ *
+ * Also small helpers for the Arabic content fields (database update 005).
  */
 
 import { supabase } from './supabase'
@@ -20,7 +22,7 @@ export async function loadCourseTree(courseId) {
     ? must(
         await supabase
           .from('exercises')
-          .select('id, lesson_id, key, title')
+          .select('*')
           .in('lesson_id', lessonRows.map((l) => l.id))
       )
     : []
@@ -47,4 +49,22 @@ export function treeKeys(tree) {
 
 export function treePrefix(tree) {
   return coursePrefix(tree.course.slug, treeKeys(tree))
+}
+
+/* ---------------- Arabic content fields ---------------- */
+
+/**
+ * True when the table behind this row has the Arabic column, i.e. update
+ * 005 has been run (rows are loaded with select('*')). With no row to look
+ * at, the fallback is used (for example the course row's answer).
+ */
+export function hasAr(row, column = 'title_ar', fallback = false) {
+  if (!row) return fallback
+  return Object.prototype.hasOwnProperty.call(row, column)
+}
+
+/** True when the English has text and the Arabic has none. */
+export function arabicMissing(en, ar) {
+  const filled = (v) => (Array.isArray(v) ? v.some((x) => String(x ?? '').trim()) : String(v ?? '').trim() !== '')
+  return filled(en) && !filled(ar)
 }

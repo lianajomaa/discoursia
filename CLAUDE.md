@@ -104,6 +104,19 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   src/components/admin/Charts.jsx (drawn at measured width). Before 004 is
   run the page shows dashes and empty states. Funnel, plan mix and most
   opened lessons are all-time; tiles and trends follow the range.
+- Arabic version (upgrade part 4): src/i18n/ (index.jsx = LanguageProvider and
+  useT(): t, tr, date, num, money, loc; core.js = plain helpers; en/*.js and
+  ar/*.js = one dictionary pair per area, loaded automatically). No
+  hard-coded interface text in components. html lang/dir set by the
+  provider; Arabic fonts load only in Arabic. CSS uses logical properties
+  (--dir, --start-edge for motion and origins); arrows flip by CSS.
+  Database text: …_ar columns (update 005), picked by localize() in
+  CatalogContext and src/lib/learning.js, English when the Arabic is empty.
+  Arabic course draft: src/data/arabic.js -> node scripts/build-arabic.mjs ->
+  update 006; review list in docs/arabic-review.md. profiles.language follows
+  the student (a choice made in this browser wins and is saved).
+- Pending updates: node scripts/build-pending.mjs writes
+  supabase/updates/run-all-pending.sql (edit its PENDING list once run).
 - Database changes after phase 1 go in supabase/updates/NNN-*.sql (run
   once in the SQL Editor) and are also folded into schema.sql.
 

@@ -23,6 +23,7 @@ import {
   useAdmin,
   useSave,
 } from '../../components/admin/AdminUI'
+import { useT } from '../../i18n/index.jsx'
 
 async function loadStudent(id) {
   const results = await Promise.all([
@@ -70,6 +71,7 @@ function oneYearFromToday() {
 }
 
 function PlanCard({ data, userId, onChanged }) {
+  const { t } = useT()
   const { confirm } = useAdmin()
   const [run, busy] = useSave()
   const planName = (id) => data.plans.find((p) => p.id === id)?.name || id
@@ -83,9 +85,9 @@ function PlanCard({ data, userId, onChanged }) {
     event.preventDefault()
     if (live) {
       const ok = await confirm({
-        title: `Replace the ${planName(live.plan_id)} plan?`,
-        body: `Their current plan ends now and ${planName(planId)} starts. Courses they already unlocked stay unlocked.`,
-        action: 'Replace plan',
+        title: t('admin.student.plan.replaceTitle', { plan: planName(live.plan_id) }),
+        body: t('admin.student.plan.replaceBody', { plan: planName(planId) }),
+        action: t('admin.student.plan.replaceAction'),
         danger: false,
       })
       if (!ok) return
@@ -99,75 +101,78 @@ function PlanCard({ data, userId, onChanged }) {
             p_ends_at: noEnd ? null : endOfDay(ends),
           })
         ),
-      `${planName(planId)} plan given.`
+      t('admin.student.plan.givenOk', { plan: planName(planId) })
     )
     if (done) onChanged()
   }
 
   const end = async () => {
     const ok = await confirm({
-      title: `End the ${planName(live.plan_id)} plan now?`,
-      body: 'They keep their progress and certificates, but lose access to paid lessons straight away.',
-      action: 'End plan',
+      title: t('admin.student.plan.endTitle', { plan: planName(live.plan_id) }),
+      body: t('admin.student.plan.endBody'),
+      action: t('admin.student.plan.endAction'),
     })
     if (!ok) return
     const done = await run(
       async () => must(await supabase.rpc('admin_revoke_plan', { p_subscription_id: live.id })),
-      'Plan ended.'
+      t('admin.student.plan.endedOk')
     )
     if (done) onChanged()
   }
 
   return (
-    <Card title="Plan">
+    <Card title={t('admin.student.plan.title')}>
       {live ? (
         <dl className="adm-facts">
           <div>
-            <dt>Current plan</dt>
+            <dt>{t('admin.student.plan.current')}</dt>
             <dd>
               <Status value="active">{planName(live.plan_id)}</Status>
             </dd>
           </div>
           <div>
-            <dt>Started</dt>
+            <dt>{t('admin.student.plan.started')}</dt>
             <dd>{shortDate(live.starts_at)}</dd>
           </div>
           <div>
-            <dt>Ends</dt>
-            <dd>{live.ends_at ? shortDate(live.ends_at) : 'No end date'}</dd>
+            <dt>{t('admin.student.plan.ends')}</dt>
+            <dd>{live.ends_at ? shortDate(live.ends_at) : t('admin.student.plan.noEndDate')}</dd>
           </div>
           <div>
-            <dt>Given</dt>
-            <dd>{live.source === 'payment' ? 'By payment' : 'By an admin'}</dd>
+            <dt>{t('admin.student.plan.given')}</dt>
+            <dd>{live.source === 'payment' ? t('admin.student.plan.byPayment') : t('admin.student.plan.byAdmin')}</dd>
           </div>
         </dl>
       ) : (
-        <p className="adm-muted">No plan: free account (preview lessons only).</p>
+        <p className="adm-muted">{t('admin.student.plan.none')}</p>
       )}
 
       <form className="adm-form adm-inline-form" onSubmit={grant}>
         <Select
-          label={live ? 'Change to' : 'Give a plan'}
+          label={live ? t('admin.student.plan.changeTo') : t('admin.student.plan.give')}
           value={planId}
           onChange={setPlanId}
           options={choices.map((p) => ({
             value: p.id,
-            label: `${p.name} (${p.course_limit == null ? 'all courses' : `${p.course_limit} course${p.course_limit === 1 ? '' : 's'}`})`,
+            label:
+              p.course_limit == null
+                ? t('admin.student.plan.optionAll', { name: p.name })
+                : t('admin.student.plan.option', { name: p.name, count: p.course_limit, n: p.course_limit }),
           }))}
         />
-        <Field label="Ends on" hint={noEnd ? 'No end date.' : 'Access stops at the end of this day.'}>
+        <Field label={t('admin.student.plan.endsOn')} hint={noEnd ? t('admin.student.plan.noEndHint') : t('admin.student.plan.endsHint')}>
           <input type="date" value={ends} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setEnds(e.target.value)} disabled={noEnd} required={!noEnd} />
         </Field>
         <label className="adm-check">
-          <input type="checkbox" checked={noEnd} onChange={(e) => setNoEnd(e.target.checked)} /> No end date
+          <input type="checkbox" checked={noEnd} onChange={(e) => setNoEnd(e.target.checked)} /> {t('admin.student.plan.noEndDate')}
         </label>
         <div className="adm-form-actions">
           <button type="submit" className="btn btn--solid btn--sm" disabled={busy || !planId}>
-            {busy ? 'Saving…' : live ? 'Change plan' : 'Give plan'}
+            {busy ? t('admin.ui.saving') : live ? t('admin.student.plan.changeBtn') : t('admin.student.plan.giveBtn')}
           </button>
           {live ? (
             <button type="button" className="btn btn--ghost btn--sm" onClick={end} disabled={busy}>
-              End plan now
+              {t('admin.student.plan.endNow')}
             </button>
           ) : null}
         </div>
@@ -175,7 +180,7 @@ function PlanCard({ data, userId, onChanged }) {
 
       {data.subs.length > (live ? 1 : 0) ? (
         <details className="adm-details">
-          <summary>Plan history</summary>
+          <summary>{t('admin.student.plan.history')}</summary>
           <ul className="adm-rows is-plain">
             {data.subs
               .filter((s) => s !== live)
@@ -185,7 +190,7 @@ function PlanCard({ data, userId, onChanged }) {
                     <strong>{planName(s.plan_id)}</strong>
                   </span>
                   <span className="meta">
-                    {shortDate(s.starts_at)} – {s.ends_at ? shortDate(s.ends_at) : 'no end'} · <Status value={isLive(s) ? 'active' : 'expired'} />
+                    {shortDate(s.starts_at)} – {s.ends_at ? shortDate(s.ends_at) : t('admin.student.plan.noEnd')} · <Status value={isLive(s) ? 'active' : 'expired'} />
                   </span>
                 </li>
               ))}
@@ -197,6 +202,7 @@ function PlanCard({ data, userId, onChanged }) {
 }
 
 function CoursesCard({ data, userId, onChanged }) {
+  const { t } = useT()
   const { confirm } = useAdmin()
   const [run, busy] = useSave()
 
@@ -217,9 +223,9 @@ function CoursesCard({ data, userId, onChanged }) {
   const setAccess = async (course, open) => {
     if (!open) {
       const ok = await confirm({
-        title: `Close ${course.title} for this student?`,
-        body: 'Their progress is kept. If their plan has a free course slot, they can unlock it again themselves.',
-        action: 'Close course',
+        title: t('admin.student.courses.closeTitle', { course: course.title }),
+        body: t('admin.student.courses.closeBody'),
+        action: t('admin.student.courses.closeAction'),
       })
       if (!ok) return
     }
@@ -232,7 +238,7 @@ function CoursesCard({ data, userId, onChanged }) {
             p_full_access: open,
           })
         ),
-      open ? 'Course opened.' : 'Course closed.'
+      open ? t('admin.student.courses.openedOk') : t('admin.student.courses.closedOk')
     )
     if (done) onChanged()
   }
@@ -240,12 +246,9 @@ function CoursesCard({ data, userId, onChanged }) {
   const courses = data.courses.filter((c) => c.status !== 'archived' || enrolment.has(c.id))
 
   return (
-    <Card
-      title="Courses"
-      lead="Open a course by hand when a student needs it outside their plan. They also need an active plan to use it."
-    >
+    <Card title={t('admin.student.courses.title')} lead={t('admin.student.courses.lead')}>
       {courses.length === 0 ? (
-        <Empty>No courses yet.</Empty>
+        <Empty>{t('admin.student.courses.empty')}</Empty>
       ) : (
         <ul className="adm-rows is-plain">
           {courses.map((course) => {
@@ -258,8 +261,10 @@ function CoursesCard({ data, userId, onChanged }) {
                 <span className="main">
                   <strong>{course.title}</strong>
                   <span>
-                    {e ? `Started ${shortDate(e.enrolled_at)} · ${done} of ${total} lessons (${pct}%)` : 'Not started'}
-                    {finalPassed.has(course.id) ? ' · final assessment passed' : ''}
+                    {e
+                      ? t('admin.student.courses.progress', { date: shortDate(e.enrolled_at), done, count: total, n: total, pct })
+                      : t('admin.student.courses.notStarted')}
+                    {finalPassed.has(course.id) ? t('admin.student.courses.finalPassed') : ''}
                   </span>
                   {e ? (
                     <span className="adm-bar" aria-hidden="true">
@@ -268,14 +273,18 @@ function CoursesCard({ data, userId, onChanged }) {
                   ) : null}
                 </span>
                 <span className="meta">
-                  {e?.full_access ? <Status value="active">Unlocked</Status> : <Status value="draft">Locked</Status>}
+                  {e?.full_access ? (
+                    <Status value="active">{t('admin.student.courses.unlocked')}</Status>
+                  ) : (
+                    <Status value="draft">{t('admin.student.courses.locked')}</Status>
+                  )}
                   <button
                     type="button"
                     className="adm-textlink"
                     disabled={busy}
                     onClick={() => setAccess(course, !e?.full_access)}
                   >
-                    {e?.full_access ? 'Close' : 'Open'}
+                    {e?.full_access ? t('admin.student.courses.close') : t('admin.student.courses.open')}
                   </button>
                 </span>
               </li>
@@ -288,6 +297,7 @@ function CoursesCard({ data, userId, onChanged }) {
 }
 
 function CertificatesCard({ data, onChanged }) {
+  const { t } = useT()
   const { confirm } = useAdmin()
   const [run, busy] = useSave()
 
@@ -295,9 +305,9 @@ function CertificatesCard({ data, onChanged }) {
     const revoking = !cert.revoked_at
     if (revoking) {
       const ok = await confirm({
-        title: `Withdraw certificate ${cert.serial}?`,
-        body: 'The verification page will show it as withdrawn. You can restore it later.',
-        action: 'Withdraw',
+        title: t('admin.student.certs.withdrawTitle', { serial: cert.serial }),
+        body: t('admin.student.certs.withdrawBody'),
+        action: t('admin.student.certs.withdraw'),
       })
       if (!ok) return
     }
@@ -311,15 +321,15 @@ function CertificatesCard({ data, onChanged }) {
             .select('id')
             .single()
         ),
-      revoking ? 'Certificate withdrawn.' : 'Certificate restored.'
+      revoking ? t('admin.student.certs.withdrawnOk') : t('admin.student.certs.restoredOk')
     )
     if (done) onChanged()
   }
 
   return (
-    <Card title="Certificates">
+    <Card title={t('admin.student.certs.title')}>
       {data.certificates.length === 0 ? (
-        <Empty>No certificates yet.</Empty>
+        <Empty>{t('admin.student.certs.empty')}</Empty>
       ) : (
         <ul className="adm-rows is-plain">
           {data.certificates.map((cert) => (
@@ -330,13 +340,17 @@ function CertificatesCard({ data, onChanged }) {
                   <Link to={`/verify/${cert.serial}`} target="_blank" rel="noreferrer" className="adm-mono">
                     {cert.serial}
                   </Link>{' '}
-                  · issued {shortDate(cert.issued_at)} to {cert.learner_name}
+                  · {t('admin.student.certs.issued', { date: shortDate(cert.issued_at), name: cert.learner_name })}
                 </span>
               </span>
               <span className="meta">
-                {cert.revoked_at ? <Status value="failed">Withdrawn</Status> : <Status value="active">Valid</Status>}
+                {cert.revoked_at ? (
+                  <Status value="failed">{t('admin.student.certs.withdrawn')}</Status>
+                ) : (
+                  <Status value="active">{t('admin.student.certs.valid')}</Status>
+                )}
                 <button type="button" className="adm-textlink" disabled={busy} onClick={() => toggle(cert)}>
-                  {cert.revoked_at ? 'Restore' : 'Withdraw'}
+                  {cert.revoked_at ? t('admin.student.certs.restore') : t('admin.student.certs.withdraw')}
                 </button>
               </span>
             </li>
@@ -350,21 +364,31 @@ function CertificatesCard({ data, onChanged }) {
 function StudentDetail() {
   const { id } = useParams()
   const { user } = useAuth()
+  const { t } = useT()
   const query = useAdminQuery(`student:${id}`, () => loadStudent(id))
+  const back = { to: '/admin/students', label: t('admin.nav.students') }
+
+  // "email · Student · joined 3 Dec 2026 · admin · this is you"
+  const leadFor = (p) =>
+    [
+      p.email,
+      p.track === 'professional' ? t('admin.student.professional') : t('admin.student.student'),
+      t('admin.student.joinedLower', { date: shortDate(p.created_at) }),
+      p.role === 'admin' ? t('admin.student.isAdmin') : null,
+      p.id === user?.id ? t('admin.student.isYou') : null,
+    ]
+      .filter(Boolean)
+      .join(' · ')
 
   return (
-    <Query query={query} label="Loading student…">
+    <Query query={query} label={t('admin.student.loading')}>
       {(data) =>
         !data.profile ? (
-          <AdminPage title="Student not found" back={{ to: '/admin/students', label: 'Students' }}>
-            <Empty>This account no longer exists.</Empty>
+          <AdminPage title={t('admin.student.notFound')} back={back}>
+            <Empty>{t('admin.student.gone')}</Empty>
           </AdminPage>
         ) : (
-          <AdminPage
-            title={data.profile.full_name || 'No name yet'}
-            lead={`${data.profile.email} · ${data.profile.track === 'professional' ? 'Professional' : 'Student'} · joined ${shortDate(data.profile.created_at)}${data.profile.role === 'admin' ? ' · admin' : ''}${data.profile.id === user?.id ? ' · this is you' : ''}`}
-            back={{ to: '/admin/students', label: 'Students' }}
-          >
+          <AdminPage title={data.profile.full_name || t('admin.noName')} lead={leadFor(data.profile)} back={back}>
             <PlanCard key={data.subs.map((s) => s.id + s.status).join()} data={data} userId={id} onChanged={query.reload} />
             <CoursesCard data={data} userId={id} onChanged={query.reload} />
             <CertificatesCard data={data} onChanged={query.reload} />

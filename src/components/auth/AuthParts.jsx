@@ -7,12 +7,14 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageHead from '../academy/PageHead'
+import { useT } from '../../i18n/index.jsx'
 
 /** Short navy banner, then a single white card on soft paper. */
-export function AuthShell({ eyebrow = 'Account', title, lead, children }) {
+export function AuthShell({ eyebrow, title, lead, children }) {
+  const { t } = useT()
   return (
     <>
-      <PageHead tight eyebrow={eyebrow} title={title} lead={lead} />
+      <PageHead tight eyebrow={eyebrow ?? t('portal.auth.eyebrow')} title={title} lead={lead} />
       <section className="band band--paper auth-band">
         <div className="wrap">
           <div className="auth">{children}</div>
@@ -23,12 +25,13 @@ export function AuthShell({ eyebrow = 'Account', title, lead, children }) {
 }
 
 export function Field({ label, hint, error, optional, ...inputProps }) {
+  const { t } = useT()
   const id = useId()
   return (
     <div className="co-field">
       <span>
         <label htmlFor={id}>{label}</label>
-        {optional ? <em>optional</em> : null}
+        {optional ? <em>{t('portal.field.optional')}</em> : null}
       </span>
       <input
         id={id}
@@ -46,13 +49,14 @@ export function Field({ label, hint, error, optional, ...inputProps }) {
 }
 
 /** Password input with a Show / Hide button. `aside` sits next to the label. */
-export function PasswordField({ label = 'Password', hint, error, aside, ...inputProps }) {
+export function PasswordField({ label, hint, error, aside, ...inputProps }) {
+  const { t } = useT()
   const id = useId()
   const [visible, setVisible] = useState(false)
   return (
     <div className="co-field">
       <span className="auth-row">
-        <label htmlFor={id}>{label}</label>
+        <label htmlFor={id}>{label ?? t('portal.pw.label')}</label>
         {aside}
       </span>
       <div className="pw">
@@ -66,10 +70,10 @@ export function PasswordField({ label = 'Password', hint, error, aside, ...input
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={visible ? t('portal.pw.hideAria') : t('portal.pw.showAria')}
           aria-pressed={visible}
         >
-          {visible ? 'Hide' : 'Show'}
+          {visible ? t('portal.pw.hide') : t('portal.pw.show')}
         </button>
       </div>
       {error ? (
@@ -93,27 +97,30 @@ export function Notice({ tone = 'info', children }) {
   )
 }
 
-export function AuthLoading({ label = 'One moment…' }) {
+export function AuthLoading({ label }) {
+  const { t } = useT()
   return (
     <div className="auth-loading" role="status" aria-live="polite">
       <div className="spinner" aria-hidden="true" />
-      {label}
+      {label ?? t('portal.auth.oneMoment')}
     </div>
   )
 }
 
 /** Shown when the Supabase keys have not been added yet. */
 export function NotConfigured() {
+  const { t, tr } = useT()
   return (
     <div className="auth-card">
-      <h2>Accounts are not switched on yet.</h2>
+      <h2>{t('portal.notConfigured.title')}</h2>
       <p className="sub">
-        Sign-in is being set up. In the meantime you can browse every course and
-        package, or <Link to="/contact">get in touch</Link>.
+        {tr('portal.notConfigured.text', {
+          contact: <Link to="/contact">{t('portal.notConfigured.contact')}</Link>,
+        })}
       </p>
       <div className="auth-actions">
         <Link className="btn btn--solid" to="/courses">
-          Browse courses<span className="arw">&rarr;</span>
+          {t('portal.browseCourses')}<span className="arw">&rarr;</span>
         </Link>
       </div>
     </div>

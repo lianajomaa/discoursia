@@ -8,8 +8,10 @@ import { supabase } from '../../lib/supabase'
 import { dateTime, must, useAdminQuery } from '../../lib/admin'
 import { kwd } from '../../lib/courseHelpers'
 import { AdminPage, Card, Empty, Query, Status } from '../../components/admin/AdminUI'
+import { useT } from '../../i18n/index.jsx'
 
 function Payments() {
+  const { t } = useT()
   const query = useAdminQuery('payments', async () =>
     must(
       await supabase
@@ -21,18 +23,18 @@ function Payments() {
   )
 
   return (
-    <AdminPage title="Payments" lead="Read-only. Online payment is not connected yet; plans are given by hand from a student's page.">
+    <AdminPage title={t('admin.nav.payments')} lead={t('admin.payments.lead')}>
       <Card>
-        <Query query={query} label="Loading payments…">
+        <Query query={query} label={t('admin.payments.loading')}>
           {(list) =>
             list.length === 0 ? (
-              <Empty>No payments yet. They will appear here once MyFatoorah or Tap is connected.</Empty>
+              <Empty>{t('admin.payments.empty')}</Empty>
             ) : (
               <ul className="adm-rows is-plain">
                 {list.map((p) => (
                   <li key={p.id}>
                     <span className="main">
-                      <strong>{p.profiles?.full_name || p.profiles?.email || 'Deleted account'}</strong>
+                      <strong>{p.profiles?.full_name || p.profiles?.email || t('admin.payments.deletedAccount')}</strong>
                       <span>
                         {p.plan_id} · {p.provider}
                         {p.method ? ` · ${p.method}` : ''}

@@ -19,9 +19,11 @@ import {
   PasswordField,
 } from '../../components/auth/AuthParts'
 import { useResend } from './useResend'
+import { useT } from '../../i18n/index.jsx'
 
 function SignIn() {
   const { configured, loading, user, signIn } = useAuth()
+  const { t } = useT()
   const [params] = useSearchParams()
   const nextParam = params.get('next')
   const next = safeNext(nextParam)
@@ -36,7 +38,7 @@ function SignIn() {
 
   if (!configured) {
     return (
-      <AuthShell title="Welcome back." lead="Sign in to continue learning.">
+      <AuthShell title={t('portal.signin.title')} lead={t('portal.signin.leadOff')}>
         <NotConfigured />
       </AuthShell>
     )
@@ -49,8 +51,8 @@ function SignIn() {
     event.preventDefault()
     setFormError(null)
     const found = {}
-    if (!looksLikeEmail(email)) found.email = 'Please enter a valid email address.'
-    if (!password) found.password = 'Please enter your password.'
+    if (!looksLikeEmail(email)) found.email = t('portal.err.email')
+    if (!password) found.password = t('portal.err.password')
     setErrors(found)
     if (Object.keys(found).length) return
 
@@ -65,11 +67,11 @@ function SignIn() {
   }
 
   return (
-    <AuthShell title="Welcome back." lead="Sign in to continue where you left off.">
+    <AuthShell title={t('portal.signin.title')} lead={t('portal.signin.lead')}>
       <div className="auth-card">
-        <h2>Sign in</h2>
+        <h2>{t('portal.signIn')}</h2>
         {nextParam ? (
-          <p className="sub">Please sign in to open that page.</p>
+          <p className="sub">{t('portal.signin.needed')}</p>
         ) : null}
 
         {formError ? (
@@ -84,7 +86,7 @@ function SignIn() {
                   onClick={resender.resend}
                   disabled={resender.wait > 0}
                 >
-                  {resender.wait > 0 ? `Sent. Again in ${resender.wait}s` : 'Send the link again'}
+                  {resender.wait > 0 ? t('portal.resend.sentWait', { s: resender.wait }) : t('portal.resend.button')}
                 </button>
               </>
             ) : null}
@@ -96,7 +98,7 @@ function SignIn() {
 
         <form className="auth-form" onSubmit={onSubmit} noValidate>
           <Field
-            label="Email address"
+            label={t('portal.field.email')}
             type="email"
             autoComplete="email"
             inputMode="email"
@@ -109,16 +111,16 @@ function SignIn() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             error={errors.password}
-            aside={<Link to="/forgot-password">Forgot password?</Link>}
+            aside={<Link to="/forgot-password">{t('portal.signin.forgot')}</Link>}
           />
           <button type="submit" className="btn btn--solid auth-submit" disabled={busy}>
-            {busy ? 'Signing in…' : 'Sign in'}
+            {busy ? t('portal.signin.busy') : t('portal.signIn')}
           </button>
         </form>
       </div>
 
       <p className="auth-alt">
-        New to Discoursia? <Link to={`/signup${carry}`}>Create an account</Link>
+        {t('portal.signin.new')} <Link to={`/signup${carry}`}>{t('portal.signin.create')}</Link>
       </p>
     </AuthShell>
   )

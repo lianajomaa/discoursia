@@ -24,44 +24,31 @@ import { AuthLoading } from '../components/auth/AuthParts'
 import NotFoundPanel from '../components/learn/NotFoundPanel'
 import markNavy from '../assets/mark-navy.png'
 import wordNavy from '../assets/wordmark-navy.png'
+import { useT } from '../i18n/index.jsx'
 
 /** Why the database said no, in plain words, with the way forward. */
+// The words are in src/i18n/*/portal.js: portal.cert.refuse.<code>
 const REFUSALS = {
-  name_required: {
-    text: 'Add your full name first. It is printed on the certificate.',
-    to: '/dashboard',
-    cta: 'Add my name',
-  },
-  plan_has_no_certificate: {
-    text: 'Your current plan does not include certificates.',
-    to: '/packages',
-    cta: 'See packages',
-  },
-  no_access: {
-    text: 'This course is not unlocked on your plan.',
-    to: '/packages',
-    cta: 'See packages',
-  },
-  lessons_incomplete: { text: 'A few lessons are still open.', to: null, cta: null },
-  assessment_not_passed: { text: 'Pass the final assessment to finish the course.', to: null, cta: null },
-  certificate_revoked: {
-    text: 'This certificate has been withdrawn. Please contact us if you think this is a mistake.',
-    to: '/contact',
-    cta: 'Contact us',
-  },
+  name_required: { to: '/dashboard', ctaKey: 'portal.cert.addName' },
+  plan_has_no_certificate: { to: '/packages', ctaKey: 'portal.seePackages' },
+  no_access: { to: '/packages', ctaKey: 'portal.seePackages' },
+  lessons_incomplete: { to: null, ctaKey: null },
+  assessment_not_passed: { to: null, ctaKey: null },
+  certificate_revoked: { to: '/contact', ctaKey: 'portal.contactUs' },
 }
 
 function refusal(error) {
   const code = Object.keys(REFUSALS).find((key) => String(error?.message || '').includes(key))
   return code
-    ? REFUSALS[code]
-    : { text: 'Your certificate could not be issued just now. Please try again.', to: null, cta: null, retry: true }
+    ? { ...REFUSALS[code], textKey: `portal.cert.refuse.${code}` }
+    : { textKey: 'portal.cert.refuse.generic', to: null, ctaKey: null, retry: true }
 }
 
 function CertificatePage() {
   const { slug } = useParams()
   const { getCourse } = useCatalog()
   const course = getCourse(slug)
+  const { t, tr, isAr, date } = useT()
 
   const { status, getCertificate, getCourseProgress, issueCertificate } = useProgress()
   const [copied, setCopied] = useState(false)
@@ -96,11 +83,11 @@ function CertificatePage() {
 
   if (!course) {
     return (
-      <NotFoundPanel title="Certificate not found" text="That course does not exist." to="/dashboard" cta="Back to My learning" />
+      <NotFoundPanel title={t('portal.cert.notFound')} text={t('portal.cert.noCourse')} to="/dashboard" cta={t('portal.backMyLearning')} />
     )
   }
 
-  if (!ready) return <AuthLoading label="Loading your certificate…" />
+  if (!ready) return <AuthLoading label={t('portal.cert.loading')} />
 
   /* ---------- not earned yet, or the database refused ---------- */
   if (!certificate) {
@@ -110,47 +97,53 @@ function CertificatePage() {
       <>
         <PageHead
           tight
-          eyebrow="Certificate"
-          title={preparing ? <>Issuing your <em>certificate</em>…</> : <>Not yet <em>earned</em>.</>}
+          eyebrow={t('portal.cert.eyebrow')}
+          title={
+            preparing
+              ? tr('portal.cert.issuing', { em: <em>{t('portal.cert.issuingEm')}</em> })
+              : tr('portal.cert.notYet', { em: <em>{t('portal.cert.notYetEm')}</em> })
+          }
           lead={course.title}
         />
         <section className="band band--paper cert-band">
           <div className="wrap">
             <div className="cert-wait">
-              <ProgressRing value={progress.percent} size={124} stroke={9} label={`${progress.percent}% of the course complete`}>
+              <ProgressRing value={progress.percent} size={124} stroke={9} label={t('portal.cert.ringLabel', { pct: progress.percent })}>
                 <span className="pt-ring-big">{progress.percent}%</span>
               </ProgressRing>
               <div>
                 {problem ? (
                   <p className="cert-wait-text" role="alert">
-                    {problem.text}
+                    {t(problem.textKey)}
                   </p>
                 ) : (
                   <p className="cert-wait-text">
                     {preparing
-                      ? 'Every step is done. Your certificate is being prepared.'
-                      : `${remaining} ${remaining === 1 ? 'step' : 'steps'} to go. Complete every lesson${course.finalAssessment?.questionCount > 0 ? ' and pass the final assessment' : ''} to earn your certificate.`}
+                      ? t('portal.cert.preparing')
+                      : `${t('portal.cert.stepsToGo', { count: remaining })} ${t(
+                          course.finalAssessment?.questionCount > 0 ? 'portal.cert.howWithFinal' : 'portal.cert.how'
+                        )}`}
                   </p>
                 )}
                 <div className="cert-actions">
                   {problem?.to ? (
                     <Link to={problem.to} className="btn btn--solid">
-                      {problem.cta}
+                      {t(problem.ctaKey)}
                       <span className="arw">&rarr;</span>
                     </Link>
                   ) : null}
                   {problem && progress.isComplete && (problem.retry || problem.to === '/dashboard') ? (
                     <button type="button" onClick={claim} disabled={issuing} className="btn btn--ghost">
-                      {issuing ? 'Trying…' : 'Try again'}
+                      {issuing ? t('portal.cert.trying') : t('common.tryAgain')}
                     </button>
                   ) : null}
                   {!problem && !progress.isComplete ? (
                     <Link to={progress.nextLesson ? `/courses/${course.slug}/lessons/${progress.nextLesson.id}` : `/courses/${course.slug}/assessment`} className="btn btn--solid">
-                      Continue the course<span className="arw">&rarr;</span>
+                      {t('portal.cert.continue')}<span className="arw">&rarr;</span>
                     </Link>
                   ) : null}
                   <Link to="/dashboard" className="btn btn--ghost">
-                    Back to My learning
+                    {t('portal.backMyLearning')}
                   </Link>
                 </div>
               </div>
@@ -162,14 +155,16 @@ function CertificatePage() {
   }
 
   /* ---------- earned ---------- */
-  const issued = new Date(certificate.issuedAt)
+  // In Arabic the course title comes from the (already Arabic) catalogue;
+  // the stored title is the English one at the time of issue.
+  const courseTitle = (isAr && course.title) || certificate.courseTitle
   const verifyUrl = `${window.location.origin}/verify/${certificate.serial}`
   const firstName = certificate.learnerName.trim().split(/\s+/)[0]
 
   const share = async () => {
     try {
       if (navigator.share) {
-        await navigator.share({ title: certificate.courseTitle, url: verifyUrl })
+        await navigator.share({ title: courseTitle, url: verifyUrl })
         return
       }
       await navigator.clipboard.writeText(verifyUrl)
@@ -184,13 +179,13 @@ function CertificatePage() {
     <>
       <PageHead
         tight
-        eyebrow="Certificate"
-        title={certificate.revokedAt ? 'Certificate withdrawn.' : <>Congratulations, <em>{firstName}</em>.</>}
-        lead={
+        eyebrow={t('portal.cert.eyebrow')}
+        title={
           certificate.revokedAt
-            ? 'This certificate is no longer valid. Please contact us if you think this is a mistake.'
-            : 'You have completed the course. Here is your certificate.'
+            ? t('portal.cert.withdrawn')
+            : tr('portal.cert.congrats', { name: <em>{firstName}</em> })
         }
+        lead={certificate.revokedAt ? t('portal.cert.withdrawnLead') : t('portal.cert.doneLead')}
       />
       <section className="band band--paper cert-band">
         <div className="wrap">
@@ -200,26 +195,28 @@ function CertificatePage() {
                 <img src={markNavy} alt="" aria-hidden="true" />
                 <img src={wordNavy} alt="Discoursia.ai" />
               </div>
-              <p className="cert-k">Certificate of completion</p>
-              <p className="cert-small">This is to certify that</p>
+              <p className="cert-k">{t('portal.cert.k')}</p>
+              <p className="cert-small">{t('portal.cert.certify')}</p>
               <p className="cert-name">{certificate.learnerName}</p>
-              <p className="cert-small">has successfully completed</p>
-              <p className="cert-course">{certificate.courseTitle}</p>
+              <p className="cert-small">{t('portal.cert.completed')}</p>
+              <p className="cert-course">{courseTitle}</p>
               <div className="cert-foot">
                 <div>
-                  <span>Completion date</span>
-                  <strong>{issued.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })}</strong>
+                  <span>{t('portal.cert.date')}</span>
+                  <strong>{date(certificate.issuedAt, 'long')}</strong>
                 </div>
                 <div className="cert-seal" aria-hidden="true">
                   <Award size={26} />
                 </div>
                 <div>
-                  <span>Certificate ID</span>
-                  <strong className="cert-serial">{certificate.serial}</strong>
+                  <span>{t('portal.cert.id')}</span>
+                  <strong className="cert-serial ltr">{certificate.serial}</strong>
                 </div>
               </div>
               <p className="cert-verify">
-                Verify at {window.location.host}/verify/{certificate.serial}
+                {tr('portal.cert.verify', {
+                  url: <span className="ltr">{`${window.location.host}/verify/${certificate.serial}`}</span>,
+                })}
               </p>
             </div>
           </article>
@@ -228,24 +225,21 @@ function CertificatePage() {
             <>
               <div className="cert-actions is-center">
                 <button type="button" onClick={() => window.print()} className="btn btn--solid">
-                  <Download size={15} aria-hidden="true" /> Download certificate
+                  <Download size={15} aria-hidden="true" /> {t('portal.cert.download')}
                 </button>
                 <button type="button" onClick={share} className="btn btn--ghost">
-                  <Share2 size={15} aria-hidden="true" /> {copied ? 'Verification link copied' : 'Share certificate'}
+                  <Share2 size={15} aria-hidden="true" /> {copied ? t('portal.cert.copied') : t('portal.cert.share')}
                 </button>
                 <Link to="/dashboard" className="btn btn--ghost">
-                  Back to My learning
+                  {t('portal.backMyLearning')}
                 </Link>
               </div>
-              <p className="cert-note">
-                Choose “Save as PDF” in the print window to keep a copy. Sharing sends the public verification link,
-                which shows only your name, the course and the date.
-              </p>
+              <p className="cert-note">{t('portal.cert.note')}</p>
             </>
           ) : (
             <div className="cert-actions is-center">
               <Link to="/contact" className="btn btn--solid">
-                Contact us
+                {t('portal.contactUs')}
               </Link>
             </div>
           )}

@@ -4,6 +4,7 @@
  */
 
 import { useInView } from '../../lib/useInView'
+import { useT } from '../../i18n/index.jsx'
 
 const clamp = (n) => Math.max(0, Math.min(100, Number(n) || 0))
 
@@ -12,6 +13,7 @@ const clamp = (n) => Math.max(0, Math.min(100, Number(n) || 0))
  * children: what sits in the middle (defaults to the percentage).
  */
 export function ProgressRing({ value, size = 64, stroke = 5, tone = 'light', label, children }) {
+  const { t } = useT()
   const [ref, seen] = useInView(0.4)
   const radius = (size - stroke) / 2
   const length = 2 * Math.PI * radius
@@ -22,7 +24,7 @@ export function ProgressRing({ value, size = 64, stroke = 5, tone = 'light', lab
       className={`pring pring--${tone}`}
       style={{ width: size, height: size }}
       role="img"
-      aria-label={label || `${Math.round(pct)}% complete`}
+      aria-label={label || t('portal.ring.complete', { pct: Math.round(pct) })}
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle className="pring-track" cx={size / 2} cy={size / 2} r={radius} strokeWidth={stroke} fill="none" />

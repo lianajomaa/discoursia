@@ -10,6 +10,8 @@
  * ---------------------------------------------------------------------------
  */
 
+import { formatMoney } from '../i18n/core'
+
 /** Every lesson in a course, flattened in order, each tagged with its module. */
 export function getLessons(course) {
   if (!course) return []
@@ -78,8 +80,9 @@ export function getPreviewLesson(course) {
 }
 
 /** "3.000 KWD": KWD has three decimals; Kuwaiti customers notice "3.00". */
+/** "5.000 KWD", or "5.000 د.ك" in Arabic. */
 export function kwd(amount) {
-  return `${Number(amount || 0).toFixed(3)} KWD`
+  return formatMoney(amount)
 }
 
 /**

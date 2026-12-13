@@ -12,6 +12,13 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { useT } from '../i18n/index.jsx'
+import { localize } from '../i18n/core'
+
+// Rows are selected with '*' so the Arabic columns (…_ar) come along once
+// database update 005 has run; until then they are simply missing.
+// Each hook returns the text in the chosen language (English when the
+// Arabic is empty).
 
 /**
  * Runs `load` whenever `key` changes. The result is stored with the key it
@@ -42,14 +49,16 @@ function useLoader(key, load) {
 
 /** Lesson video, intro, objectives and takeaways. */
 export function useLessonContent(lessonDbId) {
-  return useLoader(lessonDbId, async () => {
-    const { data, error } = await supabase
+  const { lang } = useT()
+  return useLoader(lessonDbId ? `${lessonDbId}:${lang}` : null, async () => {
+    const { data: raw, error } = await supabase
       .from('lesson_content')
-      .select('video_url, intro, objectives, takeaways')
+      .select('*')
       .eq('lesson_id', lessonDbId)
       .maybeSingle()
     if (error) throw error
-    if (!data) return { status: 'locked', data: null }
+    if (!raw) return { status: 'locked', data: null }
+    const data = localize(raw, lang)
     return {
       status: 'ready',
       data: {
@@ -69,30 +78,42 @@ export function useLessonContent(lessonDbId) {
  * questions but none come back, the learner does not have access.
  */
 export function useQuizQuestions(quizDbId, expected) {
-  return useLoader(quizDbId ? `${quizDbId}:${expected}` : null, async () => {
+  const { lang } = useT()
+  return useLoader(quizDbId ? `${quizDbId}:${expected}:${lang}` : null, async () => {
     const { data, error } = await supabase
       .from('quiz_questions')
-      .select('id, position, prompt, options')
+      .select('*')
       .eq('quiz_id', quizDbId)
       .order('position')
       .order('id')
     if (error) throw error
     if (expected > 0 && data.length === 0) return { status: 'locked', data: [] }
-    return { status: 'ready', data: data.map((q) => ({ id: q.id, prompt: q.prompt, options: q.options })) }
+    return {
+      status: 'ready',
+      data: data.map((q) => {
+        const ar = lang === 'ar'
+        // Arabic options are used only when there is one for every option,
+        // so the answer positions never shift
+        const options = ar && Array.isArray(q.options_ar) && q.options_ar.length === q.options.length && q.options_ar.every(Boolean) ? q.options_ar : q.options
+        return { id: q.id, prompt: (ar && q.prompt_ar) || q.prompt, options }
+      }),
+    }
   })
 }
 
 /** Exercise scenario and task. */
 export function useExercise(exerciseDbId) {
-  return useLoader(exerciseDbId, async () => {
+  const { lang } = useT()
+  return useLoader(exerciseDbId ? `${exerciseDbId}:${lang}` : null, async () => {
     const { data, error } = await supabase
       .from('exercises')
-      .select('title, scenario, task')
+      .select('*')
       .eq('id', exerciseDbId)
       .maybeSingle()
     if (error) throw error
     if (!data) return { status: 'locked', data: null }
-    return { status: 'ready', data }
+    const row = localize(data, lang)
+    return { status: 'ready', data: { title: row.title, scenario: row.scenario, task: row.task } }
   })
 }
 
@@ -102,13 +123,15 @@ export function useExercise(exerciseDbId) {
  * the moment they submit.
  */
 export function useExerciseSolution(exerciseDbId, submittedAt) {
-  return useLoader(exerciseDbId && submittedAt ? `${exerciseDbId}:${submittedAt}` : null, async () => {
-    const { data, error } = await supabase
+  const { lang } = useT()
+  return useLoader(exerciseDbId && submittedAt ? `${exerciseDbId}:${submittedAt}:${lang}` : null, async () => {
+    const { data: raw, error } = await supabase
       .from('exercise_solutions')
-      .select('model_answer, key_considerations')
+      .select('*')
       .eq('exercise_id', exerciseDbId)
       .maybeSingle()
     if (error) throw error
+    const data = localize(raw, lang)
     return {
       status: 'ready',
       data: {

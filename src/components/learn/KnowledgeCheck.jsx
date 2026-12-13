@@ -15,19 +15,17 @@ import { useQuizQuestions } from '../../lib/learning'
 import { loadRoundAnswers } from '../../lib/lessonTools'
 import { questionCount } from '../../lib/courseHelpers'
 import { ProgressRing } from '../academy/Progress'
-
-const LETTERS = 'ABCDEFGHIJ'
+import { useT } from '../../i18n/index.jsx'
 
 const ERRORS = {
-  no_access: 'This check is part of a paid plan.',
-  sign_in_required: 'Please sign in again to answer.',
+  no_access: 'learn.kc.errNoAccess',
+  sign_in_required: 'learn.kc.errSignIn',
 }
+/** The dictionary key of the message for a failed check. */
 function friendly(error) {
   const code = Object.keys(ERRORS).find((k) => String(error?.message || '').includes(k))
   if (code) return ERRORS[code]
-  return /fetch|network/i.test(String(error?.message || ''))
-    ? 'We could not reach the server. Check your connection and try again.'
-    : 'Your answer could not be checked. Please try again.'
+  return /fetch|network/i.test(String(error?.message || '')) ? 'learn.network' : 'learn.kc.errOther'
 }
 
 /** Where to start: the first question without a first choice in the round under way. */
@@ -47,23 +45,24 @@ function useRound(quizDbId, enabled) {
 }
 
 function Result({ result, best, onRetry, onContinue, continueLabel }) {
+  const { t } = useT()
   return (
     <div className="kc kc-result" role="status">
-      <ProgressRing value={result.percentage} size={112} stroke={8} label={`${result.percentage}% correct`}>
+      <ProgressRing value={result.percentage} size={112} stroke={8} label={t('learn.kc.ring', { n: result.percentage })}>
         <span className="pt-ring-big">{result.percentage}%</span>
       </ProgressRing>
       <div className="kc-result-text">
         <span className={`kc-verdict${result.passed ? ' is-pass' : ''}`}>
-          {result.passed ? 'Passed' : 'Not passed yet'}
+          {result.passed ? t('learn.result.passed') : t('learn.result.notYet')}
         </span>
         <h3>
-          {result.score} of {result.total} right first time
+          {t('learn.kc.score', { score: result.score, total: result.total })}
         </h3>
         <p>
           {result.passed
-            ? 'Nicely done. You have the main ideas of this lesson.'
-            : `You need ${result.passing_score}% to pass. Look back at the lesson, then try again.`}
-          {best && best.percentage > result.percentage ? ` Your best so far is ${best.percentage}%.` : ''}
+            ? t('learn.kc.passText')
+            : t('learn.kc.failText', { n: result.passing_score })}
+          {best && best.percentage > result.percentage ? ` ${t('learn.kc.best', { n: best.percentage })}` : ''}
         </p>
         <div className="kc-actions">
           {onContinue ? (
@@ -73,7 +72,7 @@ function Result({ result, best, onRetry, onContinue, continueLabel }) {
             </button>
           ) : null}
           <button type="button" className="btn btn--ghost" onClick={onRetry}>
-            <RotateCcw size={15} aria-hidden="true" /> Try again
+            <RotateCcw size={15} aria-hidden="true" /> {t('common.tryAgain')}
           </button>
         </div>
       </div>
@@ -81,8 +80,10 @@ function Result({ result, best, onRetry, onContinue, continueLabel }) {
   )
 }
 
-function KnowledgeCheck({ course, quiz, onContinue, continueLabel = 'Continue' }) {
+function KnowledgeCheck({ course, quiz, onContinue, continueLabel }) {
   const { checkKnowledgeAnswer, getQuizScore } = useProgress()
+  const { t } = useT()
+  const letters = t('learn.letters').split(',')
   const expected = questionCount(quiz)
   const loaded = useQuizQuestions(expected > 0 ? quiz.dbId : null, expected)
   const round = useRound(quiz.dbId, loaded.status === 'ready')
@@ -98,20 +99,20 @@ function KnowledgeCheck({ course, quiz, onContinue, continueLabel = 'Continue' }
   const [result, setResult] = useState(null)
 
   if (loaded.status === 'loading' || (loaded.status === 'ready' && !round)) {
-    return <div className="kc kc-note">Loading the questions…</div>
+    return <div className="kc kc-note">{t('learn.loadingQuestions')}</div>
   }
   if (loaded.status === 'error') {
     return (
       <div className="kc kc-note">
-        The questions could not be loaded.{' '}
+        {t('learn.questionsError')}{' '}
         <button type="button" className="link-btn" onClick={loaded.reload}>
-          Try again
+          {t('common.tryAgain')}
         </button>
       </div>
     )
   }
   if (loaded.status === 'locked' || questions.length === 0) {
-    return <div className="kc kc-note">This knowledge check is not available yet.</div>
+    return <div className="kc kc-note">{t('learn.kc.unavailable')}</div>
   }
 
   const resumeAt = Math.max(0, questions.findIndex((q) => !round.has(q.id)))
@@ -119,7 +120,7 @@ function KnowledgeCheck({ course, quiz, onContinue, continueLabel = 'Continue' }
   const question = questions[at]
   const isLast = at === questions.length - 1
   const answered = Object.keys(tries).length > 0
-  const solved = Object.values(tries).some((t) => t.correct)
+  const solved = Object.values(tries).some((x) => x.correct)
   const lastTry = last == null ? null : tries[last]
 
   const restart = () => {
@@ -131,7 +132,7 @@ function KnowledgeCheck({ course, quiz, onContinue, continueLabel = 'Continue' }
   }
 
   if (result) {
-    return <Result result={result} best={best} onRetry={restart} onContinue={onContinue} continueLabel={continueLabel} />
+    return <Result result={result} best={best} onRetry={restart} onContinue={onContinue} continueLabel={continueLabel || t('learn.kc.continue')} />
   }
 
   const choose = async (option) => {
@@ -141,14 +142,14 @@ function KnowledgeCheck({ course, quiz, onContinue, continueLabel = 'Continue' }
     const { data, error: failure } = await checkKnowledgeAnswer(course.slug, quiz.id, question.id, option)
     setBusy(false)
     if (failure) {
-      setError(friendly(failure))
+      setError(t(friendly(failure)))
       return
     }
-    setTries((t) => ({ ...t, [option]: { correct: data.is_correct, explanation: data.explanation, result: data.result } }))
+    setTries((prev) => ({ ...prev, [option]: { correct: data.is_correct, explanation: data.explanation, result: data.result } }))
     setLast(option)
   }
 
-  const finished = Object.values(tries).find((t) => t.result)?.result
+  const finished = Object.values(tries).find((x) => x.result)?.result
   const next = () => {
     if (finished) {
       setResult(finished)
@@ -165,16 +166,14 @@ function KnowledgeCheck({ course, quiz, onContinue, continueLabel = 'Continue' }
   return (
     <div className="kc">
       <div className="kc-top">
-        <span>
-          Question {at + 1} of {questions.length}
-        </span>
+        <span>{t('learn.questionOf', { n: at + 1, total: questions.length })}</span>
         <span className="kc-dots" aria-hidden="true">
           {questions.map((q, i) => (
             <span key={q.id} className={i < at ? 'is-past' : i === at ? 'is-now' : ''} />
           ))}
         </span>
       </div>
-      {index === null && resumeAt > 0 ? <p className="kc-resume">Picking up where you left off.</p> : null}
+      {index === null && resumeAt > 0 ? <p className="kc-resume">{t('learn.kc.resume')}</p> : null}
 
       <h3 className="kc-q" id={`kc-q-${question.id}`}>
         {question.prompt}
@@ -194,10 +193,10 @@ function KnowledgeCheck({ course, quiz, onContinue, continueLabel = 'Continue' }
                 aria-pressed={Boolean(tried)}
               >
                 <span className="kc-letter" aria-hidden="true">
-                  {tried ? tried.correct ? <Check size={14} strokeWidth={3} /> : <X size={14} strokeWidth={3} /> : LETTERS[i]}
+                  {tried ? tried.correct ? <Check size={14} strokeWidth={3} /> : <X size={14} strokeWidth={3} /> : letters[i]}
                 </span>
                 <span className="kc-opt-text">{option}</span>
-                {tried ? <span className="kc-flag">{tried.correct ? 'Correct' : 'Try again'}</span> : null}
+                {tried ? <span className="kc-flag">{tried.correct ? t('learn.kc.correct') : t('learn.kc.tryAgain')}</span> : null}
               </button>
             </li>
           )
@@ -207,8 +206,8 @@ function KnowledgeCheck({ course, quiz, onContinue, continueLabel = 'Continue' }
       <div aria-live="polite">
         {lastTry ? (
           <div className={`kc-feedback ${lastTry.correct ? 'is-right' : 'is-wrong'}`} key={last}>
-            <strong>{lastTry.correct ? 'Correct.' : 'Not quite.'}</strong>{' '}
-            {lastTry.explanation || (lastTry.correct ? 'Well done.' : 'Have another look and try a different answer.')}
+            <strong>{lastTry.correct ? t('learn.kc.correctLead') : t('learn.kc.wrongLead')}</strong>{' '}
+            {lastTry.explanation || (lastTry.correct ? t('learn.kc.wellDone') : t('learn.kc.lookAgain'))}
           </div>
         ) : null}
         {error ? (
@@ -220,10 +219,10 @@ function KnowledgeCheck({ course, quiz, onContinue, continueLabel = 'Continue' }
 
       <div className="kc-actions">
         <button type="button" className="btn btn--solid" onClick={next} disabled={!answered || busy}>
-          {finished ? 'See my score' : 'Next question'}
+          {finished ? t('learn.kc.seeScore') : t('learn.next')}
           <span className="arw">&rarr;</span>
         </button>
-        <span className="kc-hint">Your first answer to each question counts.</span>
+        <span className="kc-hint">{t('learn.kc.hint')}</span>
       </div>
     </div>
   )

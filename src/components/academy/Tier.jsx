@@ -13,8 +13,10 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Check, Minus, Sparkles } from 'lucide-react'
 import CountUp from './CountUp'
 import Reveal from './Reveal'
+import { useT } from '../../i18n/index.jsx'
 
 function Tier({ plan, compact = false, delay = 0 }) {
+  const { t } = useT()
   const best = Boolean(plan.highlighted)
   const features = compact ? plan.features.slice(0, 2) : plan.features
   const missing = compact ? [] : plan.notIncluded
@@ -25,7 +27,7 @@ function Tier({ plan, compact = false, delay = 0 }) {
         {best ? (
           <span className="seal-badge">
             <Sparkles size={12} aria-hidden="true" />
-            {plan.badge || 'Best value'}
+            {plan.badge || t('info.tier.bestValue')}
           </span>
         ) : null}
 
@@ -33,11 +35,11 @@ function Tier({ plan, compact = false, delay = 0 }) {
 
         <div className="price">
           {plan.price === 0 ? (
-            'Free'
+            t('info.tier.free')
           ) : (
             <>
               <CountUp to={plan.price} />
-              <small>KWD</small>
+              <small>{t('info.tier.currency')}</small>
             </>
           )}
         </div>

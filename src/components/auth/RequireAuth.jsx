@@ -10,9 +10,11 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { AuthLoading, AuthShell } from './AuthParts'
+import { useT } from '../../i18n/index.jsx'
 
 function RequireAuth({ admin = false, children }) {
   const { loading, user, profileLoading, isAdmin } = useAuth()
+  const { t } = useT()
   const location = useLocation()
 
   if (loading) return <AuthLoading />
@@ -26,13 +28,13 @@ function RequireAuth({ admin = false, children }) {
     if (profileLoading) return <AuthLoading />
     if (!isAdmin) {
       return (
-        <AuthShell eyebrow="Admin" title="This area is for the Discoursia team.">
+        <AuthShell eyebrow={t('portal.noAdmin.eyebrow')} title={t('portal.noAdmin.title')}>
           <div className="auth-card">
-            <h2>No access</h2>
-            <p className="sub">Your account does not have admin rights.</p>
+            <h2>{t('portal.noAdmin.h2')}</h2>
+            <p className="sub">{t('portal.noAdmin.text')}</p>
             <div className="auth-actions">
               <Link className="btn btn--solid" to="/dashboard">
-                Go to My learning<span className="arw">&rarr;</span>
+                {t('portal.goMyLearning')}<span className="arw">&rarr;</span>
               </Link>
             </div>
           </div>

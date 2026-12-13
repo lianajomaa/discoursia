@@ -12,10 +12,12 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { errorText } from '../../lib/admin'
+import { useT } from '../../i18n/index.jsx'
 
 const AdminContext = createContext(null)
 
 export function AdminProvider({ children }) {
+  const { t } = useT()
   const [toasts, setToasts] = useState([])
   const [dialog, setDialog] = useState(null)
   const counter = useRef(0)
@@ -28,10 +30,10 @@ export function AdminProvider({ children }) {
 
   const notify = useMemo(
     () => ({
-      ok: (text = 'Saved.') => push('ok', text),
+      ok: (text) => push('ok', text === undefined ? t('admin.ui.saved') : text),
       error: (errorOrText) => push('error', typeof errorOrText === 'string' ? errorOrText : errorText(errorOrText)),
     }),
-    [push]
+    [push, t]
   )
 
   const confirm = useCallback(
@@ -52,7 +54,7 @@ export function AdminProvider({ children }) {
         {toasts.map((t) => (
           <div key={t.id} className={t.kind === 'error' ? 'adm-toast is-error' : 'adm-toast'} role={t.kind === 'error' ? 'alert' : 'status'}>
             <span>{t.text}</span>
-            <button type="button" aria-label="Dismiss" onClick={() => setToasts((l) => l.filter((x) => x.id !== t.id))}>
+            <button type="button" aria-label={t('admin.ui.dismiss')} onClick={() => setToasts((l) => l.filter((x) => x.id !== t.id))}>
               &times;
             </button>
           </div>
@@ -65,6 +67,7 @@ export function AdminProvider({ children }) {
 }
 
 function ConfirmDialog({ dialog, onClose }) {
+  const { t, tr } = useT()
   const cancelRef = useRef(null)
   const titleId = useId()
   const [typed, setTyped] = useState('')
@@ -85,15 +88,13 @@ function ConfirmDialog({ dialog, onClose }) {
         {dialog.body ? <p>{dialog.body}</p> : null}
         {needsTyping ? (
           <label className="adm-field" style={{ marginTop: 16 }}>
-            <span>
-              Type <strong>{dialog.typeToConfirm}</strong> to confirm
-            </span>
+            <span>{tr('admin.ui.typeToConfirm', { word: <strong>{dialog.typeToConfirm}</strong> })}</span>
             <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
           </label>
         ) : null}
         <div className="adm-dialog-actions">
           <button ref={cancelRef} type="button" className="btn btn--ghost btn--sm" onClick={() => onClose(false)}>
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -101,7 +102,7 @@ function ConfirmDialog({ dialog, onClose }) {
             disabled={!allowed}
             onClick={() => onClose(true)}
           >
-            {dialog.action || 'Delete'}
+            {dialog.action || t('admin.ui.delete')}
           </button>
         </div>
       </div>
@@ -124,11 +125,13 @@ export function useSave() {
   const { notify } = useAdmin()
   const [busy, setBusy] = useState(false)
   const run = useCallback(
-    async (fn, okText = 'Saved.') => {
+    async (fn, okText) => {
       setBusy(true)
       try {
         await fn()
-        if (okText) notify.ok(okText)
+        // no text given: the usual "Saved."; null or '' : no message
+        if (okText === undefined) notify.ok()
+        else if (okText) notify.ok(okText)
         return true
       } catch (error) {
         notify.error(error)
@@ -151,7 +154,7 @@ export function AdminPage({ title, lead, back, actions, children }) {
     <div className="adm-page">
       {back ? (
         <Link className="adm-back" to={back.to}>
-          &larr; {back.label}
+          <span className="arw" aria-hidden="true">&larr;</span> {back.label}
         </Link>
       ) : null}
       <div className="adm-head">
@@ -166,22 +169,24 @@ export function AdminPage({ title, lead, back, actions, children }) {
   )
 }
 
-export function Loading({ label = 'Loading…' }) {
+export function Loading({ label }) {
+  const { t } = useT()
   return (
     <div className="adm-state">
       <div className="spinner" aria-hidden="true" />
-      {label}
+      {label === undefined ? t('common.loading') : label}
     </div>
   )
 }
 
 export function LoadError({ error, onRetry }) {
+  const { t } = useT()
   return (
     <div className="adm-state">
       <p>{errorText(error)}</p>
       {onRetry ? (
         <button type="button" className="btn btn--ghost btn--sm" onClick={onRetry} style={{ marginTop: 14 }}>
-          Try again
+          {t('common.tryAgain')}
         </button>
       ) : null}
     </div>
@@ -217,22 +222,23 @@ export function Card({ title, lead, actions, children, className = '' }) {
 }
 
 const STATUS_LABELS = {
-  published: 'Published',
-  draft: 'Draft',
-  archived: 'Archived',
-  new: 'New',
-  read: 'Read',
-  active: 'Active',
-  expired: 'Ended',
-  cancelled: 'Ended',
-  paid: 'Paid',
-  pending: 'Pending',
-  failed: 'Failed',
-  refunded: 'Refunded',
+  published: 'admin.status.published',
+  draft: 'admin.status.draft',
+  archived: 'admin.status.archived',
+  new: 'admin.status.new',
+  read: 'admin.status.read',
+  active: 'admin.status.active',
+  expired: 'admin.status.ended',
+  cancelled: 'admin.status.ended',
+  paid: 'admin.status.paid',
+  pending: 'admin.status.pending',
+  failed: 'admin.status.failed',
+  refunded: 'admin.status.refunded',
 }
 
 export function Status({ value, children }) {
-  return <span className={`adm-status is-${value}`}>{children || STATUS_LABELS[value] || value}</span>
+  const { t } = useT()
+  return <span className={`adm-status is-${value}`}>{children || (STATUS_LABELS[value] ? t(STATUS_LABELS[value]) : value)}</span>
 }
 
 /* ------------------------------------------------------------------ *
@@ -240,11 +246,12 @@ export function Status({ value, children }) {
  * ------------------------------------------------------------------ */
 
 export function Field({ label, hint, optional, children }) {
+  const { t } = useT()
   return (
     <label className="adm-field">
       <span>
         {label}
-        {optional ? <em>optional</em> : null}
+        {optional ? <em>{t('admin.ui.optional')}</em> : null}
       </span>
       {children}
       {hint ? <small>{hint}</small> : null}
@@ -269,8 +276,18 @@ export function TextArea({ label, hint, optional, value, onChange, rows = 4, ...
 }
 
 /** A list of short texts, one per line. */
-export function ListInput({ label, hint = 'One per line.', value, onChange, rows = 4, ...rest }) {
-  return <TextArea label={label} hint={hint} value={value} onChange={onChange} rows={rows} {...rest} />
+export function ListInput({ label, hint, value, onChange, rows = 4, ...rest }) {
+  const { t } = useT()
+  return (
+    <TextArea
+      label={label}
+      hint={hint === undefined ? t('admin.ui.onePerLine') : hint}
+      value={value}
+      onChange={onChange}
+      rows={rows}
+      {...rest}
+    />
+  )
 }
 
 export function Select({ label, hint, value, onChange, options, ...rest }) {
@@ -300,22 +317,24 @@ export function Toggle({ label, hint, checked, onChange, disabled }) {
   )
 }
 
-export function SaveButton({ busy, children = 'Save', ...rest }) {
+export function SaveButton({ busy, children, ...rest }) {
+  const { t } = useT()
   return (
     <button type="submit" className="btn btn--solid btn--sm" disabled={busy} {...rest}>
-      {busy ? 'Saving…' : children}
+      {busy ? t('admin.ui.saving') : children === undefined ? t('common.save') : children}
     </button>
   )
 }
 
 /** Up / down buttons for reordering a row. */
 export function MoveButtons({ onUp, onDown, label }) {
+  const { t } = useT()
   return (
     <span className="adm-move">
-      <button type="button" onClick={onUp} disabled={!onUp} aria-label={`Move ${label} up`}>
+      <button type="button" onClick={onUp} disabled={!onUp} aria-label={t('admin.ui.moveUp', { label })}>
         ↑
       </button>
-      <button type="button" onClick={onDown} disabled={!onDown} aria-label={`Move ${label} down`}>
+      <button type="button" onClick={onDown} disabled={!onDown} aria-label={t('admin.ui.moveDown', { label })}>
         ↓
       </button>
     </span>

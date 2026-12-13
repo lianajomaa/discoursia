@@ -11,39 +11,41 @@ import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { AdminProvider } from '../../components/admin/AdminUI'
+import { useT } from '../../i18n/index.jsx'
 
 const GROUPS = [
   {
-    label: 'Business',
+    labelKey: 'admin.nav.business',
     links: [
-      { to: '/admin', label: 'Overview', end: true },
-      { to: '/admin/students', label: 'Students' },
-      { to: '/admin/messages', label: 'Messages' },
-      { to: '/admin/payments', label: 'Payments' },
+      { to: '/admin', labelKey: 'admin.nav.overview', end: true },
+      { to: '/admin/students', labelKey: 'admin.nav.students' },
+      { to: '/admin/messages', labelKey: 'admin.nav.messages' },
+      { to: '/admin/payments', labelKey: 'admin.nav.payments' },
     ],
   },
   {
-    label: 'Content',
-    links: [{ to: '/admin/courses', label: 'Courses' }],
+    labelKey: 'admin.nav.content',
+    links: [{ to: '/admin/courses', labelKey: 'admin.nav.courses' }],
   },
   {
-    label: 'Settings',
+    labelKey: 'admin.nav.settings',
     links: [
-      { to: '/admin/plans', label: 'Plans and prices' },
-      { to: '/admin/settings', label: 'Site settings' },
-      { to: '/admin/admins', label: 'Admins' },
+      { to: '/admin/plans', labelKey: 'admin.nav.plans' },
+      { to: '/admin/settings', labelKey: 'admin.nav.siteSettings' },
+      { to: '/admin/admins', labelKey: 'admin.nav.admins' },
     ],
   },
 ]
 
+/** The key of the sidebar link that matches the page. */
 function currentLabel(pathname) {
-  let best = 'Overview'
+  let best = 'admin.nav.overview'
   let length = 0
   for (const group of GROUPS) {
     for (const link of group.links) {
       const match = link.end ? pathname === link.to : pathname.startsWith(link.to)
       if (match && link.to.length > length) {
-        best = link.label
+        best = link.labelKey
         length = link.to.length
       }
     }
@@ -53,6 +55,7 @@ function currentLabel(pathname) {
 
 function AdminLayout() {
   const { pathname } = useLocation()
+  const { t } = useT()
   // the phone menu closes when the page changes (remembered per page)
   const [openOn, setOpenOn] = useState(null)
   const open = openOn === pathname
@@ -69,16 +72,16 @@ function AdminLayout() {
               onClick={() => setOpenOn(open ? null : pathname)}
             >
               <span>
-                <small>Admin</small>
-                {currentLabel(pathname)}
+                <small>{t('admin.nav.label')}</small>
+                {t(currentLabel(pathname))}
               </span>
               <ChevronDown size={16} aria-hidden="true" />
             </button>
 
-            <nav className={open ? 'adm-nav is-open' : 'adm-nav'} aria-label="Admin">
+            <nav className={open ? 'adm-nav is-open' : 'adm-nav'} aria-label={t('admin.nav.label')}>
               {GROUPS.map((group) => (
-                <div key={group.label} className="adm-group">
-                  <p>{group.label}</p>
+                <div key={group.labelKey} className="adm-group">
+                  <p>{t(group.labelKey)}</p>
                   {group.links.map((link) => (
                     <NavLink
                       key={link.to}
@@ -86,7 +89,7 @@ function AdminLayout() {
                       end={link.end}
                       className={({ isActive }) => (isActive ? 'adm-link is-active' : 'adm-link')}
                     >
-                      {link.label}
+                      {t(link.labelKey)}
                     </NavLink>
                   ))}
                 </div>

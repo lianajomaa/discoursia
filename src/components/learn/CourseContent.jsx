@@ -10,17 +10,20 @@ import { Link } from 'react-router-dom'
 import { Award, Check, ChevronRight, ListOrdered, Lock, X } from 'lucide-react'
 import { useProgress } from '../../context/ProgressContext'
 import { questionCount } from '../../lib/courseHelpers'
+import { useT } from '../../i18n/index.jsx'
 
+/** Dictionary keys of the tags a lesson shows. */
 function lessonTags(lesson) {
   const tags = []
-  if (lesson.quiz && questionCount(lesson.quiz) > 0) tags.push('Check')
-  if (lesson.exercise) tags.push('Exercise')
-  if (lesson.resource) tags.push('Worksheet')
+  if (lesson.quiz && questionCount(lesson.quiz) > 0) tags.push('learn.tag.check')
+  if (lesson.exercise) tags.push('learn.tag.exercise')
+  if (lesson.resource) tags.push('learn.tag.worksheet')
   return tags
 }
 
 function ContentList({ course, currentLessonId, current, onNavigate }) {
   const { isLessonComplete, getAssessment, getCertificate, getCourseProgress, hasAccess } = useProgress()
+  const { t } = useT()
   const open = hasAccess(course.slug)
   const final = course.finalAssessment && questionCount(course.finalAssessment) > 0 ? course.finalAssessment : null
   const passed = Boolean(getAssessment(course.slug)?.passed)
@@ -32,7 +35,7 @@ function ContentList({ course, currentLessonId, current, onNavigate }) {
     <div className="cc-list">
       {course.modules.map((module, moduleIndex) => (
         <section key={module.id} className="cc-mod" aria-labelledby={`cc-mod-${module.id}`}>
-          <p className="cc-mod-k">Module {moduleIndex + 1}</p>
+          <p className="cc-mod-k">{t('learn.cc.module', { n: moduleIndex + 1 })}</p>
           <h3 className="cc-mod-t" id={`cc-mod-${module.id}`}>
             {module.title}
           </h3>
@@ -59,16 +62,16 @@ function ContentList({ course, currentLessonId, current, onNavigate }) {
                         <span className="cc-num">{numbers.get(lesson.id)}.</span> {lesson.title}
                       </span>
                       <span className="cc-meta">
-                        {lesson.durationMinutes ? <span>{lesson.durationMinutes} min</span> : null}
+                        {lesson.durationMinutes ? <span>{t('common.minutes', { count: lesson.durationMinutes })}</span> : null}
                         {tags.map((tag) => (
                           <span key={tag} className="cc-tag">
-                            {tag}
+                            {t(tag)}
                           </span>
                         ))}
-                        {lesson.isPreview && !open ? <span className="cc-tag is-free">Free</span> : null}
+                        {lesson.isPreview && !open ? <span className="cc-tag is-free">{t('learn.tag.free')}</span> : null}
                       </span>
                       <span className="sr-only">
-                        {done ? ' (done)' : here ? ' (you are here)' : locked ? ' (locked)' : ''}
+                        {done ? ` ${t('learn.state.done')}` : here ? ` ${t('learn.state.here')}` : locked ? ` ${t('learn.state.locked')}` : ''}
                       </span>
                     </span>
                   </Link>
@@ -92,8 +95,8 @@ function ContentList({ course, currentLessonId, current, onNavigate }) {
                 {passed ? <Check size={12} strokeWidth={3} /> : !open ? <Lock size={11} /> : null}
               </span>
               <span>
-                <strong>Final assessment</strong>
-                <span>{passed ? 'Passed' : `Pass mark ${final.passingScore}%`}</span>
+                <strong>{t('learn.finalAssessment')}</strong>
+                <span>{passed ? t('learn.result.passed') : t('learn.cc.passMark', { n: final.passingScore })}</span>
               </span>
               <ChevronRight size={16} aria-hidden="true" />
             </Link>
@@ -104,8 +107,10 @@ function ContentList({ course, currentLessonId, current, onNavigate }) {
                 {certificate ? <Check size={12} strokeWidth={3} /> : <Award size={12} />}
               </span>
               <span>
-                <strong>Certificate</strong>
-                <span>{certificate ? 'Earned' : progress.isComplete ? 'Ready to claim' : 'When every step is done'}</span>
+                <strong>{t('learn.cc.certificate')}</strong>
+                <span>
+                  {certificate ? t('learn.cc.earned') : progress.isComplete ? t('learn.cc.ready') : t('learn.cc.whenDone')}
+                </span>
               </span>
               <ChevronRight size={16} aria-hidden="true" />
             </Link>
@@ -118,6 +123,7 @@ function ContentList({ course, currentLessonId, current, onNavigate }) {
 
 function CourseContent({ course, currentLessonId = null, current = null }) {
   const { getCourseProgress } = useProgress()
+  const { t } = useT()
   const progress = getCourseProgress(course)
   const [open, setOpen] = useState(false)
   const closeRef = useRef(null)
@@ -141,16 +147,14 @@ function CourseContent({ course, currentLessonId = null, current = null }) {
 
   const head = (
     <div className="cc-head">
-      <h2>Course content</h2>
-      <span>
-        {progress.completed} of {progress.total} done
-      </span>
+      <h2>{t('learn.cc.title')}</h2>
+      <span>{t('learn.cc.progress', { done: progress.completed, total: progress.total })}</span>
     </div>
   )
 
   return (
     <>
-      <aside className="cc cc--rail" aria-label="Course content">
+      <aside className="cc cc--rail" aria-label={t('learn.cc.title')}>
         {head}
         <ContentList course={course} currentLessonId={currentLessonId} current={current} />
       </aside>
@@ -164,19 +168,19 @@ function CourseContent({ course, currentLessonId = null, current = null }) {
         aria-expanded={open}
       >
         <ListOrdered size={17} aria-hidden="true" />
-        <span>Course content</span>
+        <span>{t('learn.cc.title')}</span>
         <span className="cc-open-n">
           {progress.completed}/{progress.total}
         </span>
       </button>
 
       {open ? (
-        <div className="cc-drawer" role="dialog" aria-modal="true" aria-label="Course content">
-          <button type="button" className="cc-scrim" aria-label="Close" tabIndex={-1} onClick={() => setOpen(false)} />
+        <div className="cc-drawer" role="dialog" aria-modal="true" aria-label={t('learn.cc.title')}>
+          <button type="button" className="cc-scrim" aria-label={t('common.close')} tabIndex={-1} onClick={() => setOpen(false)} />
           <div className="cc-panel">
             <div className="cc-panel-top">
               {head}
-              <button type="button" ref={closeRef} className="cc-close" onClick={() => setOpen(false)} aria-label="Close course content">
+              <button type="button" ref={closeRef} className="cc-close" onClick={() => setOpen(false)} aria-label={t('learn.cc.closePanel')}>
                 <X size={18} />
               </button>
             </div>

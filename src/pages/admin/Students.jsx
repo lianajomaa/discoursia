@@ -8,8 +8,16 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { must, shortDate, useAdminQuery } from '../../lib/admin'
 import { AdminPage, Card, Empty, Query, Status } from '../../components/admin/AdminUI'
+import { useT } from '../../i18n/index.jsx'
 
 const LIMIT = 1000
+
+const FILTERS = [
+  ['all', 'admin.students.filter.all'],
+  ['plan', 'admin.students.filter.plan'],
+  ['free', 'admin.students.filter.free'],
+  ['admin', 'admin.students.filter.admin'],
+]
 
 async function loadStudents() {
   const [profiles, subscriptions, plans] = await Promise.all([
@@ -32,6 +40,7 @@ async function loadStudents() {
 }
 
 function Students() {
+  const { t, num } = useT()
   const query = useAdminQuery('students', loadStudents)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
@@ -49,24 +58,19 @@ function Students() {
   }, [query.data, search, filter])
 
   return (
-    <AdminPage title="Students" lead="Open a student to see their progress, or to give or end a plan.">
+    <AdminPage title={t('admin.nav.students')} lead={t('admin.students.lead')}>
       <Card>
         <div className="adm-toolbar">
           <input
             type="search"
             className="adm-search"
-            placeholder="Search by name or email"
-            aria-label="Search students"
+            placeholder={t('admin.students.search')}
+            aria-label={t('admin.students.searchLabel')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <div className="adm-chips" role="group" aria-label="Filter">
-            {[
-              ['all', 'Everyone'],
-              ['plan', 'With a plan'],
-              ['free', 'Free'],
-              ['admin', 'Admins'],
-            ].map(([value, label]) => (
+          <div className="adm-chips" role="group" aria-label={t('admin.students.filter')}>
+            {FILTERS.map(([value, labelKey]) => (
               <button
                 key={value}
                 type="button"
@@ -74,16 +78,16 @@ function Students() {
                 aria-pressed={filter === value}
                 onClick={() => setFilter(value)}
               >
-                {label}
+                {t(labelKey)}
               </button>
             ))}
           </div>
         </div>
 
-        <Query query={query} label="Loading students…">
+        <Query query={query} label={t('admin.students.loading')}>
           {(all) =>
             rows.length === 0 ? (
-              <Empty>{all.length === 0 ? 'No one has signed up yet.' : 'No one matches that search.'}</Empty>
+              <Empty>{all.length === 0 ? t('admin.students.emptyAll') : t('admin.students.emptySearch')}</Empty>
             ) : (
               <>
                 <ul className="adm-rows">
@@ -92,8 +96,8 @@ function Students() {
                       <Link to={`/admin/students/${p.id}`} className="adm-row-link">
                         <span className="main">
                           <strong>
-                            {p.full_name || 'No name yet'}
-                            {p.role === 'admin' ? <Status value="admin">Admin</Status> : null}
+                            {p.full_name || t('admin.noName')}
+                            {p.role === 'admin' ? <Status value="admin">{t('admin.adminBadge')}</Status> : null}
                           </strong>
                           <span>{p.email}</span>
                         </span>
@@ -101,21 +105,24 @@ function Students() {
                           {p.plan ? (
                             <>
                               <Status value="active">{p.plan.planName}</Status>
-                              {p.plan.ends_at ? ` until ${shortDate(p.plan.ends_at)}` : ''}
+                              {p.plan.ends_at ? ` ${t('admin.students.until', { date: shortDate(p.plan.ends_at) })}` : ''}
                             </>
                           ) : (
-                            'Free'
+                            t('admin.free')
                           )}
                           <br />
-                          Joined {shortDate(p.created_at)}
+                          {t('admin.joined', { date: shortDate(p.created_at) })}
                         </span>
                       </Link>
                     </li>
                   ))}
                 </ul>
                 <p className="adm-foot-note">
-                  Showing {rows.length} of {all.length}
-                  {all.length === LIMIT ? ` (the newest ${LIMIT} accounts)` : ''}.
+                  {t(all.length === LIMIT ? 'admin.students.showingLimit' : 'admin.students.showing', {
+                    shown: num(rows.length),
+                    total: num(all.length),
+                    limit: num(LIMIT),
+                  })}
                 </p>
               </>
             )

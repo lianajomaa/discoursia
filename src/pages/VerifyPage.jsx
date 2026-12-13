@@ -12,12 +12,11 @@ import { BadgeCheck, ShieldAlert } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import PageHead from '../components/academy/PageHead'
 import { AuthLoading } from '../components/auth/AuthParts'
-
-const longDate = (iso) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+import { useT } from '../i18n/index.jsx'
 
 function VerifyPage() {
   const { serial = '' } = useParams()
+  const { t, tr, isAr, date } = useT()
   const clean = serial.trim().toUpperCase()
   const [state, setState] = useState({ serial: null, status: 'loading', data: null })
   const [attempt, setAttempt] = useState(0)
@@ -46,19 +45,21 @@ function VerifyPage() {
   const status = state.serial === clean ? state.status : 'loading'
   const cert = state.data
   const valid = status === 'found' && Boolean(cert?.is_valid)
+  // Arabic course title once the database returns it (course_title_ar), else English
+  const courseTitle = (isAr && cert?.course_title_ar?.trim()) || cert?.course_title
 
   return (
     <>
-      <PageHead tight eyebrow="Certificate check" title={<>Verify a <em>certificate</em>.</>} />
+      <PageHead tight eyebrow={t('info.verify.eyebrow')} title={<>{tr('info.verify.title', { em: <em>{t('info.verify.titleEm')}</em> })}</>} />
       <section className="band band--surface">
         <div className="wrap">
           {status === 'loading' ? (
-            <AuthLoading label="Checking…" />
+            <AuthLoading label={t('info.verify.checking')} />
           ) : status === 'error' ? (
             <div className="verify-card">
-              <h2>We could not check this certificate just now.</h2>
+              <h2>{t('info.verify.error')}</h2>
               <button className="btn btn--solid" style={{ marginTop: 22 }} onClick={() => setAttempt((n) => n + 1)}>
-                Try again
+                {t('info.verify.tryAgain')}
               </button>
             </div>
           ) : status === 'missing' ? (
@@ -66,9 +67,9 @@ function VerifyPage() {
               <div className="seal bad">
                 <ShieldAlert size={24} aria-hidden="true" />
               </div>
-              <h2>No certificate has this number.</h2>
+              <h2>{t('info.verify.missing')}</h2>
               <p className="what">
-                Check the number <strong>{clean}</strong> against the certificate. It looks like DSC-XX-XXXXXX.
+                {tr('info.verify.missingHint', { serial: <strong><bdi>{clean}</bdi></strong> })}
               </p>
             </div>
           ) : (
@@ -76,21 +77,27 @@ function VerifyPage() {
               <div className={valid ? 'seal' : 'seal bad'}>
                 {valid ? <BadgeCheck size={24} aria-hidden="true" /> : <ShieldAlert size={24} aria-hidden="true" />}
               </div>
-              <h2>{valid ? 'This certificate is genuine.' : 'This certificate has been withdrawn.'}</h2>
+              <h2>{valid ? t('info.verify.genuine') : t('info.verify.withdrawn')}</h2>
               <p className="who">{cert.learner_name}</p>
-              <p className="what">completed {cert.course_title}</p>
+              <p className="what">{t('info.verify.completed', { course: courseTitle })}</p>
               <dl className="facts">
                 <div>
-                  <dt>Issued</dt>
-                  <dd>{longDate(cert.issued_at)}</dd>
+                  <dt>{t('info.verify.issued')}</dt>
+                  <dd>{date(cert.issued_at, 'long')}</dd>
                 </div>
                 <div>
-                  <dt>Certificate ID</dt>
+                  <dt>{t('info.verify.id')}</dt>
                   <dd>{clean}</dd>
                 </div>
               </dl>
               <p className="what" style={{ marginTop: 26, fontSize: 14 }}>
-                Issued by Discoursia.ai. <Link to="/courses" style={{ textDecoration: 'underline' }}>See the courses</Link>
+                {tr('info.verify.issuedBy', {
+                  link: (
+                    <Link to="/courses" style={{ textDecoration: 'underline' }}>
+                      {t('info.verify.seeCourses')}
+                    </Link>
+                  ),
+                })}
               </p>
             </div>
           )}

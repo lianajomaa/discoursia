@@ -18,29 +18,31 @@ import PageHead from '../components/academy/PageHead'
 import Reveal from '../components/academy/Reveal'
 import SectionHead from '../components/academy/SectionHead'
 import { useCatalog } from '../context/CatalogContext'
+import { useT } from '../i18n/index.jsx'
 
 const DEFAULT_EMAIL = 'janamsaab15@gmail.com'
 const DEFAULT_LINKEDIN = 'https://www.linkedin.com/in/jana-saab/'
 
 function Contact() {
   const { settings } = useCatalog()
+  const { t, tr } = useT()
   const EMAIL = settings.contact_email || DEFAULT_EMAIL
   const LINKEDIN = settings.social_links?.linkedin || DEFAULT_LINKEDIN
   return (
     <>
       <PageHead
-        eyebrow="Contact"
-        title={<>Get in <em>touch</em>.</>}
-        lead="Questions about a course, enrolling, or a package for your university or organisation."
+        eyebrow={t('info.contact.eyebrow')}
+        title={<>{tr('info.contact.title', { em: <em>{t('info.contact.titleEm')}</em> })}</>}
+        lead={t('info.contact.lead')}
       />
 
       <section className="band band--surface">
         <div className="wrap">
           <SectionHead
             no="01"
-            label="How to reach us"
-            title={<>Two ways. Both reach a <em>person</em>.</>}
-            lead="Write to us directly, or connect on LinkedIn."
+            label={t('info.contact.s1.label')}
+            title={<>{tr('info.contact.s1.title', { em: <em>{t('info.contact.s1.titleEm')}</em> })}</>}
+            lead={t('info.contact.s1.lead')}
           />
 
           <div className="reach">
@@ -54,9 +56,9 @@ function Contact() {
                     <ArrowUpRight size={16} />
                   </span>
                 </div>
-                <div className="k">Email</div>
+                <div className="k">{t('info.contact.email')}</div>
                 <div className="v">{EMAIL}</div>
-                <p className="s">For courses, enrolment and anything else.</p>
+                <p className="s">{t('info.contact.emailSub')}</p>
               </a>
             </Reveal>
 
@@ -75,9 +77,9 @@ function Contact() {
                     <ArrowUpRight size={16} />
                   </span>
                 </div>
-                <div className="k">LinkedIn</div>
-                <div className="v">Connect with us</div>
-                <p className="s">For partnerships, training and speaking.</p>
+                <div className="k">{t('info.contact.linkedin')}</div>
+                <div className="v">{t('info.contact.linkedinCta')}</div>
+                <p className="s">{t('info.contact.linkedinSub')}</p>
               </a>
             </Reveal>
           </div>
@@ -85,11 +87,11 @@ function Contact() {
           <Reveal>
             <div className="b2b" style={{ marginTop: '18px' }}>
               <div>
-                <h3>Buying for a team or a university?</h3>
-                <p>Organisations are quoted rather than charged per seat. See what each package includes first.</p>
+                <h3>{t('info.contact.teams.title')}</h3>
+                <p>{t('info.contact.teams.text')}</p>
               </div>
               <Link className="btn btn--solid" to="/packages">
-                See packages<span className="arw">&rarr;</span>
+                {t('info.contact.teams.cta')}<span className="arw">&rarr;</span>
               </Link>
             </div>
           </Reveal>

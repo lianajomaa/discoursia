@@ -3,11 +3,13 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { friendlyAuthError } from '../../lib/authMessages'
+import { useT } from '../../i18n/index.jsx'
 
 const WAIT_SECONDS = 60
 
 export function useResend(email, next) {
   const { resendConfirmation } = useAuth()
+  const { t } = useT()
   const [wait, setWait] = useState(0)
   const [message, setMessage] = useState(null) // { tone, text }
 
@@ -23,7 +25,7 @@ export function useResend(email, next) {
     if (error) {
       setMessage({ tone: 'error', text: friendlyAuthError(error) })
     } else {
-      setMessage({ tone: 'info', text: 'Sent. The new link replaces the old one.' })
+      setMessage({ tone: 'info', text: t('portal.resend.sent') })
       setWait(WAIT_SECONDS)
     }
   }

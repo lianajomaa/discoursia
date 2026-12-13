@@ -11,9 +11,11 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Award, BookOpen, Clock, GraduationCap } from 'lucide-react'
 import { getCourseStats } from '../../lib/courseHelpers'
 import { useProgress } from '../../context/ProgressContext'
+import { useT } from '../../i18n/index.jsx'
 
 function CourseCard({ course, featured = false }) {
   const { getCourseProgress, isEnrolled } = useProgress()
+  const { t } = useT()
 
   const stats = getCourseStats(course)
   const progress = getCourseProgress(course)
@@ -24,15 +26,15 @@ function CourseCard({ course, featured = false }) {
   const meta = [
     { icon: GraduationCap, label: course.level },
     { icon: Clock, label: course.duration.replace('Approximately', 'About') },
-    { icon: BookOpen, label: `${stats.lessons} lessons` },
-    { icon: Award, label: 'Certificate' },
+    { icon: BookOpen, label: t('site.count.lessons', { count: stats.lessons }) },
+    { icon: Award, label: t('site.card.certificate') },
   ]
 
   return (
     <article className={featured ? 'xcard course course--featured' : 'xcard course'}>
       <div className="top">
         <span className="aud-tag">
-          {course.audience === 'students' ? 'University students' : 'Professionals'}
+          {course.audience === 'students' ? t('site.audience.students') : t('site.audience.professionals')}
         </span>
         <span className="ic" aria-hidden="true">
           <BookOpen size={19} />
@@ -56,9 +58,9 @@ function CourseCard({ course, featured = false }) {
       {started ? (
         <div className="bar">
           <div className="row">
-            <span>{progress.percent}% complete</span>
+            <span>{t('site.card.complete', { percent: progress.percent })}</span>
             <span>
-              {progress.completed} of {progress.total}
+              {t('site.card.ofTotal', { done: progress.completed, total: progress.total })}
             </span>
           </div>
           <div
@@ -67,7 +69,7 @@ function CourseCard({ course, featured = false }) {
             aria-valuenow={progress.percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={`${course.title} progress`}
+            aria-label={t('site.card.progressAria', { title: course.title })}
           >
             <div className="fill" style={{ width: `${progress.percent}%` }} />
           </div>
@@ -76,9 +78,9 @@ function CourseCard({ course, featured = false }) {
 
       <div className="foot">
         <span>
-          {enrolled ? 'Continue' : 'View course'}
+          {enrolled ? t('site.card.continue') : t('site.card.view')}
           {enrolled && progress.resumeLesson ? (
-            <span className="next"> · next: {progress.resumeLesson.title}</span>
+            <span className="next"> · {t('site.card.next', { title: progress.resumeLesson.title })}</span>
           ) : null}
         </span>
         <span className="orb" aria-hidden="true">

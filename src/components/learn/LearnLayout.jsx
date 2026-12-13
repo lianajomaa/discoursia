@@ -7,10 +7,12 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useProgress } from '../../context/ProgressContext'
+import { useT } from '../../i18n/index.jsx'
 
 function LearnLayout() {
   const { pathname } = useLocation()
   const { syncError, clearSyncError } = useProgress()
+  const { t } = useT()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -19,13 +21,13 @@ function LearnLayout() {
   return (
     <div className="learn">
       <a className="skip-link" href="#lesson-main">
-        Skip to the lesson
+        {t('learn.skip')}
       </a>
       <Outlet />
       {syncError ? (
         <div className="toast" role="alert">
           <span>{syncError}</span>
-          <button type="button" onClick={clearSyncError} aria-label="Dismiss">
+          <button type="button" onClick={clearSyncError} aria-label={t('learn.dismiss')}>
             ×
           </button>
         </div>

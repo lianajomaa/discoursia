@@ -8,6 +8,10 @@
  *
  * A third audience needs a new entry in the "paths" site setting and one route —
  * no new page component.
+ *
+ * The path's own words come from site settings in English. In Arabic they
+ * come from the dictionary (site.path.<id>.<field>), falling back to the
+ * settings when a path has no Arabic there.
  */
 
 import { Link, Navigate } from 'react-router-dom'
@@ -18,14 +22,23 @@ import PageHead from '../components/academy/PageHead'
 import Reveal from '../components/academy/Reveal'
 import SectionHead from '../components/academy/SectionHead'
 import markWhite from '../assets/mark-white.png'
+import { useT } from '../i18n/index.jsx'
 
 function PathPage({ audience }) {
   const { getCoursesByAudience, getPath } = useCatalog()
+  const { t, tr, isAr } = useT()
   const path = getPath(audience)
   const audienceCourses = getCoursesByAudience(audience)
 
   // Guard against a bad audience prop rather than rendering a blank page.
   if (!path) return <Navigate to="/" replace />
+
+  const pathText = (field) => {
+    if (!isAr) return path[field]
+    const key = `site.path.${path.id}.${field}`
+    const text = t(key)
+    return text === key ? path[field] : text
+  }
 
   const featured = audienceCourses[0] || null
   const others = audienceCourses.slice(1)
@@ -33,12 +46,12 @@ function PathPage({ audience }) {
 
   return (
     <>
-      <PageHead eyebrow={path.label} title={path.heroTitle} lead={path.heroSubtitle}>
+      <PageHead eyebrow={pathText('label')} title={pathText('heroTitle')} lead={pathText('heroSubtitle')}>
         <Link className="btn btn--light btn--sm" to="/courses">
-          Browse all courses<span className="arw">&rarr;</span>
+          {t('site.pathPage.browseAll')}<span className="arw">&rarr;</span>
         </Link>
         <Link className="btn btn--outline-light btn--sm" to="/packages">
-          See packages
+          {t('site.cta.seePackages')}
         </Link>
       </PageHead>
 
@@ -47,9 +60,9 @@ function PathPage({ audience }) {
         <div className="wrap">
           <SectionHead
             no="01"
-            label="Featured course"
-            title={<>Start <em>here</em>.</>}
-            lead="The core course for this path, with everything it covers."
+            label={t('site.pathPage.featured.label')}
+            title={tr('site.pathPage.featured.title', { em: <em>{t('site.pathPage.featured.titleEm')}</em> })}
+            lead={t('site.pathPage.featured.lead')}
           />
 
           {featured ? (
@@ -60,7 +73,7 @@ function PathPage({ audience }) {
 
               <div>
                 <Reveal>
-                  <h3 className="sub">What you&apos;ll be able to do</h3>
+                  <h3 className="sub">{t('site.pathPage.ableTo')}</h3>
                 </Reveal>
                 <ul className="ticks">
                   {featured.outcomes.map((outcome, i) => (
@@ -75,7 +88,7 @@ function PathPage({ audience }) {
 
                 <Reveal>
                   <h3 className="sub" style={{ marginTop: '32px', fontSize: '1.1rem', fontFamily: 'var(--body)', fontWeight: 600 }}>
-                    Course includes
+                    {t('site.pathPage.includes')}
                   </h3>
                   <ul className="chips">
                     {featured.includes.map((item) => (
@@ -84,13 +97,13 @@ function PathPage({ audience }) {
                   </ul>
 
                   <Link className="btn btn--solid" style={{ marginTop: '28px' }} to={`/courses/${featured.slug}`}>
-                    Start learning<span className="arw">&rarr;</span>
+                    {t('site.pathPage.startLearning')}<span className="arw">&rarr;</span>
                   </Link>
                 </Reveal>
               </div>
             </div>
           ) : (
-            <p className="section-sub">Courses for this path are coming soon.</p>
+            <p className="section-sub">{t('site.pathPage.comingSoon')}</p>
           )}
         </div>
       </section>
@@ -99,7 +112,7 @@ function PathPage({ audience }) {
       {others.length > 0 && (
         <section className="band band--paper">
           <div className="wrap">
-            <SectionHead no="02" label="More courses" title="Keep going." />
+            <SectionHead no="02" label={t('site.pathPage.more.label')} title={t('site.pathPage.more.title')} />
             <div className="courses">
               {others.map((course, i) => (
                 <Reveal key={course.slug} delay={i * 90} className="fill">
@@ -116,28 +129,28 @@ function PathPage({ audience }) {
         <div className="wrap">
           <SectionHead
             no={others.length > 0 ? '03' : '02'}
-            label="Where next"
-            title={<>Not sure this is the <em>right</em> path?</>}
-            lead="Compare the other path, or see what each package includes."
+            label={t('site.pathPage.next.label')}
+            title={tr('site.pathPage.next.title', { em: <em>{t('site.pathPage.next.titleEm')}</em> })}
+            lead={t('site.pathPage.next.lead')}
           />
 
           <div className="aud">
             <Reveal className="fill">
               <Link to={forStudents ? '/professionals' : '/students'}>
                 <div className="top">
-                  <span className="tag">{forStudents ? 'Professionals' : 'University students'}</span>
+                  <span className="tag">{forStudents ? t('site.audience.professionals') : t('site.audience.students')}</span>
                   <span className="ic">
                     {forStudents ? <Briefcase size={21} aria-hidden="true" /> : <GraduationCap size={21} aria-hidden="true" />}
                   </span>
                 </div>
-                <h3>{forStudents ? 'Stay ahead at work.' : 'Feel confident in your own work.'}</h3>
+                <h3>{forStudents ? t('site.aud.professionals.title') : t('site.aud.students.title')}</h3>
                 <p>
                   {forStudents
-                    ? 'Better workplace communication, sharper AI use, stronger research and digital skills.'
-                    : 'Research assignments, presentations, AI tools and academic projects.'}
+                    ? t('site.aud.professionals.text')
+                    : t('site.aud.students.textShort')}
                 </p>
                 <span className="more">
-                  See the other path
+                  {t('site.pathPage.next.other')}
                   <span className="orb" aria-hidden="true">
                     <ArrowRight size={16} />
                   </span>
@@ -148,15 +161,15 @@ function PathPage({ audience }) {
             <Reveal className="fill" delay={110}>
               <Link to="/packages">
                 <div className="top">
-                  <span className="tag">Packages</span>
+                  <span className="tag">{t('site.nav.packages')}</span>
                   <span className="ic">
                     <Layers size={21} aria-hidden="true" />
                   </span>
                 </div>
-                <h3>Start free. Upgrade when it is worth it.</h3>
-                <p>Four packages from free to the full library, each with its certificate.</p>
+                <h3>{t('site.pathPage.packages.title')}</h3>
+                <p>{t('site.pathPage.packages.text')}</p>
                 <span className="more">
-                  Compare packages
+                  {t('site.pathPage.packages.more')}
                   <span className="orb" aria-hidden="true">
                     <ArrowRight size={16} />
                   </span>
@@ -173,15 +186,15 @@ function PathPage({ audience }) {
         <div className="wrap">
           <img src={markWhite} alt="" aria-hidden="true" />
           <h2>
-            Questions before you <em>begin</em>?
+            {tr('site.pathPage.close.title', { em: <em>{t('site.pathPage.close.titleEm')}</em> })}
           </h2>
-          <p>Tell us what you are trying to learn and we will point you to the right start.</p>
+          <p>{t('site.pathPage.close.text')}</p>
           <div className="actions">
             <Link className="btn btn--light" to="/contact">
-              Ask us<span className="arw">&rarr;</span>
+              {t('site.pathPage.close.ask')}<span className="arw">&rarr;</span>
             </Link>
             <Link className="btn btn--outline-light" to="/courses">
-              Browse courses
+              {t('site.cta.browseCourses')}
             </Link>
           </div>
         </div>

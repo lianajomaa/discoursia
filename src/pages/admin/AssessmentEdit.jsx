@@ -7,12 +7,15 @@ import { ExternalLink } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { must, useAdminQuery } from '../../lib/admin'
-import { loadCourseTree, treePrefix } from '../../lib/adminCourse'
+import { hasAr, loadCourseTree, treePrefix } from '../../lib/adminCourse'
 import { useCatalog } from '../../context/CatalogContext'
+import { useT } from '../../i18n/index.jsx'
+import { ArabicPending } from '../../components/admin/BilingualField'
 import QuizEditor, { QuizSection } from '../../components/admin/QuizEditor'
 import { AdminPage, Empty, Query, useAdmin, useSave } from '../../components/admin/AdminUI'
 
 function AssessmentEdit() {
+  const { t } = useT()
   const { courseId } = useParams()
   const catalog = useCatalog()
   const { confirm } = useAdmin()
@@ -20,12 +23,12 @@ function AssessmentEdit() {
   const query = useAdminQuery(`assessment:${courseId}`, () => loadCourseTree(courseId))
 
   return (
-    <Query query={query} label="Loading…">
+    <Query query={query} label={t('common.loading')}>
       {(tree) => {
         if (!tree.course) {
           return (
-            <AdminPage title="Course not found" back={{ to: '/admin/courses', label: 'Courses' }}>
-              <Empty>This course no longer exists.</Empty>
+            <AdminPage title={t('ac.page.courseNotFound')} back={{ to: '/admin/courses', label: t('ac.list.title') }}>
+              <Empty>{t('ac.page.courseGone')}</Empty>
             </AdminPage>
           )
         }
@@ -49,13 +52,13 @@ function AssessmentEdit() {
             )
             query.setData((t) => ({ ...t, quizzes: [...t.quizzes, row] }))
             catalog.reload()
-          }, 'Final assessment added. Now add its questions.')
+          }, t('ac.final.added'))
 
         const remove = async () => {
           const ok = await confirm({
-            title: 'Delete the final assessment?',
-            body: "All its questions and students' results are deleted. After this, finishing every lesson is enough for the certificate. This cannot be undone.",
-            action: 'Delete assessment',
+            title: t('ac.final.deleteTitle'),
+            body: t('ac.final.deleteBody'),
+            action: t('ac.final.delete'),
             typeToConfirm: 'DELETE',
           })
           if (!ok) return
@@ -63,25 +66,28 @@ function AssessmentEdit() {
             must(await supabase.from('quizzes').delete().eq('id', quiz.id).select('id').single())
             query.setData((t) => ({ ...t, quizzes: t.quizzes.filter((q) => q.id !== quiz.id) }))
             catalog.reload()
-          }, 'Final assessment deleted.')
+          }, t('ac.final.deleted'))
         }
 
         return (
           <AdminPage
-            title="Final assessment"
+            title={t('ac.final.title')}
             lead={course.title}
             back={{ to: `/admin/courses/${course.id}`, label: course.title }}
             actions={
               quiz ? (
                 <a className="btn btn--ghost btn--sm" href={`/courses/${course.slug}/assessment`} target="_blank" rel="noreferrer">
-                  Preview as student <ExternalLink size={14} aria-hidden="true" />
+                  {t('ac.previewStudent')} <ExternalLink size={14} aria-hidden="true" />
                 </a>
               ) : null
             }
           >
+            <ArabicPending show={!hasAr(course)} />
+
             <QuizSection
-              title="Final assessment"
-              lead="Students must pass it to earn the certificate. They see the correct answers only once they pass."
+              title={t('ac.final.title')}
+              lead={t('ac.final.lead')}
+              addLabel={t('ac.final.addShort')}
               quiz={quiz}
               onCreate={create}
               creating={busy}

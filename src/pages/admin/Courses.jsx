@@ -9,6 +9,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { must, slugify, swapOrder, useAdminQuery } from '../../lib/admin'
 import { useCatalog } from '../../context/CatalogContext'
+import { useT } from '../../i18n/index.jsx'
 import {
   AdminPage,
   Card,
@@ -38,6 +39,7 @@ async function loadCourses() {
 }
 
 function NewCourse({ onCancel }) {
+  const { t } = useT()
   const navigate = useNavigate()
   const [run, busy] = useSave()
   const [title, setTitle] = useState('')
@@ -63,17 +65,17 @@ function NewCourse({ onCancel }) {
           .select('id')
           .single()
       )
-    }, 'Course created as a draft.')
+    }, t('ac.list.created'))
     if (done) navigate(`/admin/courses/${created.id}`)
   }
 
   return (
-    <Card title="New course" lead="It starts as a draft: only admins can see it until you publish it.">
+    <Card title={t('ac.new.title')} lead={t('ac.new.lead')}>
       <form className="adm-form" onSubmit={create}>
-        <TextInput label="Title" value={title} onChange={setTitle} required maxLength={200} autoFocus />
+        <TextInput label={t('ac.f.title')} value={title} onChange={setTitle} required maxLength={200} autoFocus />
         <TextInput
-          label="Web address"
-          hint={`discoursia.ai/courses/${finalSlug || '…'} — lowercase letters, numbers and dashes. Cannot be changed later without breaking shared links.`}
+          label={t('ac.new.slug')}
+          hint={t('ac.new.slugHint', { slug: finalSlug || '…' })}
           value={finalSlug}
           onChange={(v) => {
             setSlugTouched(true)
@@ -83,20 +85,20 @@ function NewCourse({ onCancel }) {
           maxLength={80}
         />
         <Select
-          label="Audience"
+          label={t('ac.f.audience')}
           value={audience}
           onChange={setAudience}
           options={[
-            { value: 'students', label: 'University students' },
-            { value: 'professionals', label: 'Professionals' },
+            { value: 'students', label: t('ac.audience.students') },
+            { value: 'professionals', label: t('ac.audience.professionals') },
           ]}
         />
         <div className="adm-form-actions">
           <button type="submit" className="btn btn--solid btn--sm" disabled={busy || !title.trim() || !finalSlug}>
-            {busy ? 'Creating…' : 'Create course'}
+            {busy ? t('ac.creating') : t('ac.new.create')}
           </button>
           <button type="button" className="btn btn--ghost btn--sm" onClick={onCancel}>
-            Cancel
+            {t('common.cancel')}
           </button>
         </div>
       </form>
@@ -105,6 +107,7 @@ function NewCourse({ onCancel }) {
 }
 
 function Courses() {
+  const { t } = useT()
   const { confirm } = useAdmin()
   const catalog = useCatalog()
   const [run, busy] = useSave()
@@ -114,30 +117,30 @@ function Courses() {
   const setStatus = async (course, status) => {
     if (status === 'archived') {
       const ok = await confirm({
-        title: `Archive ${course.title}?`,
-        body: 'It disappears from the site for everyone. Students keep their certificates. You can bring it back later.',
-        action: 'Archive',
+        title: t('ac.list.archiveTitle', { title: course.title }),
+        body: t('ac.list.archiveBody'),
+        action: t('ac.list.archive'),
       })
       if (!ok) return
     }
     if (status === 'draft' && course.status === 'published') {
       const ok = await confirm({
-        title: `Unpublish ${course.title}?`,
-        body: 'It disappears from the site until you publish it again. Enrolled students lose access to it meanwhile.',
-        action: 'Unpublish',
+        title: t('ac.list.unpublishTitle', { title: course.title }),
+        body: t('ac.list.unpublishBody'),
+        action: t('ac.unpublish'),
       })
       if (!ok) return
     }
     if (status === 'published' && course.lessons.published === 0) {
       const ok = await confirm({
-        title: 'Publish a course with no published lessons?',
-        body: 'Visitors will see an empty course. Publish its lessons from the course page first, unless that is what you want.',
-        action: 'Publish anyway',
+        title: t('ac.list.emptyPublishTitle'),
+        body: t('ac.list.emptyPublishBody'),
+        action: t('ac.list.publishAnyway'),
         danger: false,
       })
       if (!ok) return
     }
-    const labels = { published: 'Published.', draft: 'Moved back to draft.', archived: 'Archived.' }
+    const labels = { published: t('ac.list.toastPublished'), draft: t('ac.list.toastDraft'), archived: t('ac.list.toastArchived') }
     const done = await run(
       async () => must(await supabase.from('courses').update({ status }).eq('id', course.id).select('id').single()),
       labels[status]
@@ -158,18 +161,18 @@ function Courses() {
           .map((c) => (c.id === a.id ? { ...c, sort_order: aValue } : c.id === b.id ? { ...c, sort_order: bValue } : c))
           .sort((x, y) => x.sort_order - y.sort_order)
       )
-    }, 'Order saved.')
+    }, t('ac.orderSaved'))
     if (done) catalog.reload()
   }
 
   return (
     <AdminPage
-      title="Courses"
-      lead="The order here is the order on the site."
+      title={t('ac.list.title')}
+      lead={t('ac.list.lead')}
       actions={
         !adding ? (
           <button type="button" className="btn btn--solid btn--sm" onClick={() => setAdding(true)}>
-            Add a course
+            {t('ac.list.add')}
           </button>
         ) : null
       }
@@ -177,10 +180,10 @@ function Courses() {
       {adding ? <NewCourse onCancel={() => setAdding(false)} /> : null}
 
       <Card>
-        <Query query={query} label="Loading courses…">
+        <Query query={query} label={t('ac.list.loading')}>
           {(list) =>
             list.length === 0 ? (
-              <Empty>No courses yet.</Empty>
+              <Empty>{t('ac.list.empty')}</Empty>
             ) : (
               <ul className="adm-rows is-plain">
                 {list.map((course, i) => (
@@ -195,8 +198,8 @@ function Courses() {
                         {course.title}
                       </Link>
                       <span>
-                        {course.audience === 'students' ? 'University students' : 'Professionals'} ·{' '}
-                        {course.lessons.published} of {course.lessons.all} lessons published · /courses/{course.slug}
+                        {course.audience === 'students' ? t('ac.audience.students') : t('ac.audience.professionals')} ·{' '}
+                        {t('ac.list.lessonsPublished', { count: course.lessons.all, published: course.lessons.published })} · /courses/{course.slug}
                       </span>
                     </span>
                     <span className="meta">
@@ -204,20 +207,20 @@ function Courses() {
                       <span className="adm-actions">
                         {course.status !== 'published' ? (
                           <button type="button" className="adm-textlink" disabled={busy} onClick={() => setStatus(course, 'published')}>
-                            Publish
+                            {t('ac.publish')}
                           </button>
                         ) : (
                           <button type="button" className="adm-textlink" disabled={busy} onClick={() => setStatus(course, 'draft')}>
-                            Unpublish
+                            {t('ac.unpublish')}
                           </button>
                         )}
                         {course.status !== 'archived' ? (
                           <button type="button" className="adm-textlink is-danger" disabled={busy} onClick={() => setStatus(course, 'archived')}>
-                            Archive
+                            {t('ac.list.archive')}
                           </button>
                         ) : null}
                         <Link to={`/admin/courses/${course.id}`} className="adm-textlink">
-                          Edit
+                          {t('ac.edit')}
                         </Link>
                       </span>
                     </span>

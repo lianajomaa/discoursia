@@ -10,6 +10,9 @@
  *   · one idea per section, said once
  *   · everything that looks clickable is, and goes to its own page
  *   · navy appears at the top and at the close, and inside one panel
+ *
+ * The words live in src/i18n/en/site.js and src/i18n/ar/site.js; the lists
+ * below hold their keys.
  */
 
 import { Fragment } from 'react'
@@ -23,111 +26,74 @@ import Explorer from '../components/academy/Explorer'
 import Reveal from '../components/academy/Reveal'
 import Rotator from '../components/academy/Rotator'
 import SectionHead from '../components/academy/SectionHead'
+import { useT } from '../i18n/index.jsx'
 
-const outcomes = [
-  'Write a research question you can actually answer.',
-  'Turn a vague prompt into one that gets usable output.',
-  'Tell a strong source from a weak one, quickly.',
-  'Present your work so people remember it.',
-]
+const outcomeKeys = ['site.home.outcome1', 'site.home.outcome2', 'site.home.outcome3', 'site.home.outcome4']
 
 const steps = [
-  { n: '01', title: 'Watch', short: 'Short video lessons' },
-  { n: '02', title: 'Practice', short: 'Hands-on activities' },
-  { n: '03', title: 'Check', short: 'Short quizzes' },
-  { n: '04', title: 'Apply', short: 'Real scenarios' },
+  { n: '01', id: 'watch' },
+  { n: '02', id: 'practice' },
+  { n: '03', id: 'check' },
+  { n: '04', id: 'apply' },
 ]
 
 const pillars = [
-  { icon: Search, title: 'Research', text: 'Ask better questions, and judge what you find.' },
-  { icon: Scale, title: 'Judgement', text: 'Know when to trust a tool — and when not to.' },
-  { icon: MessagesSquare, title: 'Communication', text: 'Say it clearly, to people and to machines.' },
+  { icon: Search, id: 'research' },
+  { icon: Scale, id: 'judgement' },
+  { icon: MessagesSquare, id: 'communication' },
 ]
 
 const disciplines = [
-  {
-    icon: Sparkles,
-    title: 'AI & Prompt Engineering',
-    text: 'Write effective prompts, structure conversations with AI, and refine outputs — so you get usable work back instead of generic text.',
-    to: '/courses/prompt-engineering',
-    cta: 'See the course',
-  },
-  {
-    icon: Search,
-    title: 'Research Skills',
-    text: 'Go from an idea to a well-structured project: research questions, literature search, source evaluation and methodology.',
-    to: '/courses/academic-research-writing',
-    cta: 'See the course',
-  },
-  {
-    icon: MessagesSquare,
-    title: 'Communication',
-    text: 'Strengthen how you write, present, collaborate and communicate in academic and professional settings.',
-    to: '/professionals',
-    cta: 'For professionals',
-  },
-  {
-    icon: Globe,
-    title: 'Digital Communication',
-    text: 'Understand how language, tone and platform shape a message in an AI-driven digital world.',
-    to: '/about',
-    cta: 'Our approach',
-  },
-  {
-    icon: Building2,
-    title: 'Corporate training',
-    text: 'Workshops built around real workplace needs — AI at work, prompt engineering, ethical AI and professional communication, for teams and institutions.',
-    to: '/contact',
-    cta: 'Talk to us',
-  },
+  { icon: Sparkles, id: 'ai', to: '/courses/prompt-engineering', ctaKey: 'site.home.disc.ctaCourse' },
+  { icon: Search, id: 'research', to: '/courses/academic-research-writing', ctaKey: 'site.home.disc.ctaCourse' },
+  { icon: MessagesSquare, id: 'communication', to: '/professionals', ctaKey: 'site.home.disc.ctaProfessionals' },
+  { icon: Globe, id: 'digital', to: '/about', ctaKey: 'site.home.disc.ctaApproach' },
+  { icon: Building2, id: 'corporate', to: '/contact', ctaKey: 'site.cta.talk' },
 ]
 
 const audiences = [
-  {
-    icon: GraduationCap,
-    tag: 'University students',
-    title: 'Feel confident in your own work.',
-    text: 'Research assignments, presentations, AI tools and academic projects — skills you can use this semester.',
-    to: '/students',
-    cta: 'Explore student learning',
-  },
-  {
-    icon: Briefcase,
-    tag: 'Professionals',
-    title: 'Stay ahead at work.',
-    text: 'Better workplace communication, sharper AI use, stronger research and digital skills.',
-    to: '/professionals',
-    cta: 'Explore professional learning',
-  },
+  { icon: GraduationCap, id: 'students', to: '/students' },
+  { icon: Briefcase, id: 'professionals', to: '/professionals' },
 ]
 
-const ticker = [
-  'Prompt engineering', 'Research questions', 'Source evaluation', 'AI at work',
-  'Academic writing', 'Presentation skills', 'Literature search',
-  'Workplace communication', 'Responsible AI',
+const tickerKeys = [
+  'site.home.ticker1', 'site.home.ticker2', 'site.home.ticker3', 'site.home.ticker4',
+  'site.home.ticker5', 'site.home.ticker6', 'site.home.ticker7',
+  'site.home.ticker8', 'site.home.ticker9',
 ]
 
 function Home() {
+  const { t, tr } = useT()
+  const outcomes = outcomeKeys.map((key) => t(key))
+  const ticker = tickerKeys.map((key) => t(key))
+  const explorerItems = disciplines.map((d) => ({
+    icon: d.icon,
+    title: t(`site.home.disc.${d.id}.title`),
+    text: t(`site.home.disc.${d.id}.text`),
+    to: d.to,
+    cta: t(d.ctaKey),
+  }))
+
   return (
     <>
       {/* ---------------- HERO ---------------- */}
       <section className="hero">
         <div className="glow" aria-hidden="true" />
         <div className="wrap">
-          <div className="kicker rise d1">AI · Research · Digital communication</div>
+          <div className="kicker rise d1">{t('site.home.hero.kicker')}</div>
 
           {/* three spans: one line on a desktop, one sentence per line on a phone */}
           <h1>
-            <span>Learn smarter.</span>{' '}
+            <span>{t('site.home.hero.line1')}</span>{' '}
             <span>
-              <em>Communicate better.</em>
+              <em>{t('site.home.hero.line2')}</em>
             </span>{' '}
-            <span>Work with AI.</span>
+            <span>{t('site.home.hero.line3')}</span>
           </h1>
 
-          <p className="tagline rise d3">From research to real insights</p>
+          <p className="tagline rise d3">{t('site.home.hero.tagline')}</p>
           <p className="tagsub rise d3">
-            Discoursia.ai bridges the gap between research and business.
+            {t('site.home.hero.tagsub')}
           </p>
 
           <div className="rise d4">
@@ -136,10 +102,10 @@ function Home() {
 
           <div className="actions rise d4">
             <Link className="btn btn--light" to="/courses">
-              Explore courses<span className="arw">&rarr;</span>
+              {t('site.home.hero.explore')}<span className="arw">&rarr;</span>
             </Link>
             <Link className="btn btn--outline-light" to="/packages">
-              See packages
+              {t('site.cta.seePackages')}
             </Link>
           </div>
         </div>
@@ -155,9 +121,9 @@ function Home() {
       </div>
 
       {/* ---------------- HOW EVERY COURSE WORKS ---------------- */}
-      <Link className="how" to="/courses" aria-label="How every course works — see the courses">
+      <Link className="how" to="/courses" aria-label={t('site.home.how.aria')}>
         <div className="wrap">
-          <div className="how-lb">How every course works</div>
+          <div className="how-lb">{t('site.home.how.label')}</div>
           <div className="how-steps">
             {/* kept flat (a Fragment, no wrapper): the reveal order is driven by
                 each node's position among its siblings */}
@@ -166,8 +132,8 @@ function Home() {
                 <div className="hs">
                   <span className="dot">{step.n}</span>
                   <div className="tx">
-                    <h4>{step.title}</h4>
-                    <p>{step.short}</p>
+                    <h4>{t(`site.home.step.${step.id}`)}</h4>
+                    <p>{t(`site.home.step.${step.id}Short`)}</p>
                   </div>
                 </div>
                 <span className={`hl l${i + 1}`} aria-hidden="true" />
@@ -178,8 +144,8 @@ function Home() {
                 <Check size={15} aria-hidden="true" />
               </span>
               <div className="tx">
-                <h4>Certificate of Completion</h4>
-                <p>Once all four are done</p>
+                <h4>{t('site.home.how.cert')}</h4>
+                <p>{t('site.home.how.certShort')}</p>
               </div>
             </div>
           </div>
@@ -191,16 +157,16 @@ function Home() {
         <div className="wrap">
           <SectionHead
             no="01"
-            label="The idea"
+            label={t('site.idea.label')}
             to="/about"
-            go="About us"
-            title={<>Most people were never taught how to use AI <em>well</em>.</>}
-            lead="We teach the skills underneath it — research, judgement and clear communication — so technology makes your work better, not just faster."
+            go={t('site.home.idea.go')}
+            title={tr('site.idea.title', { em: <em>{t('site.idea.titleEm')}</em> })}
+            lead={t('site.idea.lead')}
           />
 
           <div className="pillars">
             {pillars.map((pillar, i) => (
-              <Reveal key={pillar.title} delay={i * 90} className="fill">
+              <Reveal key={pillar.id} delay={i * 90} className="fill">
                 <Link to="/about" className="xcard pillar">
                   <div className="top">
                     <span className="ic">
@@ -210,8 +176,8 @@ function Home() {
                       <ArrowUpRight size={16} />
                     </span>
                   </div>
-                  <h3>{pillar.title}</h3>
-                  <p>{pillar.text}</p>
+                  <h3>{t(`site.pillar.${pillar.id}.title`)}</h3>
+                  <p>{t(`site.pillar.${pillar.id}.text`)}</p>
                 </Link>
               </Reveal>
             ))}
@@ -224,15 +190,15 @@ function Home() {
         <div className="wrap">
           <SectionHead
             no="02"
-            label="Disciplines"
+            label={t('site.home.disc.label')}
             to="/courses"
-            go="All courses"
-            title={<>Four disciplines, <em>one</em> way of thinking.</>}
-            lead="See what each one covers, then go straight to it."
+            go={t('site.home.disc.go')}
+            title={tr('site.home.disc.heading', { em: <em>{t('site.home.disc.headingEm')}</em> })}
+            lead={t('site.home.disc.lead')}
           />
 
           <Reveal>
-            <Explorer items={disciplines} />
+            <Explorer items={explorerItems} />
           </Reveal>
         </div>
       </section>
@@ -242,25 +208,25 @@ function Home() {
         <div className="wrap">
           <SectionHead
             no="03"
-            label="Who it is for"
-            title={<>Built for where you are <em>now</em>.</>}
-            lead="Two paths. Same standard of teaching, different starting point."
+            label={t('site.home.who.label')}
+            title={tr('site.home.who.title', { em: <em>{t('site.home.who.titleEm')}</em> })}
+            lead={t('site.home.who.lead')}
           />
 
           <div className="aud">
             {audiences.map((audience, i) => (
-              <Reveal key={audience.tag} delay={i * 110} className="fill">
+              <Reveal key={audience.id} delay={i * 110} className="fill">
                 <Link to={audience.to}>
                   <div className="top">
-                    <span className="tag">{audience.tag}</span>
+                    <span className="tag">{t(`site.audience.${audience.id}`)}</span>
                     <span className="ic">
                       <audience.icon size={21} aria-hidden="true" />
                     </span>
                   </div>
-                  <h3>{audience.title}</h3>
-                  <p>{audience.text}</p>
+                  <h3>{t(`site.aud.${audience.id}.title`)}</h3>
+                  <p>{t(`site.aud.${audience.id}.text`)}</p>
                   <span className="more">
-                    {audience.cta}
+                    {t(`site.aud.${audience.id}.cta`)}
                     <span className="orb" aria-hidden="true">
                       <ArrowRight size={16} />
                     </span>
@@ -278,14 +244,13 @@ function Home() {
           <Reveal className="quote">
             <span className="mark" aria-hidden="true">&ldquo;</span>
             <blockquote>
-              We teach you how to think <em>with</em> the tools.
+              {tr('site.home.quote.text', { em: <em>{t('site.home.quote.em')}</em> })}
             </blockquote>
             <p className="sub">
-              Technology changes quickly; judgement lasts. AI should support human thinking,
-              not replace it — and that belief shapes every course we build.
+              {t('site.home.quote.sub')}
             </p>
             <Link className="link" to="/about">
-              Our thinking
+              {t('site.home.quote.link')}
               <span className="orb" aria-hidden="true">
                 <ArrowRight size={16} />
               </span>
@@ -300,15 +265,15 @@ function Home() {
         <div className="wrap">
           <img src={markWhite} alt="" aria-hidden="true" />
           <h2>
-            Ready to learn <em>differently</em>?
+            {tr('site.home.close.title', { em: <em>{t('site.home.close.titleEm')}</em> })}
           </h2>
-          <p>Explore the courses and find the skills you need for your next step.</p>
+          <p>{t('site.home.close.text')}</p>
           <div className="actions">
             <Link className="btn btn--light" to="/courses">
-              Start exploring<span className="arw">&rarr;</span>
+              {t('site.home.close.start')}<span className="arw">&rarr;</span>
             </Link>
             <Link className="btn btn--outline-light" to="/contact">
-              Talk to us
+              {t('site.cta.talk')}
             </Link>
           </div>
         </div>

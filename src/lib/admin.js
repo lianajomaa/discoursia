@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
+import { currentLang, formatDate, translate } from '../i18n/core'
 
 /* ------------------------------------------------------------------ *
  * Loading
@@ -61,47 +62,39 @@ export function must({ data, error }) {
  * Errors in plain words
  * ------------------------------------------------------------------ */
 
+// database error code -> dictionary key (src/i18n/*/admin.js)
 const FUNCTION_ERRORS = {
-  admin_only: 'Only admins can do this. Sign out and in again if you were just made an admin.',
-  last_admin: 'This is the last admin. Make someone else an admin first.',
-  user_not_found: 'That account no longer exists.',
-  plan_not_found: 'That package no longer exists.',
-  end_date_in_past: 'The end date must be in the future.',
-  subscription_not_active: 'That plan has already ended.',
-  course_not_found: 'That course no longer exists.',
-  invalid_role: 'That role is not allowed.',
+  admin_only: 'admin.err.adminOnly',
+  last_admin: 'admin.err.lastAdmin',
+  user_not_found: 'admin.err.userNotFound',
+  plan_not_found: 'admin.err.planNotFound',
+  end_date_in_past: 'admin.err.endDateInPast',
+  subscription_not_active: 'admin.err.subscriptionNotActive',
+  course_not_found: 'admin.err.courseNotFound',
+  invalid_role: 'admin.err.invalidRole',
+}
+
+const CODE_ERRORS = {
+  23505: 'admin.err.duplicate',
+  23503: 'admin.err.inUse',
+  23514: 'admin.err.notAllowed',
+  '22P02': 'admin.err.format',
+  22023: 'admin.err.format',
+  42501: 'admin.err.refused',
+  PGRST116: 'admin.err.gone',
 }
 
 export function errorText(error) {
   if (!error) return ''
+  const say = (key, vars) => translate(currentLang(), key, vars)
   const message = String(error.message || error)
   const fn = Object.keys(FUNCTION_ERRORS).find((code) => message.includes(code))
-  if (fn) return FUNCTION_ERRORS[fn]
-  if (/failed to fetch|network|load failed/i.test(message)) {
-    return 'Could not reach the server. Check the connection and try again.'
-  }
-  switch (error.code) {
-    case '23505':
-      return 'That is already used. Choose a different name or key.'
-    case '23503':
-      return 'This is still in use (for example students are enrolled), so it cannot be deleted. Archive it instead.'
-    case '23514':
-      return 'One of the values is not allowed: it may be too long, empty, or in the wrong format.'
-    case '22P02':
-    case '22023':
-      return 'One of the values is in the wrong format.'
-    case '42501':
-      return 'The database refused this. Your account may no longer be an admin.'
-    case 'PGRST116':
-      return 'That item no longer exists. Reload the page.'
-    default:
-      break
-  }
-  if (/payload too large|exceeded the maximum allowed size/i.test(message)) {
-    return 'That file is too large.'
-  }
-  if (/mime type|invalid.*type/i.test(message)) return 'That type of file is not allowed.'
-  return `Something went wrong: ${message}`
+  if (fn) return say(FUNCTION_ERRORS[fn])
+  if (/failed to fetch|network|load failed/i.test(message)) return say('admin.err.network')
+  if (error.code && Object.hasOwn(CODE_ERRORS, error.code)) return say(CODE_ERRORS[error.code])
+  if (/payload too large|exceeded the maximum allowed size/i.test(message)) return say('admin.err.tooLarge')
+  if (/mime type|invalid.*type/i.test(message)) return say('admin.err.fileType')
+  return say('admin.err.other', { message })
 }
 
 /* ------------------------------------------------------------------ *
@@ -147,12 +140,13 @@ export function slugify(text) {
  * Small formatting helpers
  * ------------------------------------------------------------------ */
 
-export const shortDate = (iso) =>
-  iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
+// Both follow the chosen language (Western digits, Kuwait time).
+export const shortDate = (iso) => (iso ? formatDate(iso, 'short') : '—')
 
 export const dateTime = (iso) =>
   iso
-    ? new Date(iso).toLocaleString('en-GB', {
+    ? new Date(iso).toLocaleString(currentLang() === 'ar' ? 'ar-KW-u-nu-latn' : 'en-GB', {
+        timeZone: 'Asia/Kuwait',
         day: 'numeric',
         month: 'short',
         year: 'numeric',

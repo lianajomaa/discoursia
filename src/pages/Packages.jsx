@@ -8,6 +8,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Award, Building2, ShieldCheck } from 'lucide-react'
 import { useCatalog } from '../context/CatalogContext'
+import { useT } from '../i18n/index.jsx'
 import PageHead from '../components/academy/PageHead'
 import Reveal from '../components/academy/Reveal'
 import SectionHead from '../components/academy/SectionHead'
@@ -16,41 +17,40 @@ import Tier from '../components/academy/Tier'
 const notes = [
   {
     icon: ShieldCheck,
-    title: 'Start free, upgrade later',
-    text: 'The free package gives you selected lessons and previews, so you can see how a course works before paying for anything.',
+    key: 'info.packages.note.free',
     to: '/checkout/free',
   },
   {
     icon: Award,
-    title: 'Certificates',
-    text: 'Paid packages include a Certificate of Completion once you finish all lessons and pass the final assessment.',
+    key: 'info.packages.note.cert',
     to: '/courses',
   },
   {
     icon: Building2,
-    title: 'Teams and universities',
-    text: 'Organisations are quoted rather than charged per seat. Tell us your team size and what you need.',
+    key: 'info.packages.note.teams',
     to: '/contact',
   },
 ]
 
 function Packages() {
   const { plans, institutions } = useCatalog()
+  const { t, tr } = useT()
+  const em = (key) => ({ em: <em>{t(key)}</em> })
   return (
     <>
       <PageHead
-        eyebrow="Packages"
-        title={<>Choose your <em>package</em>.</>}
-        lead="Start free, or unlock full access to every course, worksheet and certificate."
+        eyebrow={t('info.packages.eyebrow')}
+        title={<>{tr('info.packages.title', em('info.packages.titleEm'))}</>}
+        lead={t('info.packages.lead')}
       />
 
       <section className="band band--surface">
         <div className="wrap">
           <SectionHead
             no="01"
-            label="The packages"
-            title={<>Four ways <em>in</em>.</>}
-            lead="Every paid package includes the certificate. No trial that quietly becomes a subscription."
+            label={t('info.packages.s1.label')}
+            title={<>{tr('info.packages.s1.title', em('info.packages.s1.titleEm'))}</>}
+            lead={t('info.packages.s1.lead')}
           />
 
           <div className="tiers">
@@ -78,14 +78,14 @@ function Packages() {
         <div className="wrap">
           <SectionHead
             no="02"
-            label="Before you choose"
-            title={<>Good to <em>know</em>.</>}
-            lead="The three questions people ask most before paying."
+            label={t('info.packages.s2.label')}
+            title={<>{tr('info.packages.s2.title', em('info.packages.s2.titleEm'))}</>}
+            lead={t('info.packages.s2.lead')}
           />
 
           <div className="pillars">
             {notes.map((note, i) => (
-              <Reveal key={note.title} delay={i * 90} className="fill">
+              <Reveal key={note.key} delay={i * 90} className="fill">
                 <Link to={note.to} className="xcard pillar">
                   <div className="top">
                     <span className="ic">
@@ -95,8 +95,8 @@ function Packages() {
                       <ArrowUpRight size={16} />
                     </span>
                   </div>
-                  <h3>{note.title}</h3>
-                  <p>{note.text}</p>
+                  <h3>{t(`${note.key}.title`)}</h3>
+                  <p>{t(`${note.key}.text`)}</p>
                 </Link>
               </Reveal>
             ))}

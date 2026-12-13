@@ -13,8 +13,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
+import { useT } from '../../i18n/index.jsx'
 
-function Explorer({ items, kicker = 'Discipline' }) {
+function Explorer({ items, kicker }) {
+  const { t } = useT()
   const [active, setActive] = useState(0)
   const current = items[active]
   const Icon = current.icon
@@ -47,7 +49,7 @@ function Explorer({ items, kicker = 'Discipline' }) {
               <Icon size={23} aria-hidden="true" />
             </span>
             <span className="k">
-              {kicker} {String(active + 1).padStart(2, '0')}
+              {kicker ?? t('site.explorer.kicker')} {String(active + 1).padStart(2, '0')}
             </span>
             <h3>{current.title}</h3>
             <p>{current.text}</p>
@@ -72,7 +74,7 @@ function Explorer({ items, kicker = 'Discipline' }) {
               {item.text}
               <br />
               <Link to={item.to}>
-                {item.cta} <span aria-hidden="true">&rarr;</span>
+                {item.cta} <span className="arw" aria-hidden="true">&rarr;</span>
               </Link>
             </div>
           </details>

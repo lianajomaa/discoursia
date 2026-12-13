@@ -2,6 +2,8 @@
  * ALL COURSES  —  /courses
  *
  * One numbered section per audience, then a glimpse of the packages.
+ * A path's label and title come from site settings in English; in Arabic
+ * from the dictionary (site.path.<id>.<field>), falling back to the settings.
  */
 
 import { Link } from 'react-router-dom'
@@ -11,24 +13,33 @@ import PageHead from '../components/academy/PageHead'
 import Reveal from '../components/academy/Reveal'
 import SectionHead from '../components/academy/SectionHead'
 import Tier from '../components/academy/Tier'
+import { useT } from '../i18n/index.jsx'
 
-const leads = {
-  students: 'Foundations for research, writing and presenting — the work a degree actually asks for.',
-  professionals: 'Skills that pay back the same week: clearer prompts, better outputs, sharper communication.',
+const leadKeys = {
+  students: 'site.courses.lead.students',
+  professionals: 'site.courses.lead.professionals',
 }
 
 function CoursesIndex() {
   const { courses, paths, plans } = useCatalog()
+  const { t, tr, isAr } = useT()
   const groups = paths
     .map((path) => ({ path, list: courses.filter((course) => course.audience === path.id) }))
     .filter((group) => group.list.length > 0)
 
+  const pathText = (path, field) => {
+    if (!isAr) return path[field]
+    const key = `site.path.${path.id}.${field}`
+    const text = t(key)
+    return text === key ? path[field] : text
+  }
+
   return (
     <>
       <PageHead
-        eyebrow="Courses"
-        title={<>Two courses. Both finishable in an <em>afternoon</em>.</>}
-        lead="Short lessons, real exercises, and a Certificate of Completion at the end of each."
+        eyebrow={t('site.nav.courses')}
+        title={tr('site.courses.title', { em: <em>{t('site.courses.titleEm')}</em> })}
+        lead={t('site.courses.lead')}
       />
 
       {groups.map(({ path, list }, index) => (
@@ -39,11 +50,11 @@ function CoursesIndex() {
           <div className="wrap">
             <SectionHead
               no={String(index + 1).padStart(2, '0')}
-              label={path.label}
+              label={pathText(path, 'label')}
               to={`/${path.id}`}
-              go="This path"
-              title={path.heroTitle}
-              lead={leads[path.id]}
+              go={t('site.courses.go')}
+              title={pathText(path, 'heroTitle')}
+              lead={leadKeys[path.id] ? t(leadKeys[path.id]) : undefined}
             />
 
             <div className="courses">
@@ -61,11 +72,11 @@ function CoursesIndex() {
         <div className="wrap">
           <SectionHead
             no={String(groups.length + 1).padStart(2, '0')}
-            label="Access"
+            label={t('site.courses.access.label')}
             to="/packages"
-            go="Compare all"
-            title={<>One course, or <em>everything</em>.</>}
-            lead="Start free, take a single course, or open the whole library."
+            go={t('site.courses.access.go')}
+            title={tr('site.courses.access.title', { em: <em>{t('site.courses.access.titleEm')}</em> })}
+            lead={t('site.courses.access.lead')}
           />
 
           <div className="tiers">
@@ -75,9 +86,9 @@ function CoursesIndex() {
           </div>
 
           <Reveal className="tiers-foot">
-            <p>Universities and organisations are priced separately.</p>
+            <p>{t('site.courses.access.b2b')}</p>
             <Link className="btn btn--solid" to="/packages">
-              Compare all packages<span className="arw">&rarr;</span>
+              {t('site.courses.access.compare')}<span className="arw">&rarr;</span>
             </Link>
           </Reveal>
         </div>

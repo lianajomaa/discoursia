@@ -7,6 +7,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useInView } from '../../lib/useInView'
+import { useT } from '../../i18n/index.jsx'
+
+/*
+ * In Arabic, time runs right to left: the line chart and sparkline work out
+ * every x position as usual, then mirror it (x' = width - x) just before
+ * drawing. Bars and the donut are mirrored by the stylesheet.
+ */
 
 /* Measures a box's width so charts draw at real pixels (text stays readable). */
 function useWidth(fallback) {
@@ -26,17 +33,20 @@ function useWidth(fallback) {
 export function Sparkline({ values = [], label }) {
   const [ref, seen] = useInView(0.2)
   const [box, w] = useWidth(160)
+  const { isAr } = useT()
   const h = 34
   const max = Math.max(1, ...values)
   const step = values.length > 1 ? w / (values.length - 1) : w
-  const pts = values.map((v, i) => [i * step, h - 3 - (v / max) * (h - 6)])
+  const pts = values.map((v, i) => [isAr ? w - i * step : i * step, h - 3 - (v / max) * (h - 6)])
   const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
+  const firstX = pts[0]?.[0] ?? 0
+  const lastX = pts[pts.length - 1]?.[0] ?? w
   return (
     <div ref={box} className="an-spark-box">
     <svg ref={ref} className={`an-spark${seen ? ' is-in' : ''}`} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>
       {values.length > 1 ? (
         <>
-          <path className="an-spark-fill" d={`${line} L${w},${h} L0,${h} Z`} />
+          <path className="an-spark-fill" d={`${line} L${lastX.toFixed(1)},${h} L${firstX.toFixed(1)},${h} Z`} />
           <path className="an-spark-line" d={line} pathLength="1" />
         </>
       ) : null}
@@ -50,16 +60,21 @@ export function LineChart({ points, formatLabel, formatTip, emptyText, tableCapt
   const [ref, seen] = useInView(0.25)
   const [hover, setHover] = useState(null)
   const [box, W] = useWidth(640)
+  const { isAr, num } = useT()
   const total = points.reduce((n, p) => n + p.value, 0)
   const H = W > 560 ? 330 : 240
+  // in Arabic the mirroring below moves this padding: the axis numbers sit on the right
   const pad = { top: 16, right: 12, bottom: 30, left: 32 }
   const innerW = W - pad.left - pad.right
   const innerH = H - pad.top - pad.bottom
   const top = Math.max(4, Math.ceil(Math.max(...points.map((p) => p.value), 0) / 4) * 4)
+  // x: position in reading order from the left (used for the tooltip); X: where it is drawn
   const x = (i) => pad.left + (points.length > 1 ? (i * innerW) / (points.length - 1) : innerW / 2)
+  const mirror = (px) => (isAr ? W - px : px)
+  const X = (i) => mirror(x(i))
   const y = (v) => pad.top + innerH - (v / top) * innerH
-  const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')
-  const area = `${line} L${x(points.length - 1)},${pad.top + innerH} L${x(0)},${pad.top + innerH} Z`
+  const line = points.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')
+  const area = `${line} L${X(points.length - 1)},${pad.top + innerH} L${X(0)},${pad.top + innerH} Z`
   const ticks = [0, top / 4, top / 2, (3 * top) / 4, top]
 
   return (
@@ -76,15 +91,20 @@ export function LineChart({ points, formatLabel, formatTip, emptyText, tableCapt
       >
         {ticks.map((t) => (
           <g key={t}>
-            <line className="an-grid" x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} />
-            <text className="an-axis" x={pad.left - 8} y={y(t) + 4} textAnchor="end">
+            <line className="an-grid" x1={mirror(pad.left)} x2={mirror(W - pad.right)} y1={y(t)} y2={y(t)} />
+            <text
+              className="an-axis"
+              x={isAr ? W - pad.left + 8 : pad.left - 8}
+              y={y(t) + 4}
+              textAnchor={isAr ? 'start' : 'end'}
+            >
               {t}
             </text>
           </g>
         ))}
         {points.map((p, i) =>
           i % (W < 520 ? 3 : 2) === 0 || i === points.length - 1 ? (
-            <text key={p.key} className="an-axis" x={x(i)} y={H - 8} textAnchor="middle">
+            <text key={p.key} className="an-axis" x={X(i)} y={H - 8} textAnchor="middle">
               {formatLabel(p)}
             </text>
           ) : null
@@ -92,16 +112,16 @@ export function LineChart({ points, formatLabel, formatTip, emptyText, tableCapt
         <path className="an-area" d={area} />
         <path className="an-path" d={line} pathLength="1" />
         {hover !== null ? (
-          <line className="an-cross" x1={x(hover)} x2={x(hover)} y1={pad.top} y2={pad.top + innerH} />
+          <line className="an-cross" x1={X(hover)} x2={X(hover)} y1={pad.top} y2={pad.top + innerH} />
         ) : null}
         {points.map((p, i) => (
-          <circle key={p.key} className={`an-dot${hover === i ? ' is-on' : ''}`} cx={x(i)} cy={y(p.value)} r={hover === i ? 5 : 3} />
+          <circle key={p.key} className={`an-dot${hover === i ? ' is-on' : ''}`} cx={X(i)} cy={y(p.value)} r={hover === i ? 5 : 3} />
         ))}
         {points.map((p, i) => (
           <rect
             key={p.key}
             className="an-hit"
-            x={x(i) - innerW / points.length / 2}
+            x={X(i) - innerW / points.length / 2}
             y={pad.top}
             width={innerW / points.length}
             height={innerH}
@@ -110,6 +130,9 @@ export function LineChart({ points, formatLabel, formatTip, emptyText, tableCapt
         ))}
       </svg>
       {hover !== null ? (
+        // insetInlineStart counts from the right in Arabic, where the drawn point
+        // sits W - X = x from the right: so the un-mirrored x is correct in both
+        // languages (the stylesheet shifts the tip by +50% in right-to-left).
         <div
           className="an-tip"
           style={{ insetInlineStart: `${(x(hover) / W) * 100}%`, top: `${(y(points[hover].value) / H) * 100}%` }}
@@ -125,7 +148,7 @@ export function LineChart({ points, formatLabel, formatTip, emptyText, tableCapt
           {points.map((p) => (
             <tr key={p.key}>
               <th scope="row">{formatLabel(p)}</th>
-              <td>{p.value}</td>
+              <td>{num(p.value)}</td>
             </tr>
           ))}
         </tbody>
@@ -137,6 +160,7 @@ export function LineChart({ points, formatLabel, formatTip, emptyText, tableCapt
 /* ---------------- donut ---------------- */
 export function Donut({ slices, totalLabel, emptyText, formatPercent }) {
   const [ref, seen] = useInView(0.3)
+  const { num } = useT()
   const total = slices.reduce((n, s) => n + s.value, 0)
   const r = 70
   const c = 2 * Math.PI * r
@@ -169,7 +193,7 @@ export function Donut({ slices, totalLabel, emptyText, formatPercent }) {
             : null}
         </svg>
         <div className="an-donut-mid">
-          <strong>{total}</strong>
+          <strong>{num(total)}</strong>
           <span>{totalLabel}</span>
         </div>
       </div>
@@ -180,7 +204,7 @@ export function Donut({ slices, totalLabel, emptyText, formatPercent }) {
               <span className="sw" style={{ background: s.color }} aria-hidden="true" />
               <span className="nm">{s.label}</span>
               <span className="ct">
-                {s.value} <em>{formatPercent(total ? Math.round((s.value / total) * 100) : 0)}</em>
+                {num(s.value)} <em>{formatPercent(total ? Math.round((s.value / total) * 100) : 0)}</em>
               </span>
             </li>
           ))}
@@ -195,6 +219,7 @@ export function Donut({ slices, totalLabel, emptyText, formatPercent }) {
 /* ---------------- horizontal bars ---------------- */
 export function Bars({ rows, max, emptyText }) {
   const [ref, seen] = useInView(0.25)
+  const { num } = useT()
   const top = max ?? Math.max(1, ...rows.map((r) => r.value))
   if (!rows.length) return <p className="an-chart-empty is-static">{emptyText}</p>
   return (
@@ -204,7 +229,7 @@ export function Bars({ rows, max, emptyText }) {
           <div className="an-bar-head">
             <span className="nm">{row.label}</span>
             <span className="ct">
-              {row.value}
+              {num(row.value)}
               {row.note ? <em>{row.note}</em> : null}
             </span>
           </div>

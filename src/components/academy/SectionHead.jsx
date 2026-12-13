@@ -20,8 +20,10 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import Reveal from './Reveal'
+import { useT } from '../../i18n/index.jsx'
 
-function SectionHead({ no, label, title, lead, to, go = 'View page', children }) {
+function SectionHead({ no, label, title, lead, to, go, children }) {
+  const { t } = useT()
   return (
     <Reveal>
       <div className={to ? 'sec sec--link' : 'sec'}>
@@ -31,7 +33,7 @@ function SectionHead({ no, label, title, lead, to, go = 'View page', children })
           <span className="lb">{label}</span>
           {to ? (
             <span className="goto" aria-hidden="true">
-              {go}
+              {go ?? t('site.sectionHead.go')}
               <span className="orb">
                 <ArrowRight size={14} />
               </span>

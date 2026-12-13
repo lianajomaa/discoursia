@@ -6,16 +6,22 @@ import App from './App.jsx'
 import { ProgressProvider } from './context/ProgressContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { CatalogProvider } from './context/CatalogContext.jsx'
+import { LanguageProvider } from './i18n/index.jsx'
+import LanguageKeyed from './i18n/LanguageKeyed.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <CatalogProvider>
-          <ProgressProvider>
-            <App />
-          </ProgressProvider>
-        </CatalogProvider>
+        <LanguageProvider>
+          <CatalogProvider>
+            <ProgressProvider>
+              <LanguageKeyed>
+                <App />
+              </LanguageKeyed>
+            </ProgressProvider>
+          </CatalogProvider>
+        </LanguageProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

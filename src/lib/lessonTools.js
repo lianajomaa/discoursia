@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { getLessons } from './courseHelpers'
+import { currentLang, formatDate, translate } from '../i18n/core'
 
 /** Counts a lesson open (at most once per 10 minutes, decided by the database). */
 export async function recordLessonView(lessonDbId) {
@@ -138,16 +139,24 @@ export async function downloadCourseNotes(course, userId) {
   const byLesson = new Map((data || []).filter((n) => n.body.trim()).map((n) => [n.lesson_id, n]))
   if (byLesson.size === 0) return 0
 
+  // headings and the date follow the language on screen
+  const lang = currentLang()
   const lines = [
-    `My notes: ${course.title}`,
-    `Discoursia.ai · downloaded ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`,
+    translate(lang, 'learn.file.title', { course: course.title }),
+    translate(lang, 'learn.file.downloaded', { date: formatDate(new Date(), 'long', lang) }),
     '',
   ]
   lessons.forEach((lesson, index) => {
     const note = byLesson.get(lesson.dbId)
     if (!note) return
     const moduleNumber = course.modules.findIndex((m) => m.id === lesson.moduleId) + 1
-    lines.push('', `Module ${moduleNumber} · Lesson ${index + 1}: ${lesson.title}`, '-'.repeat(60), note.body.trim(), '')
+    lines.push(
+      '',
+      translate(lang, 'learn.file.lesson', { module: moduleNumber, lesson: index + 1, title: lesson.title }),
+      '-'.repeat(60),
+      note.body.trim(),
+      ''
+    )
   })
 
   const blob = new Blob([lines.join('\r\n')], { type: 'text/plain;charset=utf-8' })

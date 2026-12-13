@@ -35,12 +35,9 @@ import Reveal from '../components/academy/Reveal'
 import { ProgressBar, ProgressRing } from '../components/academy/Progress'
 import { AuthLoading, Field } from '../components/auth/AuthParts'
 import { LoadProblem } from '../components/CatalogGate'
+import { useT } from '../i18n/index.jsx'
 
-const longDate = (iso) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-
-const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+// The week runs Sunday to Saturday: portal.day.0 … portal.day.6 (names and letters)
 const ACHIEVEMENT_ICONS = {
   first_lesson: BookOpen,
   first_check: CircleCheck,
@@ -50,8 +47,6 @@ const ACHIEVEMENT_ICONS = {
   first_certificate: Award,
 }
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
-
 /* ------------------------------------------------------------------ *
  * Where each course stands
  * ------------------------------------------------------------------ */
@@ -59,6 +54,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 function useCourseStates() {
   const { courses } = useCatalog()
   const { isEnrolled, isLessonComplete, getCourseProgress, getAssessment, getCertificate } = useProgress()
+  const { t } = useT()
 
   return courses.map((course) => {
     const lessons = getLessons(course)
@@ -85,7 +81,7 @@ function useCourseStates() {
         kind: 'lesson',
         to: `/courses/${course.slug}/lessons/${lesson.id}`,
         title: lesson.title,
-        place: `Module ${moduleIndex + 1} · Lesson ${lessons.findIndex((l) => l.id === lesson.id) + 1}`,
+        place: t('portal.place', { m: moduleIndex + 1, l: lessons.findIndex((l) => l.id === lesson.id) + 1 }),
         minutes: lesson.durationMinutes,
         lesson,
       }
@@ -93,16 +89,16 @@ function useCourseStates() {
       target = {
         kind: 'assessment',
         to: `/courses/${course.slug}/assessment`,
-        title: course.finalAssessment.title || 'Final assessment',
-        place: 'Final assessment',
+        title: course.finalAssessment.title || t('portal.final'),
+        place: t('portal.final'),
         minutes: null,
       }
     } else {
       target = {
         kind: 'certificate',
         to: `/certificate/${course.slug}`,
-        title: certificate ? 'Your certificate' : 'Claim your certificate',
-        place: 'Certificate',
+        title: certificate ? t('portal.target.yourCert') : t('portal.target.claimCert'),
+        place: t('portal.certificate'),
         minutes: null,
       }
     }
@@ -123,13 +119,8 @@ function useCourseStates() {
       target,
       hours,
       remaining: Math.max(0, progress.total - progress.completed),
-      status: certificate
-        ? 'Certified'
-        : progress.isComplete
-          ? 'Completed'
-          : started
-            ? 'In progress'
-            : 'Not started',
+      // the class name keeps the English first word: is-certified, is-completed, is-in, is-not
+      status: certificate ? 'certified' : progress.isComplete ? 'completed' : started ? 'in' : 'not',
     }
   })
 }
@@ -141,25 +132,35 @@ function useCourseStates() {
 function StreakCard({ stats }) {
   const days = stats.data?.streak_days ?? 0
   const week = stats.data?.week || Array.from({ length: 7 }, () => ({}))
+  const { t } = useT()
   return (
     <div className="pt-glass">
       <span className="pt-glass-k">
-        <Flame size={14} aria-hidden="true" /> Learning streak
+        <Flame size={14} aria-hidden="true" /> {t('portal.streak.k')}
       </span>
       <p className="pt-glass-v">
-        {stats.data ? <CountUp to={days} /> : '–'} <span className="unit">{days === 1 ? 'day in a row' : 'days in a row'}</span>
+        {stats.data ? <CountUp to={days} /> : '–'} <span className="unit">{t('portal.streak.unit', { count: days })}</span>
       </p>
-      <ol className="pt-days" aria-label="This week">
+      <ol className="pt-days" aria-label={t('portal.streak.week')}>
         {week.map((day, i) => {
           const state = day.active ? 'is-active' : day.future ? 'is-future' : 'is-missed'
-          const label = `${DAY_NAMES[i]}${day.today ? ' (today)' : ''}: ${
-            day.active ? 'active' : day.future ? 'still to come' : day.today ? 'not yet' : 'no activity'
-          }`
+          const label = t(day.today ? 'portal.day.labelToday' : 'portal.day.label', {
+            day: t(`portal.day.${i}`),
+            state: t(
+              day.active
+                ? 'portal.day.active'
+                : day.future
+                  ? 'portal.day.future'
+                  : day.today
+                    ? 'portal.day.notYet'
+                    : 'portal.day.none'
+            ),
+          })
           return (
             <li key={i} className={`${state}${day.today ? ' is-today' : ''}`} title={stats.data ? label : undefined}>
               <span className="dot" aria-hidden="true" />
               <span className="letter" aria-hidden="true">
-                {DAY_LETTERS[i]}
+                {t(`portal.day.${i}.letter`)}
               </span>
               {stats.data ? <span className="sr-only">{label}</span> : null}
             </li>
@@ -177,6 +178,7 @@ function GoalCard({ stats, userId }) {
   const [error, setError] = useState('')
   const goal = stats.data?.weekly_goal ?? 5
   const doneThisWeek = stats.data?.lessons_this_week ?? 0
+  const { t } = useT()
 
   const open = () => {
     setDraft(goal)
@@ -193,7 +195,7 @@ function GoalCard({ stats, userId }) {
       setEditing(false)
       stats.reload()
     } catch {
-      setError('Could not save. Try again.')
+      setError(t('portal.goal.error'))
     } finally {
       setBusy(false)
     }
@@ -201,11 +203,11 @@ function GoalCard({ stats, userId }) {
 
   return (
     <div className="pt-glass">
-      <span className="pt-glass-k">Weekly goal</span>
+      <span className="pt-glass-k">{t('portal.goal.k')}</span>
       {editing ? (
         <form className="pt-goal-form" onSubmit={save}>
           <label>
-            <span>Lessons a week</span>
+            <span>{t('portal.goal.perWeek')}</span>
             <select value={draft} onChange={(e) => setDraft(Number(e.target.value))} autoFocus>
               {Array.from({ length: 14 }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
@@ -216,10 +218,10 @@ function GoalCard({ stats, userId }) {
           </label>
           <div className="pt-goal-actions">
             <button type="submit" className="pt-glass-btn is-solid" disabled={busy}>
-              {busy ? 'Saving…' : 'Save'}
+              {busy ? t('portal.saving') : t('common.save')}
             </button>
             <button type="button" className="pt-glass-btn" onClick={() => setEditing(false)}>
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
           {error ? (
@@ -235,7 +237,7 @@ function GoalCard({ stats, userId }) {
             size={62}
             stroke={5}
             tone="dark"
-            label={`${doneThisWeek} of ${goal} lessons this week`}
+            label={t('portal.goal.ring', { done: doneThisWeek, count: goal })}
           >
             {stats.data ? `${doneThisWeek}/${goal}` : '–'}
           </ProgressRing>
@@ -243,12 +245,12 @@ function GoalCard({ stats, userId }) {
             <p className="pt-goal-text">
               {stats.data
                 ? doneThisWeek >= goal
-                  ? 'Goal reached this week.'
-                  : `${plural(goal - doneThisWeek, 'lesson')} to go this week.`
-                : 'Lessons this week'}
+                  ? t('portal.goal.reached')
+                  : t('portal.goal.toGo', { count: goal - doneThisWeek })
+                : t('portal.goal.thisWeek')}
             </p>
             <button type="button" className="pt-glass-link" onClick={open} disabled={!stats.data}>
-              Change goal
+              {t('portal.goal.change')}
             </button>
           </div>
         </div>
@@ -262,20 +264,19 @@ function GoalCard({ stats, userId }) {
  * ------------------------------------------------------------------ */
 
 function ContinueCard({ current, finishedAll }) {
+  const { t } = useT()
   if (!current) {
     return (
       <Reveal className="pt-continue is-empty">
         <div className="pt-continue-main">
-          <span className="pt-k">{finishedAll ? 'All caught up' : 'Start learning'}</span>
-          <h2>{finishedAll ? 'You have finished every course you started.' : 'Pick your first course.'}</h2>
+          <span className="pt-k">{finishedAll ? t('portal.cont.caughtUp') : t('portal.cont.start')}</span>
+          <h2>{finishedAll ? t('portal.cont.finishedTitle') : t('portal.cont.pickTitle')}</h2>
           <p className="pt-continue-meta">
-            {finishedAll
-              ? 'Choose your next course whenever you are ready.'
-              : 'Short lessons, real exercises and a certificate at the end. Your progress will show here.'}
+            {finishedAll ? t('portal.cont.finishedText') : t('portal.cont.pickText')}
           </p>
           <div className="pt-continue-actions">
             <Link className="btn btn--solid" to="/courses">
-              Browse courses<span className="arw">&rarr;</span>
+              {t('portal.browseCourses')}<span className="arw">&rarr;</span>
             </Link>
           </div>
         </div>
@@ -290,25 +291,25 @@ function ContinueCard({ current, finishedAll }) {
 
   const { course, progress, target } = current
   const button = {
-    lesson: 'Continue lesson',
-    assessment: 'Take the final assessment',
-    certificate: current.certificate ? 'View certificate' : 'Get your certificate',
+    lesson: t('portal.cont.lesson'),
+    assessment: t('portal.cont.assessment'),
+    certificate: current.certificate ? t('portal.viewCert') : t('portal.cont.getCert'),
   }[target.kind]
 
   return (
     <Reveal className="pt-continue">
       <div className="pt-continue-main">
-        <span className="pt-k">Continue learning</span>
+        <span className="pt-k">{t('portal.cont.k')}</span>
         <h2>{target.title}</h2>
         <p className="pt-continue-meta">
           <strong>{course.title}</strong>
           <span>{target.place}</span>
-          {target.minutes ? <span>{target.minutes} min</span> : null}
+          {target.minutes ? <span>{t('common.minutes', { count: target.minutes })}</span> : null}
         </p>
         <div className="pt-continue-bar">
-          <ProgressBar value={progress.percent} label={`${course.title} progress`} />
+          <ProgressBar value={progress.percent} label={t('portal.cont.barLabel', { course: course.title })} />
           <span>
-            {progress.completed} of {plural(progress.total, 'step')} complete
+            {t('portal.cont.steps', { done: progress.completed, count: progress.total })}
           </span>
         </div>
         <div className="pt-continue-actions">
@@ -317,14 +318,14 @@ function ContinueCard({ current, finishedAll }) {
             <span className="arw">&rarr;</span>
           </Link>
           <Link className="btn btn--ghost" to={`/courses/${course.slug}`}>
-            View course outline
+            {t('portal.cont.outline')}
           </Link>
         </div>
       </div>
       <div className="pt-continue-ring">
-        <ProgressRing value={progress.percent} size={132} stroke={9} label={`${progress.percent}% of ${course.title} complete`}>
+        <ProgressRing value={progress.percent} size={132} stroke={9} label={t('portal.cont.ringLabel', { pct: progress.percent, course: course.title })}>
           <span className="pt-ring-big">{progress.percent}%</span>
-          <span className="pt-ring-small">complete</span>
+          <span className="pt-ring-small">{t('portal.cont.complete')}</span>
         </ProgressRing>
       </div>
     </Reveal>
@@ -338,43 +339,44 @@ function ContinueCard({ current, finishedAll }) {
 function StatTiles({ stats }) {
   const s = stats.data
   const time = splitMinutes(s?.minutes_learned)
+  const { t } = useT()
   const tiles = [
     {
       icon: BookOpen,
-      label: 'Lessons completed',
+      label: t('portal.stat.lessons'),
       value: s && <CountUp to={s.lessons_completed} />,
-      note: s && (s.lessons_completed ? `${s.lessons_this_week} this week` : 'your first is a click away'),
+      note: s && (s.lessons_completed ? t('portal.stat.thisWeek', { n: s.lessons_this_week }) : t('portal.stat.lessonsNone')),
     },
     {
       icon: Clock,
-      label: 'Time spent learning',
+      label: t('portal.stat.time'),
       value:
         s &&
         (time.hours > 0 ? (
           <>
             <CountUp to={time.hours} />
-            <small>h</small> <CountUp to={time.minutes} />
-            <small>m</small>
+            <small>{t('portal.stat.h')}</small> <CountUp to={time.minutes} />
+            <small>{t('portal.stat.m')}</small>
           </>
         ) : (
           <>
             <CountUp to={time.minutes} />
-            <small>min</small>
+            <small>{t('portal.stat.min')}</small>
           </>
         )),
-      note: s && 'from completed lessons',
+      note: s && t('portal.stat.timeNote'),
     },
     {
       icon: CircleCheck,
-      label: 'Knowledge checks passed',
+      label: t('portal.stat.checks'),
       value: s && <CountUp to={s.checks_passed} />,
-      note: s && (s.checks_passed ? 'well done' : 'most lessons end with one'),
+      note: s && (s.checks_passed ? t('portal.stat.checksSome') : t('portal.stat.checksNone')),
     },
     {
       icon: Award,
-      label: 'Certificates earned',
+      label: t('portal.stat.certs'),
       value: s && <CountUp to={s.certificates} />,
-      note: s && (s.certificates ? 'each with a public check link' : 'one for each course'),
+      note: s && (s.certificates ? t('portal.stat.certsSome') : t('portal.stat.certsNone')),
     },
   ]
 
@@ -392,9 +394,9 @@ function StatTiles({ stats }) {
       ))}
       {stats.status === 'error' && !s ? (
         <p className="pt-stats-error" role="alert">
-          Your numbers could not be loaded.{' '}
+          {t('portal.stat.error')}{' '}
           <button type="button" onClick={stats.reload}>
-            Try again
+            {t('common.tryAgain')}
           </button>
         </p>
       ) : null}
@@ -408,7 +410,12 @@ function StatTiles({ stats }) {
 
 function CourseRow({ state, index }) {
   const { course, progress, started, target, hours, status } = state
-  const action = !started ? 'Start course' : target.kind === 'certificate' ? 'Certificate' : 'Continue'
+  const { t } = useT()
+  const action = !started
+    ? t('portal.row.start')
+    : target.kind === 'certificate'
+      ? t('portal.certificate')
+      : t('portal.continue')
   const to = started
     ? target.to
     : state.lessons[0]
@@ -420,13 +427,14 @@ function CourseRow({ state, index }) {
         <ProgressRing value={progress.percent} size={56} stroke={5} />
         <div className="pt-course-body">
           <span className="pt-course-tags">
-            <span>{course.audience === 'students' ? 'University students' : 'Professionals'}</span>
-            <span className={`pt-tag is-${status.split(' ')[0].toLowerCase()}`}>{status}</span>
+            <span>{course.audience === 'students' ? t('portal.row.students') : t('portal.row.professionals')}</span>
+            <span className={`pt-tag is-${status}`}>{t(`portal.status.${status}`)}</span>
           </span>
           <h3>{course.title}</h3>
           <p>
-            {plural(course.modules.length, 'module')} · {plural(state.lessons.length, 'lesson')}
-            {hours ? ` · ${hours} h` : ''}
+            {t('portal.count.modules', { count: course.modules.length })} ·{' '}
+            {t('portal.count.lessons', { count: state.lessons.length })}
+            {hours ? ` · ${t('portal.count.hours', { n: hours })}` : ''}
           </p>
         </div>
         <span className="pt-course-go">
@@ -442,14 +450,13 @@ function CourseRow({ state, index }) {
 
 function PlanStrip() {
   const { subscription, unlockedSlugs } = useProgress()
+  const { t, tr, date } = useT()
   if (!subscription) {
     return (
       <div className="pt-plan">
-        <p>
-          <strong>Free plan</strong> · the first lesson of every course is open.
-        </p>
+        <p>{tr('portal.plan.free', { plan: <strong>{t('portal.plan.freeName')}</strong> })}</p>
         <Link to="/packages" className="pt-plan-link">
-          See packages &rarr;
+          {t('portal.seePackages')} <span className="arw" aria-hidden="true">&rarr;</span>
         </Link>
       </div>
     )
@@ -459,28 +466,31 @@ function PlanStrip() {
     <div className="pt-plan">
       <p>
         <strong>{subscription.planName}</strong>
-        {subscription.endsAt ? ` · active until ${longDate(subscription.endsAt)}` : ' · no end date'}
-        {limit == null ? ' · every course' : ` · ${unlockedSlugs.length} of ${plural(limit, 'course')} unlocked`}
+        {' · '}
+        {subscription.endsAt ? t('portal.plan.until', { date: date(subscription.endsAt, 'long') }) : t('portal.plan.noEnd')}
+        {' · '}
+        {limit == null ? t('portal.plan.every') : t('portal.plan.unlocked', { used: unlockedSlugs.length, count: limit })}
       </p>
     </div>
   )
 }
 
 function LearningPath({ current }) {
+  const { t, date } = useT()
   if (!current) {
     return (
       <div className="pt-path is-empty">
         <ol aria-hidden="true">
-          {['Modules', 'Final assessment', 'Certificate'].map((t) => (
-            <li key={t} className="is-next">
+          {['portal.path.modules', 'portal.final', 'portal.certificate'].map((key) => (
+            <li key={key} className="is-next">
               <span className="pt-node" />
               <span className="pt-step">
-                <strong>{t}</strong>
+                <strong>{t(key)}</strong>
               </span>
             </li>
           ))}
         </ol>
-        <p>Start a course and your path appears here, step by step.</p>
+        <p>{t('portal.path.empty')}</p>
       </div>
     )
   }
@@ -492,23 +502,23 @@ function LearningPath({ current }) {
     return {
       key: module.id,
       title: module.title,
-      detail: `${count} of ${plural(total, 'lesson')}`,
+      detail: t('portal.path.lessons', { done: count, count: total }),
       state: count === total && total > 0 ? 'done' : here ? 'here' : 'next',
     }
   })
   if (hasFinal) {
     steps.push({
       key: 'final',
-      title: 'Final assessment',
-      detail: finalPassed ? 'Passed' : `Pass mark ${course.finalAssessment.passingScore}%`,
+      title: t('portal.final'),
+      detail: finalPassed ? t('portal.path.passed') : t('portal.path.passMark', { pct: course.finalAssessment.passingScore }),
       state: finalPassed ? 'done' : allLessonsDone ? 'here' : 'next',
     })
   }
   if (course.hasCertificate) {
     steps.push({
       key: 'certificate',
-      title: 'Certificate',
-      detail: certificate ? `Issued ${longDate(certificate.issuedAt)}` : 'Yours when every step is done',
+      title: t('portal.certificate'),
+      detail: certificate ? t('portal.issued', { date: date(certificate.issuedAt, 'long') }) : t('portal.path.certWhen'),
       state: certificate ? 'done' : progress.isComplete ? 'here' : 'next',
     })
   }
@@ -526,8 +536,8 @@ function LearningPath({ current }) {
               <strong>{step.title}</strong>
               <span>
                 {step.detail}
-                {step.state === 'here' ? <em> · you are here</em> : null}
-                {step.state === 'done' ? <span className="sr-only"> (done)</span> : null}
+                {step.state === 'here' ? <em> · {t('portal.path.here')}</em> : null}
+                {step.state === 'done' ? <span className="sr-only"> ({t('portal.path.done')})</span> : null}
               </span>
             </span>
           </Reveal>
@@ -544,15 +554,17 @@ function LearningPath({ current }) {
 function Achievements({ stats }) {
   const list = stats.data?.achievements || Object.keys(ACHIEVEMENTS).map((key) => ({ key, earned: false }))
   const earned = list.filter((a) => a.earned).length
+  const { t } = useT()
   return (
     <section className="pt-section">
       <div className="pt-section-head">
-        <h2>Achievements</h2>
-        <span className="pt-count">{stats.data ? `${earned} of ${list.length} earned` : ''}</span>
+        <h2>{t('portal.ach.h2')}</h2>
+        <span className="pt-count">{stats.data ? t('portal.ach.count', { earned, total: list.length }) : ''}</span>
       </div>
       <div className="pt-badges">
         {list.map((a, i) => {
-          const info = ACHIEVEMENTS[a.key] || { title: a.key, hint: '' }
+          const known = ACHIEVEMENTS[a.key]
+          const info = known ? { title: t(known.titleKey), hint: t(known.hintKey) } : { title: a.key, hint: '' }
           const Icon = ACHIEVEMENT_ICONS[a.key] || Award
           return (
             <Reveal key={a.key} delay={i * 50} className={a.earned ? 'pt-badge is-earned' : 'pt-badge'}>
@@ -560,7 +572,7 @@ function Achievements({ stats }) {
                 {a.earned ? <Icon size={20} /> : <Lock size={16} />}
               </span>
               <strong>{info.title}</strong>
-              <span>{a.earned ? 'Earned' : info.hint}</span>
+              <span>{a.earned ? t('portal.ach.earned') : info.hint}</span>
             </Reveal>
           )
         })}
@@ -570,27 +582,29 @@ function Achievements({ stats }) {
 }
 
 function Certificates({ certificates }) {
+  const { t, isAr, date } = useT()
+  const { getCourse } = useCatalog()
   return (
     <section className="pt-section">
       <div className="pt-section-head">
-        <h2>Certificates</h2>
-        <span className="pt-count">{certificates.length ? plural(certificates.length, 'certificate') : ''}</span>
+        <h2>{t('portal.certs.h2')}</h2>
+        <span className="pt-count">{certificates.length ? t('portal.certs.count', { count: certificates.length }) : ''}</span>
       </div>
       {certificates.length ? (
         <div className="certs pt-certs">
           {certificates.map((certificate, i) => (
             <Reveal key={certificate.serial} delay={i * 70} className="fill">
               <Link className="xcard cert-card" to={`/certificate/${certificate.courseSlug}`}>
-                <span className="k">{certificate.serial}</span>
-                <h3>{certificate.courseTitle}</h3>
+                <span className="k ltr">{certificate.serial}</span>
+                <h3>{(isAr && getCourse(certificate.courseSlug)?.title) || certificate.courseTitle}</h3>
                 <p>
-                  Issued {longDate(certificate.issuedAt)}
-                  {certificate.revokedAt ? ' · withdrawn' : ''}
+                  {t('portal.issued', { date: date(certificate.issuedAt, 'long') })}
+                  {certificate.revokedAt ? ` · ${t('portal.certs.withdrawn')}` : ''}
                 </p>
                 <div className="foot">
                   <span className="pt-inline-ic">
                     <Award size={15} aria-hidden="true" />
-                    View certificate
+                    {t('portal.viewCert')}
                   </span>
                   <span className="orb" aria-hidden="true">
                     <ArrowRight size={16} />
@@ -606,8 +620,8 @@ function Certificates({ certificates }) {
             <Award size={22} />
           </span>
           <div>
-            <strong>No certificates yet</strong>
-            <p>Finish every lesson of a course and pass its final assessment to earn one.</p>
+            <strong>{t('portal.certs.none')}</strong>
+            <p>{t('portal.certs.noneText')}</p>
           </div>
         </div>
       )}
@@ -621,6 +635,7 @@ function NameForm() {
   const [draft, setDraft] = useState(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(null) // { ok, text }
+  const { t } = useT()
 
   const value = draft ?? profile?.full_name ?? ''
 
@@ -628,7 +643,7 @@ function NameForm() {
     event.preventDefault()
     const name = value.trim()
     if (!name) {
-      setMessage({ ok: false, text: 'Please enter your name.' })
+      setMessage({ ok: false, text: t('portal.name.empty') })
       return
     }
     setBusy(true)
@@ -636,25 +651,25 @@ function NameForm() {
     const { error } = await setLearnerName(name)
     setBusy(false)
     if (error) {
-      setMessage({ ok: false, text: 'Your name could not be saved. Please try again.' })
+      setMessage({ ok: false, text: t('portal.name.error') })
     } else {
       setDraft(null)
-      setMessage({ ok: true, text: 'Saved.' })
+      setMessage({ ok: true, text: t('portal.name.saved') })
     }
   }
 
   return (
     <section className="pt-section">
       <div className="pt-section-head">
-        <h2>Your details</h2>
+        <h2>{t('portal.name.h2')}</h2>
       </div>
       <div className="panel pt-details">
         <div>
-          <h3>The name on your certificates</h3>
-          <p>Write it exactly as you would like it printed. Certificates already issued keep their name.</p>
+          <h3>{t('portal.name.h3')}</h3>
+          <p>{t('portal.name.text')}</p>
           <form className="name-form" onSubmit={save} noValidate>
             <Field
-              label="Full name"
+              label={t('portal.field.fullName')}
               autoComplete="name"
               maxLength={120}
               value={value}
@@ -662,7 +677,7 @@ function NameForm() {
               error={message && !message.ok ? message.text : ''}
             />
             <button type="submit" className="btn btn--solid" disabled={busy}>
-              {busy ? 'Saving…' : 'Save'}
+              {busy ? t('portal.saving') : t('common.save')}
             </button>
             {message?.ok ? (
               <span className="ok" role="status">
@@ -673,12 +688,12 @@ function NameForm() {
         </div>
         <dl className="facts">
           <div>
-            <dt>Email</dt>
+            <dt>{t('portal.name.email')}</dt>
             <dd>{user?.email}</dd>
           </div>
           <div>
-            <dt>Track</dt>
-            <dd>{profile?.track === 'professional' ? 'Professional' : 'Student'}</dd>
+            <dt>{t('portal.name.track')}</dt>
+            <dd>{profile?.track === 'professional' ? t('portal.track.professional') : t('portal.track.student')}</dd>
           </div>
         </dl>
       </div>
@@ -695,9 +710,10 @@ function Dashboard() {
   const { status, reload, certificates } = useProgress()
   const states = useCourseStates()
   const stats = useLearningStats(user?.id)
+  const { t, tr } = useT()
 
-  if (status === 'loading') return <AuthLoading label="Loading your learning…" />
-  if (status === 'error') return <LoadProblem title="We could not load your progress." onRetry={reload} />
+  if (status === 'loading') return <AuthLoading label={t('portal.dash.loading')} />
+  if (status === 'error') return <LoadProblem title={t('portal.dash.error')} onRetry={reload} />
 
   const firstName = (profile?.full_name || '').trim().split(/\s+/)[0]
   const started = states.filter((s) => s.started)
@@ -716,15 +732,16 @@ function Dashboard() {
 
   let line
   if (current && current.remaining > 0) {
-    line = current.course.hasCertificate
-      ? `${plural(current.remaining, 'step')} to your next certificate, in ${current.course.title}.`
-      : `${plural(current.remaining, 'step')} to finish ${current.course.title}.`
+    line = t(current.course.hasCertificate ? 'portal.line.toCert' : 'portal.line.toFinish', {
+      count: current.remaining,
+      course: current.course.title,
+    })
   } else if (current) {
-    line = `Every step of ${current.course.title} is done. Your certificate is waiting.`
+    line = t('portal.line.waiting', { course: current.course.title })
   } else if (finishedAll) {
-    line = 'You have finished everything you started. What will you learn next?'
+    line = t('portal.line.finishedAll')
   } else {
-    line = 'Your first lesson is a few minutes away. Pick a course to begin.'
+    line = t('portal.line.first')
   }
 
   return (
@@ -732,10 +749,9 @@ function Dashboard() {
       <section className="pt-hero">
         <div className="wrap pt-hero-grid">
           <div className="pt-hero-text">
-            <span className="eyebrow">My learning</span>
+            <span className="eyebrow">{t('portal.myLearning')}</span>
             <h1>
-              Welcome back{firstName ? ', ' : ''}
-              {firstName ? <em>{firstName}</em> : null}.
+              {firstName ? tr('portal.dash.hello', { name: <em>{firstName}</em> }) : t('portal.dash.helloNoName')}
             </h1>
             <p>{line}</p>
           </div>
@@ -755,9 +771,9 @@ function Dashboard() {
           <div className="pt-columns">
             <section className="pt-section">
               <div className="pt-section-head">
-                <h2>My courses</h2>
+                <h2>{t('portal.dash.courses')}</h2>
                 <Link to="/courses" className="pt-head-link">
-                  All courses &rarr;
+                  {t('portal.dash.allCourses')} <span className="arw" aria-hidden="true">&rarr;</span>
                 </Link>
               </div>
               {ordered.length ? (
@@ -768,7 +784,7 @@ function Dashboard() {
                 </div>
               ) : (
                 <div className="pt-empty">
-                  <p>No courses are open yet. Check back soon.</p>
+                  <p>{t('portal.dash.noCourses')}</p>
                 </div>
               )}
               <PlanStrip />
@@ -776,7 +792,7 @@ function Dashboard() {
 
             <section className="pt-section">
               <div className="pt-section-head">
-                <h2>Your learning path</h2>
+                <h2>{t('portal.dash.path')}</h2>
               </div>
               <LearningPath current={current || started[0] || null} />
             </section>

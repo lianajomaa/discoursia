@@ -13,41 +13,43 @@ import PageHead from '../components/academy/PageHead'
 import Reveal from '../components/academy/Reveal'
 import SectionHead from '../components/academy/SectionHead'
 import markWhite from '../assets/mark-white.png'
+import { useT } from '../i18n/index.jsx'
 
 const pillars = [
-  { icon: Search, title: 'Research', text: 'Ask better questions, and judge what you find.', to: '/courses/academic-research-writing' },
-  { icon: Scale, title: 'Judgement', text: 'Know when to trust a tool — and when not to.', to: '/courses' },
-  { icon: MessagesSquare, title: 'Communication', text: 'Say it clearly, to people and to machines.', to: '/professionals' },
+  { icon: Search, id: 'research', to: '/courses/academic-research-writing' },
+  { icon: Scale, id: 'judgement', to: '/courses' },
+  { icon: MessagesSquare, id: 'communication', to: '/professionals' },
 ]
 
 const beliefs = [
-  { icon: Target, title: 'Practical over theoretical', text: 'Every lesson ends with something you can apply the same day.', to: '/courses' },
-  { icon: Timer, title: 'Short and focused', text: 'No filler. Courses are built to be finished, not abandoned.', to: '/courses' },
-  { icon: Users, title: 'Human-centred', text: 'Technology supports learning; it does not replace thinking.', to: '/students' },
-  { icon: Award, title: 'Quality over quantity', text: 'A few courses done properly, not a catalogue nobody finishes.', to: '/packages' },
+  { icon: Target, id: 'practical', to: '/courses' },
+  { icon: Timer, id: 'short', to: '/courses' },
+  { icon: Users, id: 'human', to: '/students' },
+  { icon: Award, id: 'quality', to: '/packages' },
 ]
 
 function About() {
+  const { t, tr } = useT()
   return (
     <>
       <PageHead
-        eyebrow="About"
-        title={<>Learning built for real life, not just the <em>classroom</em>.</>}
-        lead="Short, practical courses for university students and working professionals."
+        eyebrow={t('site.nav.about')}
+        title={tr('site.about.title', { em: <em>{t('site.about.titleEm')}</em> })}
+        lead={t('site.about.lead')}
       />
 
       <section className="band band--surface">
         <div className="wrap">
           <SectionHead
             no="01"
-            label="The idea"
-            title={<>Most people were never taught how to use AI <em>well</em>.</>}
-            lead="We teach the skills underneath it — research, judgement and clear communication — so technology makes your work better, not just faster."
+            label={t('site.idea.label')}
+            title={tr('site.idea.title', { em: <em>{t('site.idea.titleEm')}</em> })}
+            lead={t('site.idea.lead')}
           />
 
           <div className="pillars">
             {pillars.map((pillar, i) => (
-              <Reveal key={pillar.title} delay={i * 90} className="fill">
+              <Reveal key={pillar.id} delay={i * 90} className="fill">
                 <Link to={pillar.to} className="xcard pillar">
                   <div className="top">
                     <span className="ic">
@@ -57,8 +59,8 @@ function About() {
                       <ArrowUpRight size={16} />
                     </span>
                   </div>
-                  <h3>{pillar.title}</h3>
-                  <p>{pillar.text}</p>
+                  <h3>{t(`site.pillar.${pillar.id}.title`)}</h3>
+                  <p>{t(`site.pillar.${pillar.id}.text`)}</p>
                 </Link>
               </Reveal>
             ))}
@@ -70,16 +72,16 @@ function About() {
         <div className="wrap">
           <SectionHead
             no="02"
-            label="What we believe"
+            label={t('site.about.beliefs.label')}
             to="/courses"
-            go="See courses"
-            title={<>Four things we will <em>not</em> compromise on.</>}
-            lead="They decide what goes into a course, and what gets left out."
+            go={t('site.about.beliefs.go')}
+            title={tr('site.about.beliefs.title', { em: <em>{t('site.about.beliefs.titleEm')}</em> })}
+            lead={t('site.about.beliefs.lead')}
           />
 
           <div className="pillars pillars--4">
             {beliefs.map((belief, i) => (
-              <Reveal key={belief.title} delay={i * 80} className="fill">
+              <Reveal key={belief.id} delay={i * 80} className="fill">
                 <Link to={belief.to} className="xcard pillar">
                   <div className="top">
                     <span className="ic">
@@ -89,8 +91,8 @@ function About() {
                       <ArrowUpRight size={16} />
                     </span>
                   </div>
-                  <h3>{belief.title}</h3>
-                  <p>{belief.text}</p>
+                  <h3>{t(`site.about.belief.${belief.id}.title`)}</h3>
+                  <p>{t(`site.about.belief.${belief.id}.text`)}</p>
                 </Link>
               </Reveal>
             ))}
@@ -102,25 +104,19 @@ function About() {
         <div className="wrap">
           <SectionHead
             no="03"
-            label="Mission and vision"
-            title={<>Technology should make people <em>sharper</em>, not lazier.</>}
-            lead="Where we are going, and what we do every day to get there."
+            label={t('site.about.mv.label')}
+            title={tr('site.about.mv.title', { em: <em>{t('site.about.mv.titleEm')}</em> })}
+            lead={t('site.about.mv.lead')}
           />
 
           <div className="duo">
             <Reveal className="fill">
               <Link to="/courses" className="xcard">
-                <span className="k">Our mission</span>
-                <h3>
-                  To make AI, research and communication skills practical, accessible and
-                  relevant.
-                </h3>
-                <p>
-                  So students and professionals feel confident in an increasingly digital,
-                  AI-driven world.
-                </p>
+                <span className="k">{t('site.about.mission.k')}</span>
+                <h3>{t('site.about.mission.title')}</h3>
+                <p>{t('site.about.mission.text')}</p>
                 <span className="more">
-                  See the courses
+                  {t('site.cta.seeTheCourses')}
                   <span className="orb" aria-hidden="true">
                     <ArrowRight size={16} />
                   </span>
@@ -129,17 +125,11 @@ function About() {
             </Reveal>
             <Reveal className="fill" delay={110}>
               <Link to="/contact" className="xcard">
-                <span className="k">Our vision</span>
-                <h3>
-                  A future where people do not simply use technology — they understand how to
-                  use it well.
-                </h3>
-                <p>
-                  AI should support human thinking, not replace it. That belief shapes every
-                  course and workshop.
-                </p>
+                <span className="k">{t('site.about.vision.k')}</span>
+                <h3>{t('site.about.vision.title')}</h3>
+                <p>{t('site.about.vision.text')}</p>
                 <span className="more">
-                  Work with us
+                  {t('site.about.vision.more')}
                   <span className="orb" aria-hidden="true">
                     <ArrowRight size={16} />
                   </span>
@@ -155,15 +145,15 @@ function About() {
         <div className="wrap">
           <img src={markWhite} alt="" aria-hidden="true" />
           <h2>
-            Ready to start <em>learning</em>?
+            {tr('site.about.close.title', { em: <em>{t('site.about.close.titleEm')}</em> })}
           </h2>
-          <p>Browse the courses and choose where to begin.</p>
+          <p>{t('site.about.close.text')}</p>
           <div className="actions">
             <Link className="btn btn--light" to="/courses">
-              Browse courses<span className="arw">&rarr;</span>
+              {t('site.cta.browseCourses')}<span className="arw">&rarr;</span>
             </Link>
             <Link className="btn btn--outline-light" to="/contact">
-              Talk to us
+              {t('site.cta.talk')}
             </Link>
           </div>
         </div>

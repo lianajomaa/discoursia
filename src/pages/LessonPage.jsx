@@ -29,20 +29,24 @@ import KnowledgeCheck from '../components/learn/KnowledgeCheck'
 import NotesPanel from '../components/learn/NotesPanel'
 import Celebration from '../components/learn/Celebration'
 import NotFoundPanel from '../components/learn/NotFoundPanel'
+import { useT } from '../i18n/index.jsx'
 
-const longDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-
-function listInWords(items) {
+/** "a, b and c" in English, "a وb وc" in Arabic. */
+function listInWords(items, lang) {
   if (items.length <= 1) return items.join('')
-  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+  return new Intl.ListFormat(lang === 'ar' ? 'ar' : 'en-GB', { type: 'conjunction' }).format(items)
 }
 
 /* ---------- tabs ---------- */
 
 function Tabs({ tabs, active, onChange }) {
+  const { t, isAr } = useT()
   const refs = useRef({})
   const move = (event, index) => {
-    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    // right to left: the next tab is to the left
+    const forward = isAr ? 'ArrowLeft' : 'ArrowRight'
+    const back = isAr ? 'ArrowRight' : 'ArrowLeft'
+    const step = event.key === forward ? 1 : event.key === back ? -1 : 0
     const to = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : index + step
     if (!step && event.key !== 'Home' && event.key !== 'End') return
     event.preventDefault()
@@ -51,7 +55,7 @@ function Tabs({ tabs, active, onChange }) {
     refs.current[tab.id]?.focus()
   }
   return (
-    <div className="ltabs" role="tablist" aria-label="Lesson sections">
+    <div className="ltabs" role="tablist" aria-label={t('learn.tabs.label')}>
       {tabs.map((tab, i) => (
         <button
           key={tab.id}
@@ -69,7 +73,7 @@ function Tabs({ tabs, active, onChange }) {
           onKeyDown={(e) => move(e, i)}
         >
           {tab.label}
-          {tab.done ? <Check size={13} strokeWidth={3} aria-label="(done)" /> : null}
+          {tab.done ? <Check size={13} strokeWidth={3} aria-label={t('learn.state.done')} /> : null}
         </button>
       ))}
     </div>
@@ -77,11 +81,12 @@ function Tabs({ tabs, active, onChange }) {
 }
 
 function Overview({ lesson }) {
+  const { t } = useT()
   const empty = !lesson.objectives.length && !lesson.intro && !lesson.takeaways.length
   if (empty) {
     return (
       <div className="pt-empty">
-        <p>The written part of this lesson is on its way. Start with the video.</p>
+        <p>{t('learn.overview.empty')}</p>
       </div>
     )
   }
@@ -89,7 +94,7 @@ function Overview({ lesson }) {
     <div className="lov">
       {lesson.objectives.length ? (
         <section className="lov-goals">
-          <h2>In this lesson</h2>
+          <h2>{t('learn.overview.goals')}</h2>
           <ol>
             {lesson.objectives.map((objective, i) => (
               <li key={objective}>
@@ -103,7 +108,7 @@ function Overview({ lesson }) {
       {lesson.intro ? <p className="lov-intro">{lesson.intro}</p> : null}
       {lesson.takeaways.length ? (
         <section className="lov-take">
-          <h2>Key takeaways</h2>
+          <h2>{t('learn.overview.takeaways')}</h2>
           <ul>
             {lesson.takeaways.map((takeaway) => (
               <li key={takeaway}>
@@ -120,18 +125,19 @@ function Overview({ lesson }) {
 
 function ExerciseTab({ course, lesson }) {
   const { getExercise } = useProgress()
+  const { t, date } = useT()
   const saved = getExercise(course.slug, lesson.exercise.id)
   return (
     <div className="lcard">
-      <span className="pt-k">Practical exercise</span>
+      <span className="pt-k">{t('learn.exTab.kicker')}</span>
       <h2>{lesson.exercise.title}</h2>
       <p>
         {saved
-          ? `You submitted your response on ${longDate(saved.submittedAt)}. Open it to compare with the model answer.`
-          : 'Put this lesson to work on a realistic task. Once you submit, a model answer appears to compare with.'}
+          ? t('learn.exTab.submitted', { date: date(saved.submittedAt, 'long') })
+          : t('learn.exTab.intro')}
       </p>
       <Link to={`/courses/${course.slug}/lessons/${lesson.id}/exercise`} className="btn btn--solid">
-        {saved ? 'Review my exercise' : 'Start the exercise'}
+        {saved ? t('learn.exTab.review') : t('learn.exTab.start')}
         <span className="arw">&rarr;</span>
       </Link>
     </div>
@@ -164,6 +170,7 @@ function LessonPage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const { user } = useAuth()
+  const { t, lang } = useT()
   const { getCourse } = useCatalog()
   const course = getCourse(slug)
   const found = course ? getLesson(course, lessonId) : null
@@ -197,26 +204,26 @@ function LessonPage() {
   const tabs = []
   if (lesson && opened) {
     tabs.push(
-      { id: 'overview', label: 'Overview' },
-      { id: 'notes', label: 'My notes' }
+      { id: 'overview', label: t('learn.tab.overview') },
+      { id: 'notes', label: t('learn.tab.notes') }
     )
     if (lesson.quiz && questionCount(lesson.quiz) > 0) {
-      tabs.push({ id: 'check', label: 'Knowledge check', done: Boolean(getQuizScore(courseSlug, lesson.quiz.id)?.passed) })
+      tabs.push({ id: 'check', label: t('learn.tab.check'), done: Boolean(getQuizScore(courseSlug, lesson.quiz.id)?.passed) })
     }
     if (lesson.exercise) {
-      tabs.push({ id: 'exercise', label: 'Exercise', done: Boolean(getExercise(courseSlug, lesson.exercise.id)) })
+      tabs.push({ id: 'exercise', label: t('learn.tab.exercise'), done: Boolean(getExercise(courseSlug, lesson.exercise.id)) })
     }
-    if (lesson.resource) tabs.push({ id: 'resources', label: 'Resources' })
+    if (lesson.resource) tabs.push({ id: 'resources', label: t('learn.tab.resources') })
   }
 
   if (!course || !lesson) {
     return (
-      <NotFoundPanel title="Lesson not found" text="That lesson does not exist or has been moved." />
+      <NotFoundPanel title={t('learn.missing.lessonTitle')} text={t('learn.missing.lessonText')} />
     )
   }
 
   const asked = params.get('tab')
-  const active = tabs.some((t) => t.id === asked) ? asked : 'overview'
+  const active = tabs.some((tab) => tab.id === asked) ? asked : 'overview'
   const setTab = (id) => setParams(id === 'overview' ? {} : { tab: id }, { replace: true })
 
   const { previous, next, index, total } = getLessonNeighbours(course, lesson.id)
@@ -225,9 +232,9 @@ function LessonPage() {
   const moduleIndex = course.modules.findIndex((m) => m.id === lesson.moduleId)
 
   const includes = []
-  if (lesson.quiz && questionCount(lesson.quiz) > 0) includes.push('a knowledge check')
-  if (lesson.exercise) includes.push('an exercise')
-  if (lesson.resource) includes.push('a worksheet')
+  if (lesson.quiz && questionCount(lesson.quiz) > 0) includes.push(t('learn.lesson.includeCheck'))
+  if (lesson.exercise) includes.push(t('learn.lesson.includeExercise'))
+  if (lesson.resource) includes.push(t('learn.lesson.includeWorksheet'))
 
   // after this lesson: the next lesson, the final assessment, or the celebration
   const final = course.finalAssessment && questionCount(course.finalAssessment) > 0 ? course.finalAssessment : null
@@ -250,16 +257,16 @@ function LessonPage() {
 
   const nextLabel = !opened
     ? next
-      ? 'Next lesson'
-      : 'Course outline'
+      ? t('learn.lesson.nextLesson')
+      : t('learn.lesson.outline')
     : complete
       ? next
-        ? 'Continue'
-        : 'Finish'
-      : 'Mark complete and continue'
+        ? t('learn.lesson.continue')
+        : t('learn.lesson.finish')
+      : t('learn.lesson.markComplete')
 
   const tabAfter = (id) => {
-    const i = tabs.findIndex((t) => t.id === id)
+    const i = tabs.findIndex((tab) => tab.id === id)
     return tabs[i + 1]?.id
   }
 
@@ -271,21 +278,17 @@ function LessonPage() {
           <VideoStage key={lesson.id} lesson={lesson} locked={locked} loading={content.status === 'loading'} />
 
           <div className="lp-head">
-            <p className="lp-module">
-              Module {moduleIndex + 1} · {lesson.moduleTitle}
-            </p>
+            <p className="lp-module">{t('learn.lesson.module', { n: moduleIndex + 1, title: lesson.moduleTitle })}</p>
             <h1>{lesson.title}</h1>
             <p className="lp-meta">
-              <span>
-                Lesson {index + 1} of {total}
-              </span>
-              {lesson.durationMinutes ? <span>{lesson.durationMinutes} min</span> : null}
-              {includes.length ? <span>Includes {listInWords(includes)}</span> : null}
+              <span>{t('learn.lesson.position', { n: index + 1, total })}</span>
+              {lesson.durationMinutes ? <span>{t('common.minutes', { count: lesson.durationMinutes })}</span> : null}
+              {includes.length ? <span>{t('learn.lesson.includes', { list: listInWords(includes, lang) })}</span> : null}
               {complete ? (
                 <span className="lp-done">
-                  <Check size={13} strokeWidth={3} aria-hidden="true" /> Completed
+                  <Check size={13} strokeWidth={3} aria-hidden="true" /> {t('learn.lesson.completed')}
                   <button type="button" className="link-btn" onClick={() => uncompleteLesson(course.slug, lesson.id)}>
-                    Undo
+                    {t('learn.lesson.undo')}
                   </button>
                 </span>
               ) : null}
@@ -295,9 +298,9 @@ function LessonPage() {
           {content.status === 'error' ? (
             <div className="pt-empty">
               <p>
-                This lesson could not be loaded.{' '}
+                {t('learn.lesson.loadError')}{' '}
                 <button type="button" className="link-btn" onClick={content.reload}>
-                  Try again
+                  {t('common.tryAgain')}
                 </button>
               </p>
             </div>
@@ -323,7 +326,7 @@ function LessonPage() {
                     key={lesson.quiz.dbId}
                     course={course}
                     quiz={lesson.quiz}
-                    continueLabel={tabAfter('check') ? 'Continue' : nextLabel}
+                    continueLabel={tabAfter('check') ? t('learn.lesson.continue') : nextLabel}
                     onContinue={() => (tabAfter('check') ? setTab(tabAfter('check')) : finishAndContinue())}
                   />
                 ) : null}
@@ -333,12 +336,12 @@ function LessonPage() {
             </>
           ) : null}
 
-          <nav className="lp-foot" aria-label="Lesson navigation">
+          <nav className="lp-foot" aria-label={t('learn.lesson.nav')}>
             {previous ? (
               <Link to={`/courses/${course.slug}/lessons/${previous.id}`} className="btn btn--ghost lp-prev">
                 <ArrowLeft size={16} aria-hidden="true" />
                 <span>
-                  <small>Previous</small>
+                  <small>{t('learn.previous')}</small>
                   {previous.title}
                 </span>
               </Link>

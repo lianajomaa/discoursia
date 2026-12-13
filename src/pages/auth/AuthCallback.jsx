@@ -11,36 +11,38 @@ import { useAuth } from '../../context/AuthContext'
 import { linkError } from '../../lib/supabase'
 import { friendlyAuthError, safeNext } from '../../lib/authMessages'
 import { AuthLoading, AuthShell, NotConfigured } from '../../components/auth/AuthParts'
+import { useT } from '../../i18n/index.jsx'
 
 function AuthCallback() {
   const { configured, loading, user, profile } = useAuth()
+  const { t } = useT()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   const [brokenLink] = useState(() => linkError('/auth/callback'))
 
   if (!configured) {
     return (
-      <AuthShell title="Confirm your email.">
+      <AuthShell title={t('portal.callback.title')}>
         <NotConfigured />
       </AuthShell>
     )
   }
-  if (loading) return <AuthLoading label="Confirming your email…" />
+  if (loading) return <AuthLoading label={t('portal.callback.loading')} />
 
   if (user) {
     const firstName = (profile?.full_name || user.user_metadata?.full_name || '').split(' ')[0]
     return (
-      <AuthShell title="Email confirmed." lead="Your account is ready.">
+      <AuthShell title={t('portal.callback.okTitle')} lead={t('portal.callback.okLead')}>
         <div className="auth-card">
-          <h2>{firstName ? `Welcome, ${firstName}.` : 'Welcome.'}</h2>
-          <p className="sub">You are signed in. Your progress and certificates will be saved here.</p>
+          <h2>{firstName ? t('portal.callback.welcomeName', { name: firstName }) : t('portal.callback.welcome')}</h2>
+          <p className="sub">{t('portal.callback.okText')}</p>
           <div className="auth-actions">
             <Link className="btn btn--solid" to={next}>
-              {next === '/dashboard' ? 'Go to My learning' : 'Continue'}
+              {next === '/dashboard' ? t('portal.goMyLearning') : t('portal.continue')}
               <span className="arw">&rarr;</span>
             </Link>
             <Link className="btn btn--ghost" to="/courses">
-              Browse courses
+              {t('portal.browseCourses')}
             </Link>
           </div>
         </div>
@@ -49,19 +51,18 @@ function AuthCallback() {
   }
 
   return (
-    <AuthShell title="Confirm your email.">
+    <AuthShell title={t('portal.callback.title')}>
       <div className="auth-card">
-        <h2>This link did not work</h2>
+        <h2>{t('portal.callback.badH2')}</h2>
         <p className="sub">
           {brokenLink
             ? friendlyAuthError({ code: brokenLink.code, message: brokenLink.message })
-            : 'The link may have expired or already been used.'}{' '}
-          If you have already confirmed your email, simply sign in. Otherwise, sign in and
-          we will offer to send a fresh link.
+            : t('portal.callback.badDefault')}{' '}
+          {t('portal.callback.badAfter')}
         </p>
         <div className="auth-actions">
           <Link className="btn btn--solid" to="/signin">
-            Sign in<span className="arw">&rarr;</span>
+            {t('portal.signIn')}<span className="arw">&rarr;</span>
           </Link>
         </div>
       </div>

@@ -20,6 +20,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
 import { useCatalog } from './CatalogContext'
+import { currentLang, translate } from '../i18n/core'
 import { getCompletableItems, getLesson, getLessons } from '../lib/courseHelpers'
 
 const ProgressContext = createContext(null)
@@ -130,9 +131,9 @@ async function loadProgress(userId) {
 function describe(error) {
   const text = String(error?.message || '')
   if (/failed to fetch|network/i.test(text)) {
-    return 'We could not reach the server, so your last change was not saved. Check your connection.'
+    return translate(currentLang(), 'app.sync.offline')
   }
-  return 'Your last change could not be saved. Please try again.'
+  return translate(currentLang(), 'app.sync.failed')
 }
 
 export function ProgressProvider({ children }) {
@@ -341,6 +342,9 @@ export function ProgressProvider({ children }) {
         p_answers: answers,
       })
       if (error) return { data: null, error }
+      if (currentLang() === 'ar' && Array.isArray(result?.results)) {
+        result.results = result.results.map((x) => (x.explanation_ar ? { ...x, explanation: x.explanation_ar } : x))
+      }
       update((d) => ({
         attempts: new Map(d.attempts).set(
           quiz.dbId,
@@ -373,6 +377,8 @@ export function ProgressProvider({ children }) {
         p_chosen_index: chosenIndex,
       })
       if (error) return { data: null, error }
+      // the Arabic explanation, when Arabic is on and one has been written
+      if (answer && currentLang() === 'ar' && answer.explanation_ar) answer.explanation = answer.explanation_ar
       const result = answer?.result
       if (result) {
         update((d) => ({
