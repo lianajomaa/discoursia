@@ -99,6 +99,11 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   saved as a quiz attempt when the round ends). submit_quiz returns no
   per-question marks for the final assessment. The old /quiz address
   redirects to the lesson's Knowledge check tab.
+- Admin analytics (upgrade part 3): AdminHome.jsx reads admin_analytics(range)
+  ('7d', '30d', '12m'; update 004). Charts are inline SVG in
+  src/components/admin/Charts.jsx (drawn at measured width). Before 004 is
+  run the page shows dashes and empty states. Funnel, plan mix and most
+  opened lessons are all-time; tiles and trends follow the range.
 - Database changes after phase 1 go in supabase/updates/NNN-*.sql (run
   once in the SQL Editor) and are also folded into schema.sql.
 

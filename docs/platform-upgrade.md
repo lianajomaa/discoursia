@@ -53,3 +53,15 @@ Page:
 - Keep the existing sidebar and all existing admin pages working.
 
 Start PART 1 now.
+
+PART 4 - ARABIC VERSION
+The visitor can choose English or Arabic. English stays the default.
+- A language switch in the header and footer, on every page including the portal and admin: "EN" and "العربية". Remember the choice in the browser, and for signed-in users save it on their profile (new column profiles.language, 'en' or 'ar', which the student may update) so it follows them across devices.
+- Put every piece of interface text into translation files (English and Arabic). No hard-coded text left in components. Use a small, light approach; do not add a heavy library unless you need it.
+- Arabic is Modern Standard Arabic, professional and warm, suitable for Kuwait. Keep "Discoursia.ai" in Latin letters. Use Western digits (1, 2, 3). Show the currency as "د.ك" in Arabic and KWD in English. Format dates for Kuwait.
+- Right-to-left done properly: set lang and dir on the html element, use CSS logical properties so the whole layout mirrors (header, menus, cards, sidebars, timeline, tables, admin sidebar), arrows and chevrons point the other way, progress bars fill from the right, the ticker moves the other way, charts read right to left where that is natural.
+- Arabic typography: load Arabic fonts from Google Fonts only when Arabic is active. Suggested: IBM Plex Sans Arabic for text and an elegant Arabic serif such as Noto Naskh Arabic or Amiri for headings, to match the feel of Fraunces. For Arabic, remove letter-spacing, uppercase and italics (they break Arabic letters), and give lines a little more height.
+- Course content: add Arabic fields in the database for everything a student reads (course title, subtitle, descriptions, outcomes, includes, module titles, lesson titles, lesson content, quiz questions, options and explanations, exercises, resources titles, plan names, taglines and features). When Arabic is chosen, show the Arabic text, and fall back to English when the Arabic is empty. Add the Arabic fields to the admin editors, side by side with the English ones, with a clear "Arabic missing" marker.
+- Write a first Arabic draft for the existing courses, modules, lessons and plans, and put it in a seed update. List every piece of Arabic you wrote in docs/arabic-review.md so Jana can review and correct it before launch. Mark the Terms and Privacy pages in Arabic as drafts that need review too.
+- Certificates and the verify page follow the chosen language.
+- Check every page in Arabic at phone and desktop width: no overflow, nothing cut off, no leftover English, nothing still aligned the wrong way.
