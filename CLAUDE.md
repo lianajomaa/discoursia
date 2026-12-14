@@ -130,9 +130,11 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   Arabic course draft: src/data/arabic.js -> node scripts/build-arabic.mjs ->
   update 006; review list in docs/arabic-review.md. profiles.language follows
   the student (a choice made in this browser wins and is saved).
-- Simpler journey (upgrade part 5): signed-in header is My learning,
-  Courses, language, account menu (+ Admin dashboard for admins); admins
-  land on /admin after sign-in. /account holds the student's details.
+- Simpler journey (upgrade part 5): signed-in header is Home, Courses,
+  My learning, language, account menu (+ Admin dashboard for admins). The
+  logo and / always show the home page; only the moment of signing in
+  sends a student to My learning and an admin to /admin. The admin sidebar
+  starts with "View site". /account holds the student's details.
   The course page's one main button and the lesson's "Next: …" button come
   from src/lib/lessonTools.js (lessonForward, stepAfterLesson). Admin
   sidebar: Home, Courses, Students (+ Certificates tab), Messages,

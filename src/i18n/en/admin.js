@@ -325,6 +325,7 @@ export default {
   /* ---------- Part 5B: simpler admin (Home, access, help, settings tabs) ---------- */
   'admin.nav.home': 'Home',
   'admin.nav.help': 'How to use this dashboard',
+  'admin.nav.viewSite': 'View site',
   'admin.nav.newCount_one': '{n} new message',
   'admin.nav.newCount_other': '{n} new messages',
   'admin.settingsHub.lead': 'Prices, contact details, who can manage the site, and payments.',

@@ -342,6 +342,7 @@ export default {
   /* ---------- Part 5B: simpler admin (Home, access, help, settings tabs) ---------- */
   'admin.nav.home': 'الرئيسية',
   'admin.nav.help': 'كيفية استخدام لوحة التحكم',
+  'admin.nav.viewSite': 'عرض الموقع',
   'admin.nav.newCount_zero': 'لا رسائل جديدة',
   'admin.nav.newCount_one': 'رسالة جديدة واحدة',
   'admin.nav.newCount_two': 'رسالتان جديدتان',

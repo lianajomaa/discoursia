@@ -10,8 +10,8 @@
  */
 
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { ChevronDown, CircleHelp } from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { ArrowUpRight, ChevronDown, CircleHelp } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { MESSAGES_CHANGED } from '../../lib/admin'
 import { AdminProvider } from '../../components/admin/AdminUI'
@@ -82,6 +82,11 @@ function AdminLayout() {
       <div className="adm">
         <div className="wrap adm-grid">
           <aside className="adm-side">
+            {/* back to the public site; the header's "Admin dashboard" button returns here */}
+            <Link className="adm-viewsite" to="/">
+              {t('admin.nav.viewSite')}
+              <ArrowUpRight size={14} aria-hidden="true" className="adm-viewsite-ic" />
+            </Link>
             <button
               type="button"
               className="adm-menu-btn"

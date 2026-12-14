@@ -29,10 +29,11 @@ const links = [
   { nameKey: 'site.nav.packages', path: '/packages' },
 ]
 
-// Signed in: a short header. The marketing links live in the footer.
+// Signed in: a short header (Home first). The other pages live in the footer.
 const memberLinks = [
-  { nameKey: 'site.nav.myLearning', path: '/dashboard' },
+  { nameKey: 'site.nav.home', path: '/', end: true },
   { nameKey: 'site.nav.courses', path: '/courses' },
+  { nameKey: 'site.nav.myLearning', path: '/dashboard' },
 ]
 
 // The footer carries every page, for everyone.

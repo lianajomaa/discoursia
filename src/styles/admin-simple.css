@@ -133,3 +133,16 @@
    course text in the Arabic admin (and the other way round) starts at the
    right edge and is never shown from its end. */
 .adm :is(input[type="text"], input:not([type]), textarea) { unicode-bidi: plaintext; }
+
+/* "View site" at the top of the admin sidebar (also above the phone menu) */
+.adm-viewsite {
+  display: flex; align-items: center; gap: 8px;
+  margin-block-end: 14px; padding: 11px 12px;
+  border: 1px solid var(--line, #E3E6EF); background: #fff;
+  font-size: 14px; font-weight: 600; color: var(--ink, #232942);
+  transition: border-color .3s var(--ease, ease), color .3s var(--ease, ease);
+}
+.adm-viewsite:hover { border-color: #8FADDC; color: var(--accent, #5A7FBF); }
+.adm-viewsite:focus-visible { outline: 2px solid var(--accent, #5A7FBF); outline-offset: 2px; }
+.adm-viewsite-ic { margin-inline-start: auto; color: var(--accent, #5A7FBF); }
+html[dir="rtl"] .adm-viewsite-ic { scale: -1 1; }
