@@ -87,3 +87,48 @@ Every destructive action asks for confirmation. Every save shows success or a cl
 
 ## PHASE 5 - CHECK
 Go through the whole flow as a new student and as the admin and fix what is broken. Review every table's policies once more. Update CLAUDE.md and docs/backend-plan.md with what now exists, and give me a short list of what is still open before launch (payment provider, own email service for confirmation emails, Terms and Privacy review).
+
+---
+
+## WHERE THINGS STAND (after platform upgrade parts 1-7, December 2026)
+
+Built: database with row level security on every table (schema.sql,
+updates 002-007), accounts with email confirmation, the student portal
+(My learning, Account, lessons, knowledge checks, exercises, final
+assessment, certificates, public certificate check), the admin dashboard
+(Home with quick actions and analytics, Courses in three steps, Students
+with Give access and Certificates, Messages, Settings, How to use this
+dashboard), an Arabic version of the whole site, and a protected contact
+form.
+
+Security review (part 7), table by table:
+- Catalogue (courses, modules, lessons, resources, quizzes, plans, public
+  site settings): anyone reads published rows only; only admins write.
+- Lesson material (lesson_content, quiz_questions, exercises, files):
+  only students with access to that course (or free preview lessons).
+- Answer keys: admins only. Students are marked by submit_quiz and
+  check_knowledge_answer, which never return the right answer number.
+- Model answers: hidden until the student has submitted the exercise.
+- Personal rows (profiles, subscriptions, enrollments, progress,
+  attempts, submissions, certificates, notes, views, answers): each
+  student sees only their own; they may change only name, track, weekly
+  goal and language on their profile. Plans and roles change only through
+  the admin_* functions. Notes are private even from admins.
+- contact_messages: nobody writes directly; send_contact_message() checks
+  the fields, ignores bots and limits sending. Only admins read the inbox.
+- Payments and the audit log: read-only (admins; students their own
+  payments). Storage: course files only for students with access.
+The automated check suite covers all of the above (349 checks).
+
+Still open before launch:
+1. A payment provider (MyFatoorah or Tap, for KNET). Until then Jana gives
+   access by hand with "Give access"; checkout stays a design.
+2. Our own email service for sign-up confirmation and password emails
+   (Supabase's built-in sender is limited to a few emails an hour and may
+   land in spam). Set it up in Supabase > Authentication > SMTP.
+3. Terms and Privacy: placeholder drafts in English and Arabic; they need
+   a lawyer's review.
+4. Arabic review: Jana checks docs/arabic-review.md.
+5. Course content: lesson videos, introductions, knowledge-check questions
+   and exercises are still empty for most lessons (Admin > Home lists them).
+6. A link preview image for WhatsApp and LinkedIn.

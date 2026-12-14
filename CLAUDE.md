@@ -151,8 +151,11 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
 - Database changes after phase 1 go in supabase/updates/NNN-*.sql (run
   once in the SQL Editor) and are also folded into schema.sql.
 
-## Still to do
-- Terms and Privacy are placeholder drafts.
+## Still to do (full list: end of docs/backend-plan.md)
+- Payment provider (MyFatoorah or Tap); until then access is given by hand.
+- Own email service (SMTP) for confirmation and password emails.
+- Terms and Privacy are placeholder drafts (English and Arabic).
+- Arabic draft to review (docs/arabic-review.md); most lesson content empty.
 - No link preview image for WhatsApp or LinkedIn.
 
 ## Working style

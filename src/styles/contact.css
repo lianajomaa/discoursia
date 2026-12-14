@@ -63,3 +63,4 @@
 .cf-other:hover .v { color: var(--accent); }
 .cf-other .s { margin-top: 8px; font-size: 14px; color: var(--muted); line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) { .cf-topic span, .cf-form textarea { transition: none; } }
+.cf-form :is(input[type="text"], textarea) { unicode-bidi: plaintext; }
