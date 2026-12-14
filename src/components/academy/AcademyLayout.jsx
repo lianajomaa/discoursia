@@ -19,6 +19,7 @@ import { useT } from '../../i18n/index.jsx'
 import markWhite from '../../assets/mark-white.png'
 import wordWhite from '../../assets/wordmark-white.png'
 
+// Signed-out visitors: the marketing links.
 const links = [
   { nameKey: 'site.nav.home', path: '/', end: true },
   { nameKey: 'site.nav.about', path: '/about' },
@@ -28,6 +29,13 @@ const links = [
   { nameKey: 'site.nav.packages', path: '/packages' },
 ]
 
+// Signed in: a short header. The marketing links live in the footer.
+const memberLinks = [
+  { nameKey: 'site.nav.myLearning', path: '/dashboard' },
+  { nameKey: 'site.nav.courses', path: '/courses' },
+]
+
+// The footer carries every page, for everyone.
 const footerColumns = [
   {
     headingKey: 'site.footer.learn',
@@ -35,13 +43,14 @@ const footerColumns = [
       { nameKey: 'site.nav.courses', path: '/courses' },
       { nameKey: 'site.nav.students', path: '/students' },
       { nameKey: 'site.nav.professionals', path: '/professionals' },
+      { nameKey: 'site.nav.packages', path: '/packages' },
     ],
   },
   {
     headingKey: 'site.footer.company',
     items: [
+      { nameKey: 'site.nav.home', path: '/' },
       { nameKey: 'site.nav.about', path: '/about' },
-      { nameKey: 'site.nav.packages', path: '/packages' },
       { nameKey: 'site.nav.contact', path: '/contact' },
     ],
   },
@@ -58,8 +67,12 @@ function Brand({ onClick }) {
 }
 
 function SiteLayout() {
-  const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
+  // The phone menu belongs to the page it was opened on, so moving to
+  // another page closes it without an effect.
+  const [menuAt, setMenuAt] = useState(null)
+  const menuOpen = menuAt === pathname
+  const setMenuOpen = (open) => setMenuAt(open ? pathname : null)
   const navigate = useNavigate()
   const { configured, user, profile, isAdmin, signOut } = useAuth()
   const { syncError, clearSyncError } = useProgress()
@@ -67,6 +80,7 @@ function SiteLayout() {
   const { t } = useT()
   // from Site settings in the admin dashboard
   const linkedin = settings.social_links?.linkedin || 'https://www.linkedin.com/in/jana-saab/'
+  const navLinks = user ? memberLinks : links
 
   // "Sign in" brings people back to the page they were on.
   const signInPath =
@@ -80,9 +94,8 @@ function SiteLayout() {
     navigate('/')
   }
 
-  // Close the menu and return to the top whenever the route changes.
+  // Return to the top whenever the route changes.
   useEffect(() => {
-    setMenuOpen(false)
     window.scrollTo(0, 0)
   }, [pathname])
 
@@ -92,10 +105,10 @@ function SiteLayout() {
     if (!menuOpen) return
 
     const onKey = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key === 'Escape') setMenuAt(null)
     }
     const onResize = () => {
-      if (window.innerWidth > 880) setMenuOpen(false)
+      if (window.innerWidth > 880) setMenuAt(null)
     }
 
     document.addEventListener('keydown', onKey)
@@ -108,12 +121,12 @@ function SiteLayout() {
 
   return (
     <>
-      <header className="site-header">
+      <header className={user ? 'site-header is-member' : 'site-header'}>
         <div className="wrap">
           <Brand onClick={() => setMenuOpen(false)} />
 
-          <nav className="nav">
-            {links.map((link) => (
+          <nav className="nav" aria-label={t('site.nav.main')}>
+            {navLinks.map((link) => (
               <NavLink
                 key={link.path}
                 to={link.path}
@@ -129,7 +142,14 @@ function SiteLayout() {
           <div className="head-actions">
             <LanguageSwitch tone="dark" className="head-lang" />
             {user ? (
-              <AccountMenu />
+              <>
+                {isAdmin ? (
+                  <Link className="btn btn--outline-light btn--sm head-admin" to="/admin">
+                    {t('site.nav.adminDashboard')}
+                  </Link>
+                ) : null}
+                <AccountMenu />
+              </>
             ) : (
               <>
                 {configured ? (
@@ -150,41 +170,46 @@ function SiteLayout() {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? t('site.nav.closeMenu') : t('site.nav.openMenu')}
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => setMenuOpen(!menuOpen)}
           >
             <span /><span /><span />
           </button>
         </div>
 
         {menuOpen && (
-          <nav className="mobile-nav" id="mobile-nav">
+          <nav className="mobile-nav" id="mobile-nav" aria-label={t('site.nav.main')}>
             <div className="wrap">
               <LanguageSwitch tone="dark" className="m-lang" />
-              {links.map((link) => (
-                <Link key={link.path} className="m-link" to={link.path}>
-                  {t(link.nameKey)}
-                  <span className="chev">&rarr;</span>
-                </Link>
-              ))}
               {user ? (
                 <>
                   <div className="m-who">{t('site.nav.signedInAs', { name: displayName(profile, user) })}</div>
-                  <Link className="m-link" to="/dashboard">
-                    {t('site.nav.myLearning')}
-                    <span className="chev">&rarr;</span>
-                  </Link>
-                  {isAdmin ? (
-                    <Link className="m-link" to="/admin">
-                      {t('site.nav.admin')}
+                  {memberLinks.map((link) => (
+                    <Link key={link.path} className="m-link" to={link.path}>
+                      {t(link.nameKey)}
                       <span className="chev">&rarr;</span>
                     </Link>
-                  ) : null}
+                  ))}
+                  <Link className="m-link" to="/account">
+                    {t('site.nav.account')}
+                    <span className="chev">&rarr;</span>
+                  </Link>
                   <button type="button" className="m-link" onClick={onMobileSignOut}>
                     {t('site.nav.signOut')}
                   </button>
+                  {isAdmin ? (
+                    <Link className="btn btn--light" to="/admin">
+                      {t('site.nav.adminDashboard')}<span className="arw">&rarr;</span>
+                    </Link>
+                  ) : null}
                 </>
               ) : (
                 <>
+                  {links.map((link) => (
+                    <Link key={link.path} className="m-link" to={link.path}>
+                      {t(link.nameKey)}
+                      <span className="chev">&rarr;</span>
+                    </Link>
+                  ))}
                   {configured ? (
                     <Link className="m-link" to={signInPath}>
                       {t('site.nav.signIn')}

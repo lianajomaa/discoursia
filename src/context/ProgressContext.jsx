@@ -127,10 +127,14 @@ async function loadProgress(userId) {
   }
 }
 
-/** Database error codes worth explaining in plain words. */
+/**
+ * A failed save in plain words for the student (never the raw error):
+ * the connection, or "try again".
+ */
 function describe(error) {
   const text = String(error?.message || '')
-  if (/failed to fetch|network/i.test(text)) {
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+  if (offline || /failed to fetch|network|load failed/i.test(text)) {
     return translate(currentLang(), 'app.sync.offline')
   }
   return translate(currentLang(), 'app.sync.failed')

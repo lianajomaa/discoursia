@@ -1,10 +1,15 @@
 /**
  * STUDENTS  —  /admin/students
  * Every account, newest first, with its current plan. Search by name or email.
+ * Two tabs: Students | Certificates (Certificates.jsx).
+ * ?task=access (from Home, "Give a student access") shows how to do it and
+ * puts the cursor in the search box. ?filter=plan opens "With a plan".
  */
 
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { UserCheck } from 'lucide-react'
+import { AdminTabs } from './SettingsHub'
 import { supabase } from '../../lib/supabase'
 import { must, shortDate, useAdminQuery } from '../../lib/admin'
 import { AdminPage, Card, Empty, Query, Status } from '../../components/admin/AdminUI'
@@ -39,11 +44,30 @@ async function loadStudents() {
   return must(profiles).map((p) => ({ ...p, plan: current.get(p.id) || null }))
 }
 
+const TABS = [
+  { to: '/admin/students', labelKey: 'admin.students.tab.students', end: true },
+  { to: '/admin/students/certificates', labelKey: 'admin.students.tab.certificates' },
+]
+
+/** Students | Certificates, shared with Certificates.jsx. */
+export function StudentsTabs() {
+  const { t } = useT()
+  return <AdminTabs tabs={TABS} label={t('admin.nav.students')} />
+}
+
 function Students() {
   const { t, num } = useT()
+  const [params] = useSearchParams()
+  const giving = params.get('task') === 'access'
   const query = useAdminQuery('students', loadStudents)
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('all')
+  const [filter, setFilter] = useState(() => (FILTERS.some(([v]) => v === params.get('filter')) ? params.get('filter') : 'all'))
+  const searchRef = useRef(null)
+
+  // "Give a student access": the next step is finding the student
+  useEffect(() => {
+    if (giving) searchRef.current?.focus()
+  }, [giving])
 
   const rows = useMemo(() => {
     const list = query.data || []
@@ -59,9 +83,16 @@ function Students() {
 
   return (
     <AdminPage title={t('admin.nav.students')} lead={t('admin.students.lead')}>
+      <StudentsTabs />
+      {giving ? (
+        <div className="notice adm-notice adm-hint" role="status">
+          <UserCheck size={17} aria-hidden="true" /> {t('admin.students.accessHint')}
+        </div>
+      ) : null}
       <Card>
         <div className="adm-toolbar">
           <input
+            ref={searchRef}
             type="search"
             className="adm-search"
             placeholder={t('admin.students.search')}

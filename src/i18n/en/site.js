@@ -18,6 +18,8 @@ export default {
   'site.nav.admin': 'Admin',
   'site.nav.signOut': 'Sign out',
   'site.nav.account': 'Account',
+  'site.nav.adminDashboard': 'Admin dashboard',
+  'site.nav.main': 'Main',
   'site.toast.dismiss': 'Dismiss',
 
   /* ---------- footer ---------- */

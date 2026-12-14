@@ -9,14 +9,17 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check } from 'lucide-react'
-import { getLesson, getLessonNeighbours, questionCount } from '../lib/courseHelpers'
-import { useExercise, useExerciseSolution } from '../lib/learning'
+import { getLesson } from '../lib/courseHelpers'
+import { errorKey, useExercise, useExerciseSolution } from '../lib/learning'
+import { stepAfterLesson, stepLabel } from '../lib/lessonTools'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import LockedCourse from '../components/academy/LockedCourse'
 import LearnBar from '../components/learn/LearnBar'
 import CourseContent from '../components/learn/CourseContent'
 import NotFoundPanel from '../components/learn/NotFoundPanel'
+import LoadError from '../components/learn/LoadError'
+import Celebration from '../components/learn/Celebration'
 import { useT } from '../i18n/index.jsx'
 
 function ExercisePage() {
@@ -28,7 +31,8 @@ function ExercisePage() {
   const lesson = course ? getLesson(course, lessonId) : null
   const outline = lesson?.exercise || null
 
-  const { saveExercise, getExercise, completeLesson, getAssessment } = useProgress()
+  const progress = useProgress()
+  const { saveExercise, getExercise, completeLesson } = progress
   const brief = useExercise(outline?.dbId)
   const saved = outline && course ? getExercise(course.slug, outline.id) : null
   const solution = useExerciseSolution(outline?.dbId, saved?.submittedAt)
@@ -38,6 +42,7 @@ function ExercisePage() {
   const submitted = Boolean(saved)
   const [busy, setBusy] = useState(false)
   const [saveError, setSaveError] = useState('')
+  const [celebrate, setCelebrate] = useState(false)
 
   if (!course || !lesson || !outline) {
     return (
@@ -50,9 +55,9 @@ function ExercisePage() {
     )
   }
 
-  const { next } = getLessonNeighbours(course, lesson.id)
   const lessonPath = `/courses/${course.slug}/lessons/${lesson.id}`
-  const final = course.finalAssessment && questionCount(course.finalAssessment) > 0
+  // the one way forward after this exercise
+  const step = stepAfterLesson(course, lesson.id, progress)
   const dirty = draft !== null && draft.trim() !== (saved?.response || '')
 
   const submit = async (event) => {
@@ -63,7 +68,7 @@ function ExercisePage() {
     const { error } = await saveExercise(course.slug, outline.id, response.trim())
     setBusy(false)
     if (error) {
-      setSaveError(t('learn.ex.saveError'))
+      setSaveError(t(errorKey(error, 'learn.ex.saveError')))
       return
     }
     setDraft(null)
@@ -71,9 +76,9 @@ function ExercisePage() {
 
   const continueOn = () => {
     completeLesson(course.slug, lesson.id)
-    if (next) navigate(`/courses/${course.slug}/lessons/${next.id}`)
-    else if (final && !getAssessment(course.slug)?.passed) navigate(`/courses/${course.slug}/assessment`)
-    else navigate(lessonPath)
+    if (step.kind === 'certificate' && !step.earned) setCelebrate(true)
+    else if (step.kind === 'done') setCelebrate(true)
+    else navigate(step.to)
   }
 
   const modelAnswer = solution.data?.modelAnswer || ''
@@ -103,12 +108,7 @@ function ExercisePage() {
           {brief.status === 'locked' ? <LockedCourse course={course} what="exercise" onUnlocked={brief.reload} /> : null}
           {brief.status === 'loading' ? <div className="kc kc-note">{t('learn.ex.loading')}</div> : null}
           {brief.status === 'error' ? (
-            <div className="kc kc-note">
-              {t('learn.ex.loadError')}{' '}
-              <button type="button" className="link-btn" onClick={brief.reload}>
-                {t('common.tryAgain')}
-              </button>
-            </div>
+            <LoadError error={brief.error} onRetry={brief.reload} fallback="learn.ex.loadError" />
           ) : null}
 
           {brief.status === 'ready' ? (
@@ -150,7 +150,7 @@ function ExercisePage() {
                       t('learn.ex.chars', { count: response.trim().length, n: num(response.trim().length) })
                     )}
                   </span>
-                  <button type="submit" className="btn btn--solid" disabled={!response.trim() || busy || (submitted && !dirty)}>
+                  <button type="submit" className={`btn ${submitted ? 'btn--ghost' : 'btn--solid'}`} disabled={!response.trim() || busy || (submitted && !dirty)}>
                     {busy ? t('learn.status.saving') : submitted ? t('learn.ex.saveChanges') : t('learn.ex.submit')}
                   </button>
                 </div>
@@ -201,18 +201,18 @@ function ExercisePage() {
                 {lesson.title}
               </span>
             </Link>
-            {submitted ? (
-              <button type="button" className="btn btn--solid" onClick={continueOn}>
-                {next ? t('learn.lesson.nextLesson') : final ? t('learn.ex.goFinal') : t('learn.ex.backToLesson')}
-                <span className="arw">&rarr;</span>
+            {brief.status === 'ready' ? (
+              // before the response is in, moving on is possible but quiet: Submit leads
+              <button type="button" className={`btn ${submitted ? 'btn--solid' : 'btn--ghost'} lf-next`} onClick={continueOn}>
+                <span>{stepLabel(step, t)}</span>
+                <span className="arw" aria-hidden="true">&rarr;</span>
               </button>
-            ) : (
-              <span />
-            )}
+            ) : null}
           </nav>
         </main>
         <CourseContent course={course} currentLessonId={lesson.id} />
       </div>
+      {celebrate ? <Celebration course={course} onClose={() => setCelebrate(false)} /> : null}
     </>
   )
 }

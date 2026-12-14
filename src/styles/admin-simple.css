@@ -1,0 +1,130 @@
+/* admin-simple styles (parts 5-6). Class rules only; element rules belong in @layer base. */
+
+/* save bar that stays in view while there are unsaved changes */
+.adm-sticky-save {
+  position: sticky; inset-block-end: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-block-start: 20px; padding: 12px 16px;
+  background: #fff; border: 1px solid var(--line, #E3E6EF);
+  box-shadow: 0 -6px 18px rgba(35, 41, 66, .06);
+}
+.adm-sticky-save.is-dirty { border-color: #8FADDC; }
+.adm-sticky-note { font-size: 13px; color: #5b6380; }
+
+/* ---------- sidebar: five links, a new-message count, the help link ---------- */
+.adm-link-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.adm-nav-count {
+  min-width: 22px; padding: 1px 7px; border-radius: 999px; text-align: center;
+  font-size: 12px; font-weight: 600; line-height: 1.6; background: var(--accent); color: #fff;
+}
+.adm-nav-help {
+  display: flex; align-items: center; gap: 8px; margin-block-start: 18px; padding: 12px 10px 4px;
+  border-block-start: 1px solid var(--line); font-size: 13px; color: var(--muted);
+  transition: color 0.25s var(--ease);
+}
+.adm-nav-help:hover, .adm-nav-help.is-active { color: var(--accent); }
+
+/* ---------- tabs (Settings, Students) ---------- */
+.adm-tabs {
+  display: flex; flex-wrap: wrap; gap: 4px 22px; margin-block-end: 22px;
+  border-block-end: 1px solid var(--line);
+}
+.adm-tab {
+  padding: 10px 0 12px; margin-block-end: -1px; font-size: 14.5px; color: var(--muted);
+  border-block-end: 2px solid transparent; transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.adm-tab:hover { color: var(--accent); }
+.adm-tab.is-active { color: var(--text); font-weight: 500; border-block-end-color: var(--accent); }
+.adm-subhead {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+  margin-block-end: 18px;
+}
+.adm-subhead p { color: var(--muted); font-size: 14.5px; max-width: 62ch; }
+
+/* ---------- Home: the four large buttons ---------- */
+.adm-home-block + .adm-card, .adm-card + .adm-home-block { margin-block-start: 34px; }
+.adm-home-title { font-family: var(--display); font-weight: 500; font-size: clamp(1.25rem, 2.2vw, 1.5rem); line-height: 1.2; margin-block-end: 16px; }
+.adm-home-numbers { margin-block-end: 18px; }
+.adm-home-numbers .adm-home-title { margin-block-end: 4px; }
+.adm-home-numbers p { color: var(--muted); font-size: 14px; }
+.adm-do { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); margin-block-end: 26px; }
+@media (min-width: 640px) { .adm-do { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.adm-do-card {
+  position: relative; display: flex; align-items: center; gap: 16px; min-height: 104px; padding: 20px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--text); overflow: hidden;
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), border-color 0.5s var(--ease);
+}
+.adm-do-card::before {
+  content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: var(--start-edge);
+  transition: transform 0.6s var(--ease);
+}
+.adm-do-card:hover { transform: translateY(-4px); box-shadow: var(--lift); border-color: #CFD8EA; }
+.adm-do-card:hover::before { transform: scaleX(1); }
+.adm-do-card:hover .orb { background: var(--navy-deep); border-color: var(--navy-deep); color: #fff; }
+.adm-do-card:hover .ic { background: var(--navy-deep); border-color: var(--navy-deep); color: #fff; }
+.adm-do-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.adm-do-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.adm-do-text strong { font-family: var(--display); font-weight: 500; font-size: 1.15rem; line-height: 1.25; }
+.adm-do-text span { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .adm-do-card, .adm-do-card::before { transition: none; } .adm-do-card:hover { transform: none; } }
+
+/* ---------- Home: needs your attention ---------- */
+.adm-attn { list-style: none; margin: 0; padding: 0; }
+.adm-attn > li {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; font-size: 14.5px;
+  border-block-start: 1px solid var(--line);
+}
+.adm-attn > li:first-child { border-block-start: 0; padding-block-start: 0; }
+.adm-attn > li > svg { flex: none; margin-block-start: 3px; color: var(--accent); }
+.adm-attn > li > div { min-width: 0; }
+.adm-attn a { color: var(--text); overflow-wrap: anywhere; }
+.adm-attn a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.adm-attn ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.adm-attn ul li::before { content: "–"; color: var(--muted); margin-inline-end: 8px; }
+.adm-attn-sub, .adm-attn-more { color: var(--muted); font-size: 13px; }
+.adm-attn-more { margin-block-start: 4px; }
+.adm-allgood { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text); }
+.adm-allgood svg { color: var(--accent); flex: none; }
+
+/* a calm hint above a list (Students, ?task=access) */
+.adm-hint { display: flex; align-items: center; gap: 10px; }
+.adm-hint svg { flex: none; color: var(--accent); }
+
+/* ---------- one student: access ---------- */
+.adm-access-now { font-size: 16px; line-height: 1.5; margin-block-end: 4px; }
+.adm-access-actions { margin-block-start: 16px; align-items: center; }
+.adm-give { margin-block-start: 18px; padding-block-start: 18px; border-block-start: 1px solid var(--line); display: flex; flex-direction: column; gap: 18px; }
+.adm-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.adm-steps li { display: flex; align-items: center; gap: 8px; }
+.adm-steps li.is-now { color: var(--text); font-weight: 500; }
+.adm-steps li.is-done { color: var(--accent); }
+.adm-step-no {
+  width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center;
+  border: 1px solid currentColor; font-size: 12px;
+}
+.adm-steps li.is-now .adm-step-no { background: var(--accent); border-color: var(--accent); color: #fff; }
+.adm-pick { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .adm-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.adm-pick legend { font-size: 15px; font-weight: 500; margin-block-end: 10px; padding: 0; }
+.adm-pick .adm-field { grid-column: 1 / -1; max-width: 280px; }
+.adm-pick-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); transition: border-color 0.25s var(--ease), background 0.25s var(--ease);
+}
+.adm-pick-item:hover { border-color: var(--accent); }
+.adm-pick-item.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.adm-pick-item input { accent-color: var(--accent); width: 16px; height: 16px; margin-block-start: 3px; flex: none; }
+.adm-pick-item span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.adm-pick-item strong { font-weight: 500; font-size: 14.5px; }
+.adm-pick-item small { font-size: 12.5px; color: var(--muted); }
+.adm-give-confirm { display: flex; flex-direction: column; gap: 6px; }
+.adm-give-sentence { font-family: var(--display); font-size: 1.25rem; line-height: 1.35; }
+
+/* ---------- How to use this dashboard ---------- */
+.adm-help { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.adm-help-item { display: flex; gap: 18px; padding: 22px 20px; background: var(--surface); }
+.adm-help-no { flex: none; font-family: var(--display); font-size: 1.1rem; color: var(--accent); line-height: 1.5; }
+.adm-help-item > div { min-width: 0; }
+.adm-help-item h2 { font-family: var(--display); font-weight: 500; font-size: 1.15rem; line-height: 1.3; margin-block-end: 6px; }
+.adm-help-item p { font-size: 14.5px; line-height: 1.65; color: var(--text); max-width: 70ch; margin-block-end: 8px; }

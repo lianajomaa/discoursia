@@ -2,14 +2,15 @@
  * SIGN IN  —  /signin?next=/somewhere
  *
  * Email and password. On success the person goes back to the page that sent
- * them here (`next`), or to My learning. If their email is not confirmed yet,
- * they can ask for the link again right here.
+ * them here (`next`); without one, admins go to the admin dashboard and
+ * everyone else to My learning. If their email is not confirmed yet, they
+ * can ask for the link again right here.
  */
 
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { friendlyAuthError, looksLikeEmail, safeNext } from '../../lib/authMessages'
+import { friendlyAuthError, landingPath, looksLikeEmail, safeNext } from '../../lib/authMessages'
 import {
   AuthLoading,
   AuthShell,
@@ -22,19 +23,19 @@ import { useResend } from './useResend'
 import { useT } from '../../i18n/index.jsx'
 
 function SignIn() {
-  const { configured, loading, user, signIn } = useAuth()
+  const { configured, loading, user, isAdmin, profileLoading, signIn } = useAuth()
   const { t } = useT()
   const [params] = useSearchParams()
   const nextParam = params.get('next')
-  const next = safeNext(nextParam)
-  const carry = nextParam ? `?next=${encodeURIComponent(next)}` : ''
+  const next = safeNext(nextParam, '')
+  const carry = next ? `?next=${encodeURIComponent(next)}` : ''
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState(null) // { text, unconfirmed }
   const [busy, setBusy] = useState(false)
-  const resender = useResend(email, nextParam ? next : '')
+  const resender = useResend(email, next)
 
   if (!configured) {
     return (
@@ -45,7 +46,10 @@ function SignIn() {
   }
   if (loading) return <AuthLoading />
   // Signed in (now or already): the session update brings us here.
-  if (user) return <Navigate to={next} replace />
+  if (user) {
+    const to = landingPath({ nextParam, isAdmin, profileLoading })
+    return to ? <Navigate to={to} replace /> : <AuthLoading />
+  }
 
   async function onSubmit(event) {
     event.preventDefault()
@@ -70,9 +74,7 @@ function SignIn() {
     <AuthShell title={t('portal.signin.title')} lead={t('portal.signin.lead')}>
       <div className="auth-card">
         <h2>{t('portal.signIn')}</h2>
-        {nextParam ? (
-          <p className="sub">{t('portal.signin.needed')}</p>
-        ) : null}
+        {next ? <p className="sub">{t('portal.signin.needed')}</p> : null}
 
         {formError ? (
           <Notice tone="error">
@@ -119,9 +121,12 @@ function SignIn() {
         </form>
       </div>
 
-      <p className="auth-alt">
-        {t('portal.signin.new')} <Link to={`/signup${carry}`}>{t('portal.signin.create')}</Link>
-      </p>
+      <div className="auth-new">
+        <p>{t('portal.signin.new')}</p>
+        <Link className="btn btn--ghost" to={`/signup${carry}`}>
+          {t('portal.signin.create')}
+        </Link>
+      </div>
     </AuthShell>
   )
 }

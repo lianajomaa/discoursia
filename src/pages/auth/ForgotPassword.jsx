@@ -13,9 +13,10 @@ import { AuthShell, Field, NotConfigured, Notice } from '../../components/auth/A
 import { useT } from '../../i18n/index.jsx'
 
 function ForgotPassword() {
-  const { configured, sendPasswordReset } = useAuth()
+  const { configured, user, sendPasswordReset } = useAuth()
   const { t, tr } = useT()
-  const [email, setEmail] = useState('')
+  // signed in (from the Account page): their email is already filled in
+  const [email, setEmail] = useState(() => user?.email || '')
   const [error, setError] = useState('')
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)

@@ -78,8 +78,8 @@ function CourseCard({ course, featured = false }) {
 
       <div className="foot">
         <span>
-          {enrolled ? t('site.card.continue') : t('site.card.view')}
-          {enrolled && progress.resumeLesson ? (
+          {progress.isComplete ? t('journey.card.done') : enrolled ? t('site.card.continue') : t('site.card.view')}
+          {enrolled && !progress.isComplete && progress.resumeLesson ? (
             <span className="next"> · {t('site.card.next', { title: progress.resumeLesson.title })}</span>
           ) : null}
         </span>

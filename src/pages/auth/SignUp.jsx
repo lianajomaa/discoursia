@@ -1,18 +1,22 @@
 /**
- * SIGN UP  —  /signup
+ * SIGN UP  —  /signup?next=/courses/some-course/lessons/some-lesson
  *
- * Name, email, password and track (student or professional). Supabase sends
- * a confirmation email; the account works only after that link is opened.
- * Every new account is a student: the role is set by the database, never here.
+ * Only name, email and password, plus two large cards: "I am a student" or
+ * "I am a professional". A confirmation email follows; its link brings the
+ * person straight back to `next` (the course they were looking at), or to
+ * My learning. Every new account is a student: the role is set by the
+ * database, never here.
  */
 
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { Briefcase, GraduationCap } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { friendlyAuthError, looksLikeEmail, PASSWORD_MIN, safeNext } from '../../lib/authMessages'
+import { friendlyAuthError, landingPath, looksLikeEmail, PASSWORD_MIN, safeNext } from '../../lib/authMessages'
 import {
   AuthLoading,
   AuthShell,
+  ChoiceCards,
   Field,
   NotConfigured,
   Notice,
@@ -21,12 +25,7 @@ import {
 import CheckEmail from './CheckEmail'
 import { useT } from '../../i18n/index.jsx'
 
-const TRACKS = [
-  { id: 'student', labelKey: 'portal.track.student', subKey: 'portal.track.studentSub' },
-  { id: 'professional', labelKey: 'portal.track.professional', subKey: 'portal.track.professionalSub' },
-]
-
-function validate({ fullName, email, password }, t) {
+function validate({ fullName, email, password, track }, t) {
   const errors = {}
   if (!fullName.trim()) errors.fullName = t('portal.err.name')
   else if (fullName.trim().length > 120) errors.fullName = t('portal.err.nameLong')
@@ -34,17 +33,19 @@ function validate({ fullName, email, password }, t) {
   if (password.length < PASSWORD_MIN) {
     errors.password = t('portal.err.passwordMin', { n: PASSWORD_MIN })
   }
+  if (!track) errors.track = t('portal.err.track')
   return errors
 }
 
 function SignUp() {
-  const { configured, loading, user, signUp } = useAuth()
+  const { configured, loading, user, isAdmin, profileLoading, signUp } = useAuth()
   const { t, tr } = useT()
   const [params] = useSearchParams()
   const nextParam = params.get('next')
-  const next = safeNext(nextParam)
+  // '' when there is no page to return to: the email link then opens My learning
+  const next = safeNext(nextParam, '')
 
-  const [form, setForm] = useState({ fullName: '', email: '', password: '', track: 'student' })
+  const [form, setForm] = useState({ fullName: '', email: '', password: '', track: '' })
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -60,12 +61,15 @@ function SignUp() {
     )
   }
   if (loading) return <AuthLoading />
-  if (user) return <Navigate to={next} replace />
+  if (user) {
+    const to = landingPath({ nextParam, isAdmin, profileLoading })
+    return to ? <Navigate to={to} replace /> : <AuthLoading />
+  }
 
   if (sentTo) {
     return (
       <AuthShell title={t('portal.checkTitle')} lead={t('portal.signup.checkLead')}>
-        <CheckEmail email={sentTo} next={nextParam ? next : ''} onRestart={() => setSentTo('')} />
+        <CheckEmail email={sentTo} next={next} onRestart={() => setSentTo('')} />
       </AuthShell>
     )
   }
@@ -78,30 +82,40 @@ function SignUp() {
     if (Object.keys(found).length) return
 
     setBusy(true)
-    const { error } = await signUp({ ...form, next: nextParam ? next : '' })
+    const { error } = await signUp({ ...form, next })
     setBusy(false)
 
     if (error) {
       setFormError(friendlyAuthError(error))
       return
     }
-    // If email confirmation were off, Supabase would sign them straight in
-    // and the redirect above takes over. With it on, ask them to check email.
+    // With email confirmation on (as here), ask them to check their email.
+    // If it were off, they would be signed in and the redirect above takes over.
     setSentTo(form.email.trim())
   }
 
+  const tracks = [
+    { value: 'student', title: t('portal.signup.student'), text: t('portal.track.studentSub'), icon: GraduationCap },
+    { value: 'professional', title: t('portal.signup.professional'), text: t('portal.track.professionalSub'), icon: Briefcase },
+  ]
+
   return (
-    <AuthShell
-      title={t('portal.signup.title')}
-      lead={t('portal.signup.lead')}
-    >
+    <AuthShell title={t('portal.signup.title')} lead={t('portal.signup.lead')}>
       <div className="auth-card">
         <h2>{t('portal.signup.h2')}</h2>
-        <p className="sub">{t('portal.signup.sub')}</p>
+        <p className="sub">{next ? t('portal.signup.subNext') : t('portal.signup.sub')}</p>
 
         {formError ? <Notice tone="error">{formError}</Notice> : null}
 
         <form className="auth-form" onSubmit={onSubmit} noValidate>
+          <ChoiceCards
+            label={t('portal.signup.iAm')}
+            name="track"
+            value={form.track}
+            onChange={(track) => setForm((f) => ({ ...f, track }))}
+            options={tracks}
+            error={errors.track}
+          />
           <Field
             label={t('portal.field.fullName')}
             autoComplete="name"
@@ -128,28 +142,6 @@ function SignUp() {
             hint={t('portal.pw.hintMin', { n: PASSWORD_MIN })}
           />
 
-          <div className="co-field">
-            <span id="track-label">{t('portal.signup.iAm')}</span>
-            <div className="choices" role="radiogroup" aria-labelledby="track-label">
-              {TRACKS.map((track) => (
-                <label
-                  key={track.id}
-                  className={form.track === track.id ? 'choice is-on' : 'choice'}
-                >
-                  <input
-                    type="radio"
-                    name="track"
-                    value={track.id}
-                    checked={form.track === track.id}
-                    onChange={set('track')}
-                  />
-                  <span className="ck">{t(track.labelKey)}</span>
-                  <span className="cs">{t(track.subKey)}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
           <button type="submit" className="btn btn--solid auth-submit" disabled={busy}>
             {busy ? t('portal.signup.busy') : t('portal.signup.submit')}
           </button>
@@ -165,7 +157,7 @@ function SignUp() {
 
       <p className="auth-alt">
         {t('portal.haveAccount')}{' '}
-        <Link to={nextParam ? `/signin?next=${encodeURIComponent(next)}` : '/signin'}>{t('portal.signIn')}</Link>
+        <Link to={next ? `/signin?next=${encodeURIComponent(next)}` : '/signin'}>{t('portal.signIn')}</Link>
       </p>
     </AuthShell>
   )

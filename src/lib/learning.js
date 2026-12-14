@@ -47,6 +47,20 @@ function useLoader(key, load) {
   return { ...result, reload }
 }
 
+/**
+ * Errors in plain words. Pages never show error.message to a student: they
+ * pick a dictionary key here, so the wording says what to do next.
+ */
+export function isNetworkError(error) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true
+  return /failed to fetch|networkerror|network request|load failed|offline/i.test(String(error?.message || error || ''))
+}
+
+/** 'learn.err.network' when the connection failed, otherwise `fallback`. */
+export function errorKey(error, fallback = 'learn.err.load') {
+  return isNetworkError(error) ? 'learn.err.network' : fallback
+}
+
 /** Lesson video, intro, objectives and takeaways. */
 export function useLessonContent(lessonDbId) {
   const { lang } = useT()
@@ -147,6 +161,7 @@ export function useExerciseSolution(exerciseDbId, submittedAt) {
  * bucket. Fails if the learner has no access to that resource.
  */
 export async function resourceDownloadUrl(path) {
+  if (!supabase) throw new Error('offline')
   const { data, error } = await supabase.storage.from('course-files').createSignedUrl(path, 60)
   if (error) throw error
   return data.signedUrl

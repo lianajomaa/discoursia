@@ -39,6 +39,34 @@ export async function saveWeeklyGoal(userId, goal) {
   return value
 }
 
+// The profile columns a student may change themselves (the database allows
+// exactly these; role and email are never sent from here).
+const OWN_FIELDS = ['full_name', 'track', 'weekly_goal', 'language']
+
+/**
+ * Saves the student's own details. If the language column does not exist
+ * yet (database update not run), the rest is still saved.
+ */
+export async function saveProfile(userId, fields) {
+  const changes = Object.fromEntries(Object.entries(fields).filter(([key]) => OWN_FIELDS.includes(key)))
+  if (!supabase || !userId || !Object.keys(changes).length) return
+  let { error } = await supabase.from('profiles').update(changes).eq('id', userId)
+  if (error && 'language' in changes && /language/i.test(error.message || '')) {
+    const rest = { ...changes }
+    delete rest.language
+    error = Object.keys(rest).length
+      ? (await supabase.from('profiles').update(rest).eq('id', userId)).error
+      : null
+  }
+  if (error) throw error
+}
+
+/** Did the student do anything yet? Hides empty numbers for a new student. */
+export function hasActivity(stats) {
+  const s = stats?.data
+  return Boolean(s && (s.lessons_completed || s.checks_passed || s.certificates || s.minutes_learned))
+}
+
 // The words are in src/i18n/*/portal.js: portal.ach.<key>.title and .hint
 export const ACHIEVEMENTS = {
   first_lesson: { titleKey: 'portal.ach.first_lesson.title', hintKey: 'portal.ach.first_lesson.hint' },

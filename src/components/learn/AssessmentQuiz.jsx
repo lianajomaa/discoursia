@@ -6,9 +6,10 @@
 
 import { useState } from 'react'
 import { RotateCcw } from 'lucide-react'
-import { useQuizQuestions } from '../../lib/learning'
+import { isNetworkError, useQuizQuestions } from '../../lib/learning'
 import { questionCount } from '../../lib/courseHelpers'
 import { ProgressRing } from '../academy/Progress'
+import LoadError from './LoadError'
 import { useT } from '../../i18n/index.jsx'
 
 const ERRORS = {
@@ -20,7 +21,7 @@ const ERRORS = {
 function friendly(error) {
   const code = Object.keys(ERRORS).find((k) => String(error?.message || '').includes(k))
   if (code) return ERRORS[code]
-  return /fetch|network/i.test(String(error?.message || '')) ? 'learn.aq.errNetwork' : 'learn.aq.errOther'
+  return isNetworkError(error) ? 'learn.aq.errNetwork' : 'learn.aq.errOther'
 }
 
 function AssessmentQuiz({ quiz, onSubmit, onPassed, after }) {
@@ -38,14 +39,7 @@ function AssessmentQuiz({ quiz, onSubmit, onPassed, after }) {
   if (expected === 0) return <div className="kc kc-note">{t('learn.aq.beingWritten')}</div>
   if (loaded.status === 'loading') return <div className="kc kc-note">{t('learn.loadingQuestions')}</div>
   if (loaded.status === 'error') {
-    return (
-      <div className="kc kc-note">
-        {t('learn.questionsError')}{' '}
-        <button type="button" className="link-btn" onClick={loaded.reload}>
-          {t('common.tryAgain')}
-        </button>
-      </div>
-    )
+    return <LoadError error={loaded.error} onRetry={loaded.reload} fallback="learn.questionsError" />
   }
   if (loaded.status === 'locked') return <div className="kc kc-note">{t('learn.aq.errNoAccess')}</div>
 
@@ -73,7 +67,7 @@ function AssessmentQuiz({ quiz, onSubmit, onPassed, after }) {
               : t('learn.aq.failText', { n: result.passing_score })}
           </p>
           <div className="kc-actions">
-            {after}
+            {result.passed ? after : null}
             {!result.passed ? (
               <button type="button" className="btn btn--solid" onClick={retry}>
                 <RotateCcw size={15} aria-hidden="true" /> {t('common.tryAgain')}

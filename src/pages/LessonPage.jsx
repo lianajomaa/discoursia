@@ -2,9 +2,12 @@
  * LESSON PAGE  —  /courses/:slug/lessons/:lessonId
  * Design: docs/platform-upgrade.md, part 2.
  *
- * Slim navy bar · video stage · title · tabs (Overview, My notes,
- * Knowledge check, Exercise, Resources; a tab the lesson does not have is
- * hidden) · previous / "Mark complete and continue" · Course content.
+ * Slim navy bar · video stage · title · tabs (Overview, Knowledge check,
+ * Exercise, Resources, My notes; a tab the lesson does not have is hidden)
+ * · previous / ONE forward button "Next: …" · Course content.
+ * The forward button leads into the knowledge check and the exercise
+ * while they are still to do (lessonForward in src/lib/lessonTools.js),
+ * and marks the lesson complete on the way.
  *
  * The outline comes from the catalogue; what is inside a lesson loads only
  * if the database allows it (a preview lesson, or a course the student's
@@ -17,9 +20,9 @@ import { ArrowLeft, Check, FileText } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
-import { getLesson, getLessonNeighbours, getLessons, questionCount } from '../lib/courseHelpers'
+import { getLesson, getLessonNeighbours, questionCount } from '../lib/courseHelpers'
 import { useLessonContent } from '../lib/learning'
-import { recordLessonView } from '../lib/lessonTools'
+import { lessonForward, recordLessonView, stepLabel } from '../lib/lessonTools'
 import LockedCourse from '../components/academy/LockedCourse'
 import ResourceLink from '../components/academy/ResourceLink'
 import LearnBar from '../components/learn/LearnBar'
@@ -29,6 +32,7 @@ import KnowledgeCheck from '../components/learn/KnowledgeCheck'
 import NotesPanel from '../components/learn/NotesPanel'
 import Celebration from '../components/learn/Celebration'
 import NotFoundPanel from '../components/learn/NotFoundPanel'
+import LoadError from '../components/learn/LoadError'
 import { useT } from '../i18n/index.jsx'
 
 /** "a, b and c" in English, "a وb وc" in Arabic. */
@@ -136,7 +140,7 @@ function ExerciseTab({ course, lesson }) {
           ? t('learn.exTab.submitted', { date: date(saved.submittedAt, 'long') })
           : t('learn.exTab.intro')}
       </p>
-      <Link to={`/courses/${course.slug}/lessons/${lesson.id}/exercise`} className="btn btn--solid">
+      <Link to={`/courses/${course.slug}/lessons/${lesson.id}/exercise`} className="btn btn--ghost">
         {saved ? t('learn.exTab.review') : t('learn.exTab.start')}
         <span className="arw">&rarr;</span>
       </Link>
@@ -177,16 +181,8 @@ function LessonPage() {
   const content = useLessonContent(found?.dbId)
   const lesson = found && content.data ? { ...found, ...content.data } : found
 
-  const {
-    visitLesson,
-    completeLesson,
-    uncompleteLesson,
-    isLessonComplete,
-    getQuizScore,
-    getExercise,
-    getAssessment,
-    hasAccess,
-  } = useProgress()
+  const progress = useProgress()
+  const { visitLesson, completeLesson, uncompleteLesson, isLessonComplete, getQuizScore, getExercise } = progress
   const [celebrate, setCelebrate] = useState(false)
 
   const opened = content.status === 'ready'
@@ -201,73 +197,72 @@ function LessonPage() {
     recordLessonView(dbId)
   }, [opened, courseSlug, key, dbId, visitLesson])
 
-  const tabs = []
-  if (lesson && opened) {
-    tabs.push(
-      { id: 'overview', label: t('learn.tab.overview') },
-      { id: 'notes', label: t('learn.tab.notes') }
-    )
-    if (lesson.quiz && questionCount(lesson.quiz) > 0) {
-      tabs.push({ id: 'check', label: t('learn.tab.check'), done: Boolean(getQuizScore(courseSlug, lesson.quiz.id)?.passed) })
-    }
-    if (lesson.exercise) {
-      tabs.push({ id: 'exercise', label: t('learn.tab.exercise'), done: Boolean(getExercise(courseSlug, lesson.exercise.id)) })
-    }
-    if (lesson.resource) tabs.push({ id: 'resources', label: t('learn.tab.resources') })
-  }
-
   if (!course || !lesson) {
     return (
-      <NotFoundPanel title={t('learn.missing.lessonTitle')} text={t('learn.missing.lessonText')} />
+      <NotFoundPanel
+        title={t('learn.missing.lessonTitle')}
+        text={t('learn.missing.lessonText')}
+        to={course ? `/courses/${course.slug}` : '/courses'}
+        cta={course ? t('learn.missing.backToCourse') : undefined}
+      />
     )
+  }
+
+  // Only the tabs this lesson really has (My notes always).
+  const hasCheck = Boolean(lesson.quiz && questionCount(lesson.quiz) > 0)
+  const hasResource = Boolean(lesson.resource?.file)
+  const tabs = []
+  if (opened) {
+    tabs.push({ id: 'overview', label: t('learn.tab.overview') })
+    if (hasCheck) {
+      tabs.push({ id: 'check', label: t('learn.tab.check'), done: Boolean(getQuizScore(course.slug, lesson.quiz.id)?.passed) })
+    }
+    if (lesson.exercise) {
+      tabs.push({ id: 'exercise', label: t('learn.tab.exercise'), done: Boolean(getExercise(course.slug, lesson.exercise.id)) })
+    }
+    if (hasResource) tabs.push({ id: 'resources', label: t('learn.tab.resources') })
+    tabs.push({ id: 'notes', label: t('learn.tab.notes') })
   }
 
   const asked = params.get('tab')
   const active = tabs.some((tab) => tab.id === asked) ? asked : 'overview'
   const setTab = (id) => setParams(id === 'overview' ? {} : { tab: id }, { replace: true })
 
-  const { previous, next, index, total } = getLessonNeighbours(course, lesson.id)
+  const { previous, index, total } = getLessonNeighbours(course, lesson.id)
   const complete = isLessonComplete(course.slug, lesson.id)
   const locked = content.status === 'locked'
   const moduleIndex = course.modules.findIndex((m) => m.id === lesson.moduleId)
 
   const includes = []
-  if (lesson.quiz && questionCount(lesson.quiz) > 0) includes.push(t('learn.lesson.includeCheck'))
+  if (hasCheck) includes.push(t('learn.lesson.includeCheck'))
   if (lesson.exercise) includes.push(t('learn.lesson.includeExercise'))
-  if (lesson.resource) includes.push(t('learn.lesson.includeWorksheet'))
+  if (hasResource) includes.push(t('learn.lesson.includeWorksheet'))
 
-  // after this lesson: the next lesson, the final assessment, or the celebration
-  const final = course.finalAssessment && questionCount(course.finalAssessment) > 0 ? course.finalAssessment : null
-  const othersDone = getLessons(course).every((l) => l.id === lesson.id || isLessonComplete(course.slug, l.id))
-  const finalPassed = Boolean(getAssessment(course.slug)?.passed)
+  // The one way forward. In the Knowledge check tab it goes past the check.
+  const inCheck = active === 'check'
+  const step = lessonForward(course, lesson, progress, { skipCheck: inCheck })
+  const afterCheck = lessonForward(course, lesson, progress, { skipCheck: true })
 
-  const finishAndContinue = () => {
+  const go = (target) => {
+    // the lesson counts as done once the student moves on from it
     if (opened && !complete) completeLesson(course.slug, lesson.id)
-    if (next) {
-      navigate(`/courses/${course.slug}/lessons/${next.id}`)
-    } else if (!othersDone) {
-      const open = getLessons(course).find((l) => l.id !== lesson.id && !isLessonComplete(course.slug, l.id))
-      navigate(`/courses/${course.slug}/lessons/${open.id}`)
-    } else if (final && !finalPassed) {
-      navigate(`/courses/${course.slug}/assessment`)
-    } else if (opened) {
-      setCelebrate(true)
+    if (target.kind === 'check') {
+      setTab('check')
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      window.requestAnimationFrame(() =>
+        document.getElementById('lesson-tabs')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      )
+      return
     }
-  }
-
-  const nextLabel = !opened
-    ? next
-      ? t('learn.lesson.nextLesson')
-      : t('learn.lesson.outline')
-    : complete
-      ? next
-        ? t('learn.lesson.continue')
-        : t('learn.lesson.finish')
-      : t('learn.lesson.markComplete')
-
-  const tabAfter = (id) => {
-    const i = tabs.findIndex((tab) => tab.id === id)
-    return tabs[i + 1]?.id
+    if (target.kind === 'certificate' && target.earned) {
+      navigate(target.to)
+      return
+    }
+    if (target.kind === 'certificate' || target.kind === 'done') {
+      setCelebrate(true)
+      return
+    }
+    navigate(target.to)
   }
 
   return (
@@ -295,22 +290,21 @@ function LessonPage() {
             </p>
           </div>
 
+          {progress.status === 'error' ? (
+            <LoadError error={progress.error} onRetry={progress.reload} fallback="learn.err.progress" className="pt-empty lf-note" />
+          ) : null}
+
           {content.status === 'error' ? (
-            <div className="pt-empty">
-              <p>
-                {t('learn.lesson.loadError')}{' '}
-                <button type="button" className="link-btn" onClick={content.reload}>
-                  {t('common.tryAgain')}
-                </button>
-              </p>
-            </div>
+            <LoadError error={content.error} onRetry={content.reload} fallback="learn.lesson.loadError" className="pt-empty lf-note" />
           ) : null}
 
           {locked ? <LockedCourse course={course} onUnlocked={content.reload} /> : null}
 
           {opened ? (
             <>
-              <Tabs tabs={tabs} active={active} onChange={setTab} />
+              <div id="lesson-tabs" className="lf-anchor">
+                <Tabs tabs={tabs} active={active} onChange={setTab} />
+              </div>
               <div
                 className="lpanel"
                 role="tabpanel"
@@ -326,8 +320,8 @@ function LessonPage() {
                     key={lesson.quiz.dbId}
                     course={course}
                     quiz={lesson.quiz}
-                    continueLabel={tabAfter('check') ? t('learn.lesson.continue') : nextLabel}
-                    onContinue={() => (tabAfter('check') ? setTab(tabAfter('check')) : finishAndContinue())}
+                    continueLabel={stepLabel(afterCheck, t)}
+                    onContinue={() => go(afterCheck)}
                   />
                 ) : null}
                 {active === 'exercise' ? <ExerciseTab course={course} lesson={lesson} /> : null}
@@ -348,22 +342,17 @@ function LessonPage() {
             ) : (
               <span />
             )}
-            {!opened && !next ? (
-              <Link to={`/courses/${course.slug}`} className="btn btn--solid">
-                {nextLabel}
-                <span className="arw">&rarr;</span>
-              </Link>
-            ) : (
-              <button
-                type="button"
-                className="btn btn--solid"
-                onClick={finishAndContinue}
-                disabled={content.status === 'loading' || (!hasAccess(course.slug) && !lesson.isPreview && !next)}
-              >
-                {nextLabel}
-                <span className="arw">&rarr;</span>
+            {opened ? (
+              // in the Knowledge check the check's own buttons lead; this one stays quiet
+              <button type="button" className={`btn ${inCheck ? 'btn--ghost' : 'btn--solid'} lf-next`} onClick={() => go(step)}>
+                <span>{stepLabel(step, t)}</span>
+                <span className="arw" aria-hidden="true">&rarr;</span>
               </button>
-            )}
+            ) : content.status === 'loading' ? (
+              <button type="button" className="btn btn--solid lf-next" disabled>
+                {t('common.loading')}
+              </button>
+            ) : null}
           </nav>
         </main>
 

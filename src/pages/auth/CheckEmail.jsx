@@ -1,6 +1,7 @@
 /**
- * "Check your email" panel, shown after sign-up. Lets the person send the
- * confirmation link again (once a minute, to stay inside Supabase's limits).
+ * "Check your email" panel, shown after sign-up. Says where the link will
+ * take them, and lets them send it again (once a minute, to stay inside the
+ * email service's limits).
  */
 
 import { Link } from 'react-router-dom'
@@ -18,6 +19,7 @@ function CheckEmail({ email, next, onRestart }) {
       <p className="sub">
         {tr('portal.check.text', { email: <strong>{email}</strong> })}
       </p>
+      <p className="sub">{next ? t('portal.check.thenCourse') : t('portal.check.thenDash')}</p>
 
       {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
 
@@ -27,13 +29,14 @@ function CheckEmail({ email, next, onRestart }) {
         </button>
       </div>
 
-      <p className="auth-alt" style={{ marginTop: '18px' }}>
+      <p className="auth-alt auth-alt--in">
         {t('portal.check.wrong')}{' '}
         <button type="button" className="auth-link" onClick={onRestart}>
           {t('portal.check.restart')}
         </button>
         <br />
-        {t('portal.haveAccount')} <Link to="/signin">{t('portal.signIn')}</Link>
+        {t('portal.check.already')}{' '}
+        <Link to={next ? `/signin?next=${encodeURIComponent(next)}` : '/signin'}>{t('portal.signIn')}</Link>
       </p>
     </div>
   )

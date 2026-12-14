@@ -7,7 +7,7 @@
  */
 
 import { supabase } from './supabase'
-import { coursePrefix, must } from './admin'
+import { coursePrefix, must, slugify } from './admin'
 
 export async function loadCourseTree(courseId) {
   const [course, modules, lessons, quizzes, resources] = await Promise.all([
@@ -68,3 +68,75 @@ export function arabicMissing(en, ar) {
   const filled = (v) => (Array.isArray(v) ? v.some((x) => String(x ?? '').trim()) : String(v ?? '').trim() !== '')
   return filled(en) && !filled(ar)
 }
+
+/* ---------------- Web addresses and lesson content ---------------- */
+
+/**
+ * A web address made from the title, never asked for: "Prompt Basics" ->
+ * "prompt-basics", or "prompt-basics-2" when that one is taken. Titles with
+ * no Latin letters (an Arabic title) become "course", "course-2" ...
+ */
+export function uniqueSlug(title, taken = []) {
+  const base = (slugify(title) || 'course').slice(0, 72).replace(/-+$/, '') || 'course'
+  const used = new Set(taken)
+  if (!used.has(base)) return base
+  let n = 2
+  while (used.has(`${base}-${n}`)) n += 1
+  return `${base}-${n}`
+}
+
+/**
+ * For the course editor: the course tree plus, per lesson, whether it has a
+ * video or an introduction, and how many questions each quiz has.
+ */
+export async function loadCourseOverview(courseId) {
+  const tree = await loadCourseTree(courseId)
+  const lessonIds = tree.lessons.map((l) => l.id)
+  const quizIds = tree.quizzes.map((q) => q.id)
+  const [content, questions] = await Promise.all([
+    lessonIds.length
+      ? supabase.from('lesson_content').select('lesson_id, video_url, intro').in('lesson_id', lessonIds)
+      : { data: [] },
+    quizIds.length ? supabase.from('quiz_questions').select('quiz_id').in('quiz_id', quizIds) : { data: [] },
+  ])
+  const hasContent = new Set(
+    must(content)
+      .filter((c) => String(c.video_url || '').trim() || String(c.intro || '').trim())
+      .map((c) => c.lesson_id)
+  )
+  const questionCount = {}
+  for (const q of must(questions)) questionCount[q.quiz_id] = (questionCount[q.quiz_id] || 0) + 1
+  return { ...tree, hasContent, questionCount }
+}
+
+/** Lessons in the order students meet them (module order, then lesson order). */
+export function orderedLessons(tree) {
+  const modules = [...tree.modules].sort((a, b) => a.position - b.position)
+  return modules.flatMap((m) =>
+    tree.lessons.filter((l) => l.module_id === m.id).sort((a, b) => a.position - b.position)
+  )
+}
+
+/**
+ * "This course is ready when..." Each item: { id, done, missing: [lessons],
+ * tip: true for advice that does not block }. Needs loadCourseOverview data.
+ */
+export function courseChecklist(tree) {
+  const { course } = tree
+  const lessons = orderedLessons(tree)
+  const final = tree.quizzes.find((q) => q.kind === 'final_assessment')
+  const noContent = lessons.filter((l) => !tree.hasContent?.has(l.id))
+  const hidden = lessons.filter((l) => l.status !== 'published')
+  const items = [
+    { id: 'details', done: Boolean(String(course.title || '').trim() && String(course.description || '').trim()) },
+    { id: 'lessons', done: lessons.length > 0 },
+    { id: 'content', done: lessons.length > 0 && noContent.length === 0, missing: noContent },
+    { id: 'visible', done: lessons.length > 0 && hidden.length === 0, missing: hidden },
+    { id: 'final', done: Boolean(final && (tree.questionCount?.[final.id] || 0) > 0), final },
+  ]
+  if (hasAr(course)) items.push({ id: 'arabic', tip: true, done: Boolean(String(course.title_ar || '').trim()) })
+  return items
+}
+
+/** True when every item that blocks is done. */
+export const checklistComplete = (items) => items.every((i) => i.tip || i.done)

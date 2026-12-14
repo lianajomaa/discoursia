@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
-import { getLessons } from './courseHelpers'
+import { getLessons, questionCount } from './courseHelpers'
 import { currentLang, formatDate, translate } from '../i18n/core'
 
 /** Counts a lesson open (at most once per 10 minutes, decided by the database). */
@@ -30,11 +30,76 @@ export async function loadRoundAnswers(quizDbId) {
   return new Map((data || []).map((row) => [row.question_id, row]))
 }
 
+/* ---------------------------------------------------------------------------
+ * THE WAY FORWARD
+ * One rule for every "Next: …" button, so the lesson page, the exercise page,
+ * the knowledge check and the final assessment always agree on where the
+ * student goes next. `progress` is what useProgress() returns.
+ * A step is { kind, to, title? } with kind:
+ *   'check' (the Knowledge check tab) · 'exercise' · 'lesson' · 'final'
+ *   · 'certificate' · 'done' (finished, the course offers no certificate)
+ * ------------------------------------------------------------------------- */
+
+/** Where a student goes once a lesson (with its check and exercise) is behind them. */
+export function stepAfterLesson(course, lessonId, progress) {
+  const base = `/courses/${course.slug}`
+  const lessons = getLessons(course)
+  const index = lessons.findIndex((l) => l.id === lessonId)
+  const next = index >= 0 ? lessons[index + 1] : null
+  if (next) return { kind: 'lesson', title: next.title, to: `${base}/lessons/${next.id}` }
+  // the last lesson: go back to any lesson still open
+  const open = lessons.find((l) => l.id !== lessonId && !progress.isLessonComplete(course.slug, l.id))
+  if (open) return { kind: 'lesson', title: open.title, to: `${base}/lessons/${open.id}` }
+  const final = course.finalAssessment && questionCount(course.finalAssessment) > 0
+  if (final && !progress.getAssessment(course.slug)?.passed) return { kind: 'final', to: `${base}/assessment` }
+  if (course.hasCertificate) {
+    return { kind: 'certificate', to: `/certificate/${course.slug}`, earned: Boolean(progress.getCertificate(course.slug)) }
+  }
+  return { kind: 'done', to: '/dashboard' }
+}
+
+/**
+ * The next step from inside a lesson: its knowledge check (until it has
+ * been taken once), then its exercise (until it is submitted), then on.
+ * skipCheck: the student is in the knowledge check already.
+ */
+export function lessonForward(course, lesson, progress, { skipCheck = false } = {}) {
+  if (!skipCheck && lesson.quiz && questionCount(lesson.quiz) > 0 && !progress.getQuizScore(course.slug, lesson.quiz.id)) {
+    return { kind: 'check' }
+  }
+  if (lesson.exercise && !progress.getExercise(course.slug, lesson.exercise.id)) {
+    return { kind: 'exercise', to: `/courses/${course.slug}/lessons/${lesson.id}/exercise` }
+  }
+  return stepAfterLesson(course, lesson.id, progress)
+}
+
+/** "Next: Knowledge check", "Next: Formulating Research Questions", "Finish the course". */
+export function stepLabel(step, t) {
+  if (step.kind === 'done') return t('learn.go.done')
+  const name = step.kind === 'lesson' ? step.title : t(`learn.go.${step.kind}`)
+  return t('learn.go.next', { step: name })
+}
+
+/**
+ * The cheapest paid plan that would open one more course for this student.
+ * Plans differ by how many courses they open (courseLimit; null = every
+ * course). used: courses already unlocked on the current plan.
+ */
+export function cheapestPlanFor(plans, used = 0, currentPlanId = null) {
+  return (
+    [...(plans || [])]
+      .filter((p) => p.price > 0 && p.id !== currentPlanId && (p.courseLimit == null || p.courseLimit > used))
+      .sort((a, b) => a.price - b.price)[0] || null
+  )
+}
+
 const SAVE_DELAY = 900
 
 /**
  * The student's note for one lesson, saved automatically a moment after
- * typing stops. status: 'loading' | 'idle' | 'saving' | 'saved' | 'error'.
+ * typing stops. status: 'loading' | 'idle' | 'saving' | 'saved' | 'error'
+ * (a save failed: retry saves again) | 'loadError' (the note did not load:
+ * retry loads again, so an empty box never overwrites a saved note).
  */
 export function useLessonNote(userId, lessonDbId) {
   const key = userId && lessonDbId ? `${userId}:${lessonDbId}` : null
@@ -42,6 +107,7 @@ export function useLessonNote(userId, lessonDbId) {
   const exists = useRef(false)
   const pending = useRef(null) // { key, body } waiting to be saved
   const timer = useRef(null)
+  const [attempt, setAttempt] = useState(0)
 
   // load
   useEffect(() => {
@@ -56,12 +122,12 @@ export function useLessonNote(userId, lessonDbId) {
       .then(({ data, error }) => {
         if (!active) return
         exists.current = Boolean(data)
-        setState({ key, body: data?.body || '', status: error ? 'error' : 'idle' })
+        setState({ key, body: data?.body || '', status: error ? 'loadError' : 'idle' })
       })
     return () => {
       active = false
     }
-  }, [key, userId, lessonDbId])
+  }, [key, userId, lessonDbId, attempt])
 
   const write = useCallback(
     async (body) => {
@@ -117,6 +183,11 @@ export function useLessonNote(userId, lessonDbId) {
     status: state.status,
     change,
     retry: () => {
+      if (state.status === 'loadError') {
+        setState((s) => ({ ...s, key: null }))
+        setAttempt((n) => n + 1)
+        return
+      }
       pending.current = { key, body: state.body }
       flush()
     },

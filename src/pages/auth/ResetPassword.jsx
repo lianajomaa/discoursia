@@ -36,7 +36,7 @@ function ExpiredLink() {
 }
 
 function ResetPassword() {
-  const { configured, loading, user, updatePassword } = useAuth()
+  const { configured, loading, user, isAdmin, updatePassword } = useAuth()
   const { t, tr } = useT()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -62,8 +62,8 @@ function ResetPassword() {
           <h2>{t('portal.reset.doneH2')}</h2>
           <p className="sub">{t('portal.reset.doneText')}</p>
           <div className="auth-actions">
-            <Link className="btn btn--solid" to="/dashboard">
-              {t('portal.goMyLearning')}<span className="arw">&rarr;</span>
+            <Link className="btn btn--solid" to={isAdmin ? '/admin' : '/dashboard'}>
+              {isAdmin ? t('portal.goAdmin') : t('portal.goMyLearning')}<span className="arw">&rarr;</span>
             </Link>
           </div>
         </div>

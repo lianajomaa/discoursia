@@ -57,7 +57,7 @@ function VerifyPage() {
             <AuthLoading label={t('info.verify.checking')} />
           ) : status === 'error' ? (
             <div className="verify-card">
-              <h2>{t('info.verify.error')}</h2>
+              <h2>{t('learn.verify.error')}</h2>
               <button className="btn btn--solid" style={{ marginTop: 22 }} onClick={() => setAttempt((n) => n + 1)}>
                 {t('info.verify.tryAgain')}
               </button>

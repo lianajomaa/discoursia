@@ -22,6 +22,8 @@ import PageHead from '../components/academy/PageHead'
 import { ProgressRing } from '../components/academy/Progress'
 import { AuthLoading } from '../components/auth/AuthParts'
 import NotFoundPanel from '../components/learn/NotFoundPanel'
+import LoadError from '../components/learn/LoadError'
+import { isNetworkError } from '../lib/learning'
 import markNavy from '../assets/mark-navy.png'
 import wordNavy from '../assets/wordmark-navy.png'
 import { useT } from '../i18n/index.jsx'
@@ -29,15 +31,16 @@ import { useT } from '../i18n/index.jsx'
 /** Why the database said no, in plain words, with the way forward. */
 // The words are in src/i18n/*/portal.js: portal.cert.refuse.<code>
 const REFUSALS = {
-  name_required: { to: '/dashboard', ctaKey: 'portal.cert.addName' },
-  plan_has_no_certificate: { to: '/packages', ctaKey: 'portal.seePackages' },
-  no_access: { to: '/packages', ctaKey: 'portal.seePackages' },
+  name_required: { to: '/account', ctaKey: 'portal.cert.addName' },
+  plan_has_no_certificate: { to: '/packages', ctaKey: 'learn.locked.seePlans' },
+  no_access: { to: '/packages', ctaKey: 'learn.locked.seePlans' },
   lessons_incomplete: { to: null, ctaKey: null },
   assessment_not_passed: { to: null, ctaKey: null },
   certificate_revoked: { to: '/contact', ctaKey: 'portal.contactUs' },
 }
 
 function refusal(error) {
+  if (isNetworkError(error)) return { textKey: 'learn.err.network', to: null, ctaKey: null, retry: true }
   const code = Object.keys(REFUSALS).find((key) => String(error?.message || '').includes(key))
   return code
     ? { ...REFUSALS[code], textKey: `portal.cert.refuse.${code}` }
@@ -50,7 +53,7 @@ function CertificatePage() {
   const course = getCourse(slug)
   const { t, tr, isAr, date } = useT()
 
-  const { status, getCertificate, getCourseProgress, issueCertificate } = useProgress()
+  const { status, error: loadError, reload, getCertificate, getCourseProgress, issueCertificate } = useProgress()
   const [copied, setCopied] = useState(false)
   const [issuing, setIssuing] = useState(false)
   const [problem, setProblem] = useState(null)
@@ -87,6 +90,15 @@ function CertificatePage() {
     )
   }
 
+  if (status === 'error') {
+    return (
+      <section className="band band--paper cert-band">
+        <div className="wrap">
+          <LoadError error={loadError} onRetry={reload} fallback="learn.err.progress" className="pt-empty lf-note" />
+        </div>
+      </section>
+    )
+  }
   if (!ready) return <AuthLoading label={t('portal.cert.loading')} />
 
   /* ---------- not earned yet, or the database refused ---------- */
@@ -132,13 +144,13 @@ function CertificatePage() {
                       <span className="arw">&rarr;</span>
                     </Link>
                   ) : null}
-                  {problem && progress.isComplete && (problem.retry || problem.to === '/dashboard') ? (
-                    <button type="button" onClick={claim} disabled={issuing} className="btn btn--ghost">
+                  {problem && progress.isComplete && (problem.retry || problem.to === '/account') ? (
+                    <button type="button" onClick={claim} disabled={issuing} className={problem.to ? 'btn btn--ghost' : 'btn btn--solid'}>
                       {issuing ? t('portal.cert.trying') : t('common.tryAgain')}
                     </button>
                   ) : null}
-                  {!problem && !progress.isComplete ? (
-                    <Link to={progress.nextLesson ? `/courses/${course.slug}/lessons/${progress.nextLesson.id}` : `/courses/${course.slug}/assessment`} className="btn btn--solid">
+                  {(!problem && !progress.isComplete) || (problem && !problem.to && !problem.retry) ? (
+                    <Link to={progress.nextLesson ? `/courses/${course.slug}/lessons/${progress.nextLesson.id}` : progress.isComplete ? `/courses/${course.slug}` : `/courses/${course.slug}/assessment`} className="btn btn--solid">
                       {t('portal.cert.continue')}<span className="arw">&rarr;</span>
                     </Link>
                   ) : null}

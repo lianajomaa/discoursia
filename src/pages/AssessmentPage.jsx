@@ -67,13 +67,18 @@ function AssessmentPage() {
           </dl>
 
           {open.length > 0 && !best?.passed ? (
-            <p className="as-nudge">{t('learn.as.nudge', { count: open.length })}</p>
+            <p className="as-nudge">
+              {t('learn.as.nudge', { count: open.length })}{' '}
+              <Link to={`/courses/${course.slug}/lessons/${open[0].id}`} className="link-btn">
+                {t('learn.as.finishOpen')}
+              </Link>
+            </p>
           ) : null}
 
           {status === 'loading' ? (
             <div className="kc kc-note">{t('common.loading')}</div>
           ) : !hasAccess(course.slug) ? (
-            <LockedCourse course={course} what="final assessment" />
+            <LockedCourse course={course} what="final" />
           ) : (
             <AssessmentQuiz
               key={assessment.dbId}
@@ -81,17 +86,23 @@ function AssessmentPage() {
               onSubmit={(answers) => submitQuiz(course.slug, assessment.id, answers)}
               onPassed={passed}
               after={
-                best?.passed && open.length === 0 && course.hasCertificate ? (
-                  <Link to={`/certificate/${course.slug}`} className="btn btn--solid">
-                    {t('learn.getCertificate')}
-                    <span className="arw">&rarr;</span>
+                // one way forward once passed: an open lesson, the certificate, or My learning
+                open.length > 0 ? (
+                  <Link to={`/courses/${course.slug}/lessons/${open[0].id}`} className="btn btn--solid lf-next">
+                    <span>{t('learn.go.next', { step: open[0].title })}</span>
+                    <span className="arw" aria-hidden="true">&rarr;</span>
                   </Link>
-                ) : best?.passed && open.length > 0 ? (
-                  <Link to={`/courses/${course.slug}/lessons/${open[0].id}`} className="btn btn--solid">
-                    {t('learn.as.finishOpen')}
-                    <span className="arw">&rarr;</span>
+                ) : course.hasCertificate ? (
+                  <Link to={`/certificate/${course.slug}`} className="btn btn--solid lf-next">
+                    <span>{t('learn.go.next', { step: t('learn.go.certificate') })}</span>
+                    <span className="arw" aria-hidden="true">&rarr;</span>
                   </Link>
-                ) : null
+                ) : (
+                  <Link to="/dashboard" className="btn btn--solid">
+                    {t('learn.celebrate.back')}
+                    <span className="arw" aria-hidden="true">&rarr;</span>
+                  </Link>
+                )
               }
             />
           )}

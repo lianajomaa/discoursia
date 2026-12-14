@@ -11,10 +11,11 @@
 import { useEffect, useState } from 'react'
 import { Check, RotateCcw, X } from 'lucide-react'
 import { useProgress } from '../../context/ProgressContext'
-import { useQuizQuestions } from '../../lib/learning'
+import { isNetworkError, useQuizQuestions } from '../../lib/learning'
 import { loadRoundAnswers } from '../../lib/lessonTools'
 import { questionCount } from '../../lib/courseHelpers'
 import { ProgressRing } from '../academy/Progress'
+import LoadError from './LoadError'
 import { useT } from '../../i18n/index.jsx'
 
 const ERRORS = {
@@ -25,7 +26,7 @@ const ERRORS = {
 function friendly(error) {
   const code = Object.keys(ERRORS).find((k) => String(error?.message || '').includes(k))
   if (code) return ERRORS[code]
-  return /fetch|network/i.test(String(error?.message || '')) ? 'learn.network' : 'learn.kc.errOther'
+  return isNetworkError(error) ? 'learn.err.network' : 'learn.kc.errOther'
 }
 
 /** Where to start: the first question without a first choice in the round under way. */
@@ -102,14 +103,7 @@ function KnowledgeCheck({ course, quiz, onContinue, continueLabel }) {
     return <div className="kc kc-note">{t('learn.loadingQuestions')}</div>
   }
   if (loaded.status === 'error') {
-    return (
-      <div className="kc kc-note">
-        {t('learn.questionsError')}{' '}
-        <button type="button" className="link-btn" onClick={loaded.reload}>
-          {t('common.tryAgain')}
-        </button>
-      </div>
-    )
+    return <LoadError error={loaded.error} onRetry={loaded.reload} fallback="learn.questionsError" />
   }
   if (loaded.status === 'locked' || questions.length === 0) {
     return <div className="kc kc-note">{t('learn.kc.unavailable')}</div>

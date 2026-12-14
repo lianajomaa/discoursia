@@ -8,7 +8,6 @@ import { useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { coursePrefix, must, nextKey, swapOrder } from '../../lib/admin'
 import { arabicMissing, hasAr } from '../../lib/adminCourse'
-import { translate, currentLang } from '../../i18n/core'
 import { useT } from '../../i18n/index.jsx'
 import BilingualField, { MissingMark } from './BilingualField'
 import { Empty, MoveButtons, useAdmin, useSave } from './AdminUI'
@@ -31,8 +30,9 @@ const typeFromFile = (name) => {
   return ext.length <= 6 ? ext : 'FILE'
 }
 
+const tooBig = (file) => Boolean(file && file.size > MAX_MB * 1024 * 1024)
+
 async function upload(course, key, file) {
-  if (file.size > MAX_MB * 1024 * 1024) throw new Error(translate(currentLang(), 'ac.res.tooBig', { mb: MAX_MB }))
   const path = `${course.slug}/${key}/${Date.now()}-${cleanName(file.name)}`
   must(await supabase.storage.from('course-files').upload(path, file, { upsert: false, contentType: file.type || undefined }))
   return path
@@ -65,8 +65,14 @@ function FileButton({ label, busy, onFile }) {
 
 function ResourceManager({ course, lessonId = null, resources, allKeys, onChange, single = false }) {
   const { t } = useT()
-  const { confirm } = useAdmin()
+  const { confirm, notify } = useAdmin()
   const [run, busy] = useSave()
+  // checked before uploading, so the message is ours and plain
+  const sizeOk = (f) => {
+    if (!tooBig(f)) return true
+    notify.error(t('ac.res.tooBig', { mb: MAX_MB }))
+    return false
+  }
   // resources gain title_ar in the same update as courses; with no row to look at, ask the course
   const ar = hasAr(resources[0], 'title_ar', hasAr(course))
   const [title, setTitle] = useState('')
@@ -78,6 +84,7 @@ function ResourceManager({ course, lessonId = null, resources, allKeys, onChange
 
   const add = async (event) => {
     event.preventDefault()
+    if (!sizeOk(file)) return
     const key = nextKey(coursePrefix(course.slug, allKeys), 'r', allKeys)
     let uploaded = null
     const done = await run(async () => {
@@ -114,6 +121,7 @@ function ResourceManager({ course, lessonId = null, resources, allKeys, onChange
   }
 
   const replaceFile = (resource) => async (newFile) => {
+    if (!sizeOk(newFile)) return
     await run(async () => {
       const path = await upload(course, resource.key, newFile)
       try {
@@ -162,7 +170,7 @@ function ResourceManager({ course, lessonId = null, resources, allKeys, onChange
     const ok = await confirm({
       title: t('ac.res.deleteTitle', { title: resource.title }),
       body: t('ac.res.deleteBody'),
-      action: t('ac.delete'),
+      action: t('ac.res.delete'),
     })
     if (!ok) return
     await run(async () => {
@@ -262,7 +270,19 @@ function ResourceManager({ course, lessonId = null, resources, allKeys, onChange
               {t('ac.res.file')}
               <em>{t('ac.optional')}</em>
             </span>
-            <input ref={fileInput} type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+            <input
+              ref={fileInput}
+              type="file"
+              onChange={(e) => {
+                const picked = e.target.files?.[0] || null
+                if (picked && !sizeOk(picked)) {
+                  e.target.value = ''
+                  setFile(null)
+                  return
+                }
+                setFile(picked)
+              }}
+            />
             <small>{t('ac.res.fileHint', { mb: MAX_MB })}</small>
           </label>
           <div className="adm-form-actions">

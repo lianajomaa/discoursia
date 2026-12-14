@@ -1,6 +1,7 @@
 /**
  * FINAL ASSESSMENT  —  /admin/courses/:courseId/assessment
  * The quiz that stands between the last lesson and the certificate.
+ * Deleting it asks first and says what happens to students' results.
  */
 
 import { ExternalLink } from 'lucide-react'
@@ -45,6 +46,7 @@ function AssessmentEdit() {
                   kind: 'final_assessment',
                   key: `${treePrefix(tree)}-final`,
                   title: 'Final Assessment',
+                  ...(hasAr(course) ? { title_ar: 'التقييم النهائي' } : {}),
                   passing_score: 70,
                 })
                 .select('*')
@@ -59,7 +61,6 @@ function AssessmentEdit() {
             title: t('ac.final.deleteTitle'),
             body: t('ac.final.deleteBody'),
             action: t('ac.final.delete'),
-            typeToConfirm: 'DELETE',
           })
           if (!ok) return
           await run(async () => {
@@ -73,7 +74,7 @@ function AssessmentEdit() {
           <AdminPage
             title={t('ac.final.title')}
             lead={course.title}
-            back={{ to: `/admin/courses/${course.id}`, label: course.title }}
+            back={{ to: `/admin/courses/${course.id}?step=2`, label: course.title }}
             actions={
               quiz ? (
                 <a className="btn btn--ghost btn--sm" href={`/courses/${course.slug}/assessment`} target="_blank" rel="noreferrer">

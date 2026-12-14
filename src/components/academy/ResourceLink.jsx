@@ -8,7 +8,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Download } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { resourceDownloadUrl } from '../../lib/learning'
+import { isNetworkError, resourceDownloadUrl } from '../../lib/learning'
 import { useT } from '../../i18n/index.jsx'
 
 // noteClassName: style for "Coming soon" and errors (the lesson pages pass
@@ -26,7 +26,7 @@ function ResourceLink({ resource, className = '', noteClassName = 'text-[12px] t
     return (
       <Link to={`/signin?next=${encodeURIComponent(pathname)}`} className={className}>
         <Download size={14} aria-hidden="true" />
-        {t('portal.res.signIn')}
+        {t('learn.res.signIn')}
       </Link>
     )
   }
@@ -37,8 +37,9 @@ function ResourceLink({ resource, className = '', noteClassName = 'text-[12px] t
     try {
       const url = await resourceDownloadUrl(resource.file)
       window.location.assign(url)
-    } catch {
-      setError(t('portal.res.paid'))
+    } catch (failure) {
+      // the connection, or (most often) a file that comes with a paid plan
+      setError(t(isNetworkError(failure) ? 'learn.err.network' : 'learn.res.paid'))
     } finally {
       setBusy(false)
     }

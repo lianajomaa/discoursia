@@ -85,6 +85,54 @@ export function PasswordField({ label, hint, error, aside, ...inputProps }) {
   )
 }
 
+/**
+ * Large choice cards that behave as one radio group: arrow keys move
+ * between them, Space picks one. Used for student / professional and for
+ * the language on the Account page.
+ * options: [{ value, title, text, icon: Component, lang }]
+ */
+export function ChoiceCards({ label, name, value, onChange, options, error }) {
+  const id = useId()
+  return (
+    <div className="co-field">
+      <span id={`${id}-label`}>{label}</span>
+      <div
+        className="choices choices--big"
+        role="radiogroup"
+        aria-labelledby={`${id}-label`}
+        aria-describedby={error ? `${id}-note` : undefined}
+      >
+        {options.map((option) => {
+          const Icon = option.icon
+          const on = value === option.value
+          return (
+            <label key={option.value} className={on ? 'choice choice--big is-on' : 'choice choice--big'} lang={option.lang}>
+              <input
+                type="radio"
+                name={name}
+                value={option.value}
+                checked={on}
+                onChange={() => onChange(option.value)}
+              />
+              {Icon ? (
+                <span className="choice-ic" aria-hidden="true">
+                  <Icon size={20} />
+                </span>
+              ) : null}
+              <span className="ck">{option.title}</span>
+              {option.text ? <span className="cs">{option.text}</span> : null}
+              <span className="choice-dot" aria-hidden="true" />
+            </label>
+          )
+        })}
+      </div>
+      {error ? (
+        <small className="err" id={`${id}-note`}>{error}</small>
+      ) : null}
+    </div>
+  )
+}
+
 /** A form-level message. `tone` is "info" (default) or "error". */
 export function Notice({ tone = 'info', children }) {
   return (
@@ -107,7 +155,7 @@ export function AuthLoading({ label }) {
   )
 }
 
-/** Shown when the Supabase keys have not been added yet. */
+/** Shown when accounts are not set up on this copy of the site yet. */
 export function NotConfigured() {
   const { t, tr } = useT()
   return (

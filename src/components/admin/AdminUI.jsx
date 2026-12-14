@@ -10,7 +10,7 @@
  */
 
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { errorText } from '../../lib/admin'
 import { useT } from '../../i18n/index.jsx'
 
@@ -341,15 +341,62 @@ export function MoveButtons({ onUp, onDown, label }) {
   )
 }
 
-/** Warns before leaving the browser tab with unsaved changes. */
-export function useUnsavedWarning(dirty) {
+/**
+ * Warns before leaving with unsaved changes: closing or reloading the tab
+ * (the browser's own question) and clicking any link inside the site (our
+ * own question). Pass `message` to say what would be lost.
+ */
+export function useUnsavedWarning(dirty, message) {
+  const ctx = useContext(AdminContext)
+  const confirm = ctx?.confirm
+  const navigate = useNavigate()
+  const { t } = useT()
   useEffect(() => {
     if (!dirty) return undefined
     const warn = (e) => {
       e.preventDefault()
       e.returnValue = ''
     }
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const a = e.target.closest?.('a[href]')
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return
+      const url = new URL(a.href, window.location.href)
+      if (url.origin !== window.location.origin) return
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return
+      e.preventDefault()
+      e.stopPropagation()
+      const go = () => navigate(url.pathname + url.search + url.hash)
+      if (!confirm) {
+        if (window.confirm(message || t('admin.ui.unsaved.body'))) go()
+        return
+      }
+      confirm({
+        title: t('admin.ui.unsaved.title'),
+        body: message || t('admin.ui.unsaved.body'),
+        action: t('admin.ui.unsaved.leave'),
+      }).then((ok) => ok && go())
+    }
     window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
+    document.addEventListener('click', onClick, true)
+    return () => {
+      window.removeEventListener('beforeunload', warn)
+      document.removeEventListener('click', onClick, true)
+    }
+  }, [dirty, message, confirm, navigate, t])
+}
+
+/** A save bar that stays in view at the bottom of the screen while there are changes. */
+export function StickySave({ dirty, busy, onSave, children }) {
+  const { t } = useT()
+  return (
+    <div className={`adm-sticky-save${dirty ? ' is-dirty' : ''}`} role="region" aria-label={t('admin.ui.unsaved.region')}>
+      <span className="adm-sticky-note" aria-live="polite">
+        {busy ? t('admin.ui.saving') : dirty ? t('admin.ui.unsaved.note') : t('admin.ui.allSaved')}
+      </span>
+      <button type={onSave ? 'button' : 'submit'} className="btn btn--solid btn--sm" disabled={busy || !dirty} onClick={onSave}>
+        {busy ? t('admin.ui.saving') : children === undefined ? t('common.save') : children}
+      </button>
+    </div>
+  )
 }

@@ -1,5 +1,5 @@
 /**
- * SITE SETTINGS  —  /admin/settings
+ * SITE SETTINGS  —  /admin/settings/site (a tab of Settings)
  * The contact email (Contact page) and the LinkedIn link (Contact page and
  * footer). Both are required: the Contact page promises "two ways" to reach us.
  */
@@ -9,7 +9,8 @@ import { supabase } from '../../lib/supabase'
 import { must, useAdminQuery } from '../../lib/admin'
 import { looksLikeEmail } from '../../lib/authMessages'
 import { useCatalog } from '../../context/CatalogContext'
-import { AdminPage, Card, Query, SaveButton, TextInput, useSave, useUnsavedWarning } from '../../components/admin/AdminUI'
+import { Card, Query, StickySave, TextInput, useSave, useUnsavedWarning } from '../../components/admin/AdminUI'
+import { SettingsSection } from './SettingsHub'
 import { useT } from '../../i18n/index.jsx'
 
 function SettingsForm({ settings, onSaved }) {
@@ -49,7 +50,16 @@ function SettingsForm({ settings, onSaved }) {
   return (
     <form className="adm-form" onSubmit={save}>
       <Card title={t('admin.settings.email.title')} lead={t('admin.settings.email.lead')}>
-        <TextInput label={t('admin.settings.email.label')} type="email" dir="ltr" value={form.contact_email} onChange={set('contact_email')} required maxLength={320} />
+        <TextInput
+          label={t('admin.settings.email.label')}
+          type="email"
+          dir="ltr"
+          value={form.contact_email}
+          onChange={set('contact_email')}
+          required
+          maxLength={320}
+          hint={t('admin.settings.email.hint')}
+        />
       </Card>
       <Card title={t('admin.settings.linkedin.title')} lead={t('admin.settings.linkedin.lead')}>
         <TextInput
@@ -61,14 +71,17 @@ function SettingsForm({ settings, onSaved }) {
           onChange={set('linkedin')}
           required
           maxLength={300}
+          hint={t('admin.settings.linkedin.hint')}
         />
       </Card>
-      <div className="adm-form-actions adm-sticky">
-        <SaveButton busy={busy} disabled={busy || !dirty || Boolean(problem)}>
-          {t('admin.settings.save')}
-        </SaveButton>
-        {problem && dirty ? <span className="adm-unsaved">{problem}</span> : dirty ? <span className="adm-unsaved">{t('admin.settings.unsaved')}</span> : null}
-      </div>
+      {problem && dirty ? (
+        <p className="adm-unsaved" role="alert">
+          {problem}
+        </p>
+      ) : null}
+      <StickySave dirty={dirty} busy={busy}>
+        {t('admin.settings.save')}
+      </StickySave>
     </form>
   )
 }
@@ -82,7 +95,7 @@ function SiteSettings() {
   })
 
   return (
-    <AdminPage title={t('admin.nav.siteSettings')} lead={t('admin.settings.lead')}>
+    <SettingsSection lead={t('admin.settings.lead')}>
       <Query query={query} label={t('admin.settings.loading')}>
         {(settings) => (
           <SettingsForm
@@ -95,7 +108,7 @@ function SiteSettings() {
           />
         )}
       </Query>
-    </AdminPage>
+    </SettingsSection>
   )
 }
 

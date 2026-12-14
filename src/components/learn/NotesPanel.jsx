@@ -7,6 +7,7 @@
 import { useState } from 'react'
 import { Check, Download, Lock } from 'lucide-react'
 import { downloadCourseNotes, useLessonNote } from '../../lib/lessonTools'
+import { errorKey } from '../../lib/learning'
 import { useT } from '../../i18n/index.jsx'
 
 function NotesPanel({ course, lesson, userId }) {
@@ -19,8 +20,8 @@ function NotesPanel({ course, lesson, userId }) {
     try {
       const count = await downloadCourseNotes(course, userId)
       setDownload({ busy: false, message: count ? '' : t('learn.notes.none') })
-    } catch {
-      setDownload({ busy: false, message: t('learn.notes.downloadError') })
+    } catch (failure) {
+      setDownload({ busy: false, message: t(errorKey(failure, 'learn.notes.downloadError')) })
     }
   }
 
@@ -35,6 +36,14 @@ function NotesPanel({ course, lesson, userId }) {
     error: (
       <>
         {t('learn.notes.notSaved')}{' '}
+        <button type="button" className="link-btn" onClick={note.retry}>
+          {t('common.tryAgain')}
+        </button>
+      </>
+    ),
+    loadError: (
+      <>
+        {t('learn.notes.loadError')}{' '}
         <button type="button" className="link-btn" onClick={note.retry}>
           {t('common.tryAgain')}
         </button>
@@ -57,7 +66,7 @@ function NotesPanel({ course, lesson, userId }) {
         dir="auto"
         value={note.body}
         onChange={(e) => note.change(e.target.value)}
-        disabled={note.status === 'loading'}
+        disabled={note.status === 'loading' || note.status === 'loadError'}
         maxLength={20000}
         rows={9}
         placeholder={t('learn.notes.placeholder')}

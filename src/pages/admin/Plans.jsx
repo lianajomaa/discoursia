@@ -1,5 +1,5 @@
 /**
- * PLANS AND PRICES  —  /admin/plans
+ * PLANS AND PRICES  —  /admin/settings/plans (a tab of Settings)
  * The packages on /packages and at checkout. A plan students hold cannot be
  * deleted, so plans are switched off ("not shown") instead.
  */
@@ -12,14 +12,14 @@ import { hasAr } from '../../lib/adminCourse'
 import { useCatalog } from '../../context/CatalogContext'
 import { useT } from '../../i18n/index.jsx'
 import BilingualField, { ArabicPending } from '../../components/admin/BilingualField'
+import { SettingsSection } from './SettingsHub'
 import {
-  AdminPage,
   Card,
   Empty,
   MoveButtons,
   Query,
-  SaveButton,
   Status,
+  StickySave,
   TextInput,
   Toggle,
   useAdmin,
@@ -179,11 +179,15 @@ function PlanForm({ plan, onSaved, onCancel }) {
       <Toggle label={t('ac.plans.certificates')} checked={form.includes_certificate} onChange={set('includes_certificate')} />
       <Toggle label={t('ac.plans.recommended')} hint={t('ac.plans.recommendedHint')} checked={form.highlighted} onChange={set('highlighted')} />
       <Toggle label={t('ac.plans.shown')} checked={form.is_active} onChange={set('is_active')} />
+      {problem && dirty ? (
+        <p className="adm-unsaved" role="alert">
+          {problem}
+        </p>
+      ) : null}
+      <StickySave dirty={dirty} busy={busy}>
+        {t('ac.plans.save')}
+      </StickySave>
       <div className="adm-form-actions">
-        <SaveButton busy={busy} disabled={busy || !dirty || Boolean(problem)}>
-          {t('ac.plans.save')}
-        </SaveButton>
-        {problem && dirty ? <span className="adm-unsaved">{problem}</span> : dirty ? <span className="adm-unsaved">{t('ac.unsaved')}</span> : null}
         <button type="button" className="btn btn--ghost btn--sm" onClick={onCancel}>
           {t('common.close')}
         </button>
@@ -196,7 +200,9 @@ function NewPlan({ nextOrder, onCreated, onCancel }) {
   const { t } = useT()
   const [run, busy] = useSave()
   const [name, setName] = useState('')
-  const id = slugify(name).slice(0, 60)
+  // the internal name comes from the title (a short code when it has no Latin letters)
+  const [fallback] = useState(() => `plan-${Date.now().toString(36)}`)
+  const id = name.trim() ? slugify(name).slice(0, 60) || fallback : ''
 
   const create = async (event) => {
     event.preventDefault()
@@ -215,7 +221,7 @@ function NewPlan({ nextOrder, onCreated, onCancel }) {
   return (
     <Card title={t('ac.plans.newTitle')}>
       <form className="adm-form adm-inline-form" onSubmit={create}>
-        <TextInput label={t('ac.plans.name')} value={name} onChange={setName} required maxLength={80} autoFocus hint={id ? t('ac.plans.checkoutHint', { path: `/checkout/${id}` }) : ''} />
+        <TextInput label={t('ac.plans.name')} value={name} onChange={setName} required maxLength={80} autoFocus hint={t('admin.plans.newHint')} />
         <div className="adm-form-actions">
           <button type="submit" className="btn btn--solid btn--sm" disabled={busy || !id}>
             {busy ? t('ac.creating') : t('ac.plans.create')}
@@ -259,8 +265,7 @@ function Plans() {
   }
 
   return (
-    <AdminPage
-      title={t('ac.plans.title')}
+    <SettingsSection
       lead={t('ac.plans.lead')}
       actions={
         !adding ? (
@@ -327,7 +332,7 @@ function Plans() {
           }
         </Query>
       </Card>
-    </AdminPage>
+    </SettingsSection>
   )
 }
 

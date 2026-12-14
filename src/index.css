@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import "./styles/journey.css";
+@import "./styles/admin-simple.css";
+@import "./styles/contact.css";
+@import "./styles/admin-course.css";
+@import "./styles/learn-flow.css";
 
 /* ---------------------------------------------------------------------------
  * DISCOURSIA.AI — design system

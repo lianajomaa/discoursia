@@ -17,7 +17,9 @@ export default {
   'site.nav.myLearning': 'تعلّمي',
   'site.nav.admin': 'الإدارة',
   'site.nav.signOut': 'تسجيل الخروج',
-  'site.nav.account': 'حسابي',
+  'site.nav.account': 'الحساب',
+  'site.nav.adminDashboard': 'لوحة الإدارة',
+  'site.nav.main': 'القائمة الرئيسية',
   'site.toast.dismiss': 'إغلاق',
 
   /* ---------- footer ---------- */

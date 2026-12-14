@@ -1,11 +1,13 @@
 /**
  * MESSAGES  —  /admin/messages
  * The contact inbox (contact_messages): read, archive, delete, reply by email.
+ * Topics from the Contact form are codes; topicLabel() shows them in words.
+ * Archiving asks nothing (it can be undone); deleting asks first.
  */
 
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { dateTime, must, useAdminQuery } from '../../lib/admin'
+import { MESSAGES_CHANGED, dateTime, must, topicLabel, useAdminQuery } from '../../lib/admin'
 import { AdminPage, Card, Empty, Query, Status, useAdmin, useSave } from '../../components/admin/AdminUI'
 import { useT } from '../../i18n/index.jsx'
 
@@ -33,6 +35,7 @@ function Messages() {
     )
     if (done) {
       query.setData((list) => list.map((m) => (m.id === message.id ? { ...m, status } : m)))
+      window.dispatchEvent(new Event(MESSAGES_CHANGED))
       if (okText) setOpenId(null) // a deliberate move (archive etc.) closes it
     }
   }
@@ -55,7 +58,10 @@ function Messages() {
       async () => must(await supabase.from('contact_messages').delete().eq('id', message.id).select('id').single()),
       t('admin.messages.deletedOk')
     )
-    if (done) query.setData((list) => list.filter((m) => m.id !== message.id))
+    if (done) {
+      query.setData((list) => list.filter((m) => m.id !== message.id))
+      window.dispatchEvent(new Event(MESSAGES_CHANGED))
+    }
   }
 
   return (
@@ -107,7 +113,7 @@ function Messages() {
                           {m.name}
                           {m.status === 'new' ? <Status value="new" /> : null}
                         </strong>
-                        <span>{m.topic || m.message.slice(0, 90)}</span>
+                        <span>{topicLabel(t, m.topic) || m.message.slice(0, 90)}</span>
                       </span>
                       <span className="meta">{dateTime(m.created_at)}</span>
                     </button>
@@ -115,13 +121,13 @@ function Messages() {
                       <div className="adm-message-body">
                         <p className="adm-muted">
                           <a href={`mailto:${m.email}`}>{m.email}</a>
-                          {m.topic ? ` · ${m.topic}` : ''}
+                          {m.topic ? ` · ${topicLabel(t, m.topic)}` : ''}
                         </p>
                         <p className="adm-pre">{m.message}</p>
                         <div className="adm-form-actions">
                           <a
                             className="btn btn--solid btn--sm"
-                            href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.topic || t('admin.messages.replySubject')}`)}`}
+                            href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${topicLabel(t, m.topic) || t('admin.messages.replySubject')}`)}`}
                           >
                             {t('admin.messages.reply')}
                           </a>

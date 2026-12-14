@@ -83,17 +83,27 @@ function Celebration({ course, onClose }) {
             </li>
           ))}
         </ul>
+        {/* one way forward: the certificate, or back to My learning */}
         <div className="celebrate-actions">
           {course.hasCertificate ? (
             <Link className="btn btn--solid" to={`/certificate/${course.slug}`}>
               {certificate ? t('learn.celebrate.viewCert') : t('learn.getCertificate')}
               <span className="arw">&rarr;</span>
             </Link>
-          ) : null}
-          <Link className="btn btn--ghost" to="/dashboard">
-            {t('learn.celebrate.back')}
-          </Link>
+          ) : (
+            <Link className="btn btn--solid" to="/dashboard">
+              {t('learn.celebrate.back')}
+              <span className="arw">&rarr;</span>
+            </Link>
+          )}
         </div>
+        {course.hasCertificate ? (
+          <p className="lf-quiet">
+            <Link to="/dashboard" className="link-btn">
+              {t('learn.celebrate.back')}
+            </Link>
+          </p>
+        ) : null}
       </div>
     </div>
   )

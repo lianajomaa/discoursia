@@ -1,0 +1,85 @@
+/* journey styles (parts 5-6). Class rules only; element rules belong in @layer base. */
+
+/* ---------- part 5A: large choice cards (sign up, Account) ---------- */
+.choices--big { gap: 12px; }
+.choice--big {
+  padding: 18px 18px 16px; gap: 4px; min-height: 112px;
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.choice--big:hover { transform: translateY(-2px); }
+.choice--big .ck { font-family: var(--display); font-size: 1.08rem; font-weight: 500; color: var(--navy-deep); line-height: 1.25; }
+.choice--big .cs { font-size: 13px; }
+.choice-ic {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; margin-bottom: 8px;
+  background: var(--tint); color: var(--accent); transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+.choice--big.is-on .choice-ic { background: var(--accent); color: #fff; }
+/* the round mark in the corner: empty, then filled when chosen */
+.choice-dot {
+  position: absolute; inset-block-start: 14px; inset-inline-end: 14px; width: 18px; height: 18px;
+  border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface);
+  transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.choice--big.is-on .choice-dot { border-color: var(--accent); box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 9px var(--accent); }
+.choice--big:not(:has(.choice-ic)) { min-height: 0; padding-block: 16px; }
+.co-field .choices + small.err { color: var(--danger); }
+
+/* ---------- part 5A: sign in / check email ---------- */
+.auth-new { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.auth-new p { font-size: 14.5px; color: var(--muted); line-height: 1.6; }
+.auth-new .btn { width: 100%; justify-content: center; }
+.auth-card .sub + .sub { margin-top: 10px; }
+.auth-alt--in { margin-top: 18px; }
+
+/* ---------- part 5A: header for signed-in people ---------- */
+.head-admin { padding-block: 8px; }
+
+/* ---------- part 5A: My learning ---------- */
+.pt-quiet { align-self: center; padding-inline: 6px; }
+.pt-hero.is-new .pt-hero-grid { align-items: start; }
+
+.pt-start {
+  position: relative; z-index: 2; margin-top: clamp(-76px, -7vw, -60px);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--lift);
+  padding: clamp(24px, 3.4vw, 40px);
+}
+.pt-start-head h2 { margin-top: 10px; font-size: clamp(1.45rem, 2.6vw, 2rem); line-height: 1.16; letter-spacing: -0.015em; color: var(--navy-deep); }
+.pt-start-steps {
+  list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 760px) { .pt-start-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pt-start-steps li {
+  display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px;
+  border: 1px solid var(--line); background: var(--paper);
+}
+.pt-start-steps li.is-here { border-color: var(--accent); background: var(--tint); box-shadow: inset 0 2px 0 var(--accent); }
+.pt-start-n {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13.5px; font-weight: 600; color: var(--muted); border: 1.5px solid var(--line); background: var(--surface);
+}
+.is-here .pt-start-n { color: #fff; background: var(--accent); border-color: var(--accent); }
+.is-done .pt-start-n { color: var(--accent); border-color: var(--accent); }
+.pt-start-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 4px; }
+.pt-start-text strong { font-size: 15px; font-weight: 600; color: var(--navy-deep); line-height: 1.35; }
+.is-next .pt-start-text strong { color: var(--muted); font-weight: 500; }
+.pt-start-text > span { font-size: 13px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.pt-start-actions { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 480px) { .pt-start-actions .btn { width: 100%; justify-content: center; } }
+
+/* ---------- part 5A: Account page ---------- */
+.acct-band { padding-block: clamp(30px, 4vw, 52px) clamp(54px, 6vw, 84px); }
+.acct-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .acct-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; } }
+.acct-side { display: grid; gap: 18px; min-width: 0; }
+.acct-card { background: var(--surface); border: 1px solid var(--line); padding: clamp(22px, 3.4vw, 32px); min-width: 0; }
+.acct-card h2 { font-size: 1.3rem; line-height: 1.25; color: var(--navy-deep); }
+.acct-card .sub { margin-top: 6px; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+.acct-card .auth-form { margin-top: 20px; }
+.acct-facts { margin-top: 16px; }
+.acct-facts dd { min-width: 0; overflow-wrap: anywhere; }
+.acct-note { margin-top: 10px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.acct-actions { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.acct-actions--end { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.acct-ok { font-size: 14px; font-weight: 500; color: var(--accent); }
+.acct-link { display: inline-flex; gap: 6px; margin-top: 14px; }

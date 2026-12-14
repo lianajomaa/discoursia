@@ -1,6 +1,6 @@
 /**
- * ADMINS  —  /admin/admins
- * Who can open this dashboard. Roles change only through admin_set_role in
+ * ADMINS  —  /admin/settings/admins (a tab of Settings)
+ * Who can open this dashboard. Admin rights change only through admin_set_role in
  * the database, which refuses to remove the last admin and logs each change.
  */
 
@@ -9,7 +9,8 @@ import { supabase } from '../../lib/supabase'
 import { dateTime, must, shortDate, useAdminQuery } from '../../lib/admin'
 import { looksLikeEmail } from '../../lib/authMessages'
 import { useAuth } from '../../context/AuthContext'
-import { AdminPage, Card, Empty, Query, TextInput, useAdmin, useSave } from '../../components/admin/AdminUI'
+import { Card, Empty, Query, TextInput, useAdmin, useSave } from '../../components/admin/AdminUI'
+import { SettingsSection } from './SettingsHub'
 import { useT } from '../../i18n/index.jsx'
 
 /**
@@ -30,15 +31,17 @@ function actionKey(row) {
     case 'set_course_access':
       return d.full_access ? 'admin.admins.log.openedCourse' : 'admin.admins.log.closedCourse'
     default:
-      return 'admin.admins.log.other'
+      return row.target ? 'admin.admins.log.other' : 'admin.admins.log.otherSelf'
   }
 }
 
 async function loadAdmins() {
-  const [admins, log] = await Promise.all([
+  const [admins, log, plans] = await Promise.all([
     supabase.from('profiles').select('id, full_name, email, created_at').eq('role', 'admin').order('created_at'),
     supabase.from('admin_audit_log').select('id, actor_id, action, row_id, details, created_at').order('created_at', { ascending: false }).limit(30),
+    supabase.from('plans').select('id, name'),
   ])
+  const planName = new Map((plans.data || []).map((p) => [p.id, p.name]))
   const logRows = must(log)
   const ids = [...new Set(logRows.flatMap((r) => [r.actor_id, r.details?.user_id, r.action === 'set_role' ? r.row_id : null]).filter(Boolean))]
   const people = ids.length ? must(await supabase.from('profiles').select('id, full_name, email').in('id', ids)) : []
@@ -50,6 +53,7 @@ async function loadAdmins() {
       ...r,
       actor: name.get(r.actor_id) || null,
       target: name.get(r.details?.user_id || r.row_id) || null,
+      plan: planName.get(r.details?.plan_id) || r.details?.plan_id || '',
     })),
   }
 }
@@ -125,7 +129,7 @@ function Admins() {
   }
 
   return (
-    <AdminPage title={t('admin.nav.admins')} lead={t('admin.admins.lead')}>
+    <SettingsSection lead={t('admin.admins.lead')}>
       <Query query={query} label={t('admin.admins.loading')}>
         {({ admins, log }) => (
           <>
@@ -181,8 +185,7 @@ function Admins() {
                           {tr(actionKey(row), {
                             actor: <strong>{row.actor || t('admin.admins.log.someone')}</strong>,
                             target: row.target || t('admin.admins.log.deleted'),
-                            plan: row.details?.plan_id ?? '',
-                            action: row.action,
+                            plan: row.plan,
                           })}
                         </span>
                       </span>
@@ -195,7 +198,7 @@ function Admins() {
           </>
         )}
       </Query>
-    </AdminPage>
+    </SettingsSection>
   )
 }
 

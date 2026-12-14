@@ -2,9 +2,13 @@
  * STUDENT PORTAL  —  /dashboard  ("My learning")
  * Design: docs/platform-upgrade.md, part 1.
  *
- * 1 Navy banner with streak and weekly goal   2 Continue learning
+ * 1 Navy banner (streak and weekly goal once there is activity)
+ * 2 Continue learning: the first thing and the only solid button
  * 3 Four numbers   4 My courses + learning path   5 Achievements
- * 6 Certificates   (then Your details: the name on certificates)
+ * 6 Certificates
+ * A brand-new student sees one Getting started card (three steps, one
+ * button) instead of empty numbers. Name, track and language are on the
+ * Account page (/account).
  *
  * Course progress comes from useProgress() (the student's own rows);
  * numbers, streak, week and achievements from my_learning_stats() in the
@@ -29,11 +33,11 @@ import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import { getLessons, questionCount } from '../lib/courseHelpers'
-import { ACHIEVEMENTS, saveWeeklyGoal, splitMinutes, useLearningStats } from '../lib/portal'
+import { ACHIEVEMENTS, hasActivity, saveWeeklyGoal, splitMinutes, useLearningStats } from '../lib/portal'
 import CountUp from '../components/academy/CountUp'
 import Reveal from '../components/academy/Reveal'
 import { ProgressBar, ProgressRing } from '../components/academy/Progress'
-import { AuthLoading, Field } from '../components/auth/AuthParts'
+import { AuthLoading } from '../components/auth/AuthParts'
 import { LoadProblem } from '../components/CatalogGate'
 import { useT } from '../i18n/index.jsx'
 
@@ -217,10 +221,10 @@ function GoalCard({ stats, userId }) {
             </select>
           </label>
           <div className="pt-goal-actions">
-            <button type="submit" className="pt-glass-btn is-solid" disabled={busy}>
+            <button type="submit" className="pt-glass-btn" disabled={busy}>
               {busy ? t('portal.saving') : t('common.save')}
             </button>
-            <button type="button" className="pt-glass-btn" onClick={() => setEditing(false)}>
+            <button type="button" className="pt-glass-link" onClick={() => setEditing(false)}>
               {t('common.cancel')}
             </button>
           </div>
@@ -317,7 +321,7 @@ function ContinueCard({ current, finishedAll }) {
             {button}
             <span className="arw">&rarr;</span>
           </Link>
-          <Link className="btn btn--ghost" to={`/courses/${course.slug}`}>
+          <Link className="pt-head-link pt-quiet" to={`/courses/${course.slug}`}>
             {t('portal.cont.outline')}
           </Link>
         </div>
@@ -548,7 +552,7 @@ function LearningPath({ current }) {
 }
 
 /* ------------------------------------------------------------------ *
- * 5. Achievements   6. Certificates   Your details
+ * 5. Achievements   6. Certificates
  * ------------------------------------------------------------------ */
 
 function Achievements({ stats }) {
@@ -629,75 +633,53 @@ function Certificates({ certificates }) {
   )
 }
 
-function NameForm() {
-  const { profile, user } = useAuth()
-  const { setLearnerName } = useProgress()
-  const [draft, setDraft] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState(null) // { ok, text }
+/* ------------------------------------------------------------------ *
+ * Getting started: a brand-new student's first screen
+ * ------------------------------------------------------------------ */
+
+function GettingStarted({ current }) {
   const { t } = useT()
-
-  const value = draft ?? profile?.full_name ?? ''
-
-  const save = async (event) => {
-    event.preventDefault()
-    const name = value.trim()
-    if (!name) {
-      setMessage({ ok: false, text: t('portal.name.empty') })
-      return
-    }
-    setBusy(true)
-    setMessage(null)
-    const { error } = await setLearnerName(name)
-    setBusy(false)
-    if (error) {
-      setMessage({ ok: false, text: t('portal.name.error') })
-    } else {
-      setDraft(null)
-      setMessage({ ok: true, text: t('portal.name.saved') })
-    }
-  }
+  // step 1 until a course is chosen; then step 2, the first lesson
+  const here = current ? 2 : 1
+  const steps = [
+    { n: 1, title: t('portal.start.s1'), text: current ? current.course.title : t('portal.start.s1Text') },
+    { n: 2, title: t('portal.start.s2'), text: t('portal.start.s2Text') },
+    { n: 3, title: t('portal.start.s3'), text: t('portal.start.s3Text') },
+  ]
+  const action = current
+    ? { to: current.target.to, label: t('portal.start.lesson') }
+    : { to: '/courses', label: t('portal.start.choose') }
 
   return (
-    <section className="pt-section">
-      <div className="pt-section-head">
-        <h2>{t('portal.name.h2')}</h2>
+    <Reveal className="pt-start">
+      <div className="pt-start-head">
+        <span className="pt-k">{t('portal.start.k')}</span>
+        <h2>{t('portal.start.h2')}</h2>
       </div>
-      <div className="panel pt-details">
-        <div>
-          <h3>{t('portal.name.h3')}</h3>
-          <p>{t('portal.name.text')}</p>
-          <form className="name-form" onSubmit={save} noValidate>
-            <Field
-              label={t('portal.field.fullName')}
-              autoComplete="name"
-              maxLength={120}
-              value={value}
-              onChange={(e) => setDraft(e.target.value)}
-              error={message && !message.ok ? message.text : ''}
-            />
-            <button type="submit" className="btn btn--solid" disabled={busy}>
-              {busy ? t('portal.saving') : t('common.save')}
-            </button>
-            {message?.ok ? (
-              <span className="ok" role="status">
-                {message.text}
+      <ol className="pt-start-steps">
+        {steps.map((step) => {
+          const state = step.n < here ? 'done' : step.n === here ? 'here' : 'next'
+          return (
+            <li key={step.n} className={`is-${state}`} aria-current={state === 'here' ? 'step' : undefined}>
+              <span className="pt-start-n" aria-hidden="true">
+                {state === 'done' ? <Check size={14} strokeWidth={3} /> : step.n}
               </span>
-            ) : null}
-          </form>
-        </div>
-        <dl className="facts">
-          <div>
-            <dt>{t('portal.name.email')}</dt>
-            <dd>{user?.email}</dd>
-          </div>
-          <div>
-            <dt>{t('portal.name.track')}</dt>
-            <dd>{profile?.track === 'professional' ? t('portal.track.professional') : t('portal.track.student')}</dd>
-          </div>
-        </dl>
+              <span className="pt-start-text">
+                <strong>{step.title}</strong>
+                <span>{step.text}</span>
+                {state === 'done' ? <span className="sr-only"> ({t('portal.path.done')})</span> : null}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+      <div className="pt-start-actions">
+        <Link className="btn btn--solid" to={action.to}>
+          {action.label}
+          <span className="arw">&rarr;</span>
+        </Link>
       </div>
-    </section>
+    </Reveal>
   )
 }
 
@@ -730,8 +712,15 @@ function Dashboard() {
     ...states.filter((s) => !s.started),
   ]
 
+  // Brand new: no lesson finished anywhere and no certificate yet
+  const lessonsDone = states.reduce((n, s) => n + s.progress.completed, 0)
+  const isNew = lessonsDone === 0 && certificates.length === 0 && !hasActivity(stats)
+  const active = !isNew
+
   let line
-  if (current && current.remaining > 0) {
+  if (isNew) {
+    line = current ? t('portal.line.firstLesson', { course: current.course.title }) : t('portal.line.first')
+  } else if (current && current.remaining > 0) {
     line = t(current.course.hasCertificate ? 'portal.line.toCert' : 'portal.line.toFinish', {
       count: current.remaining,
       course: current.course.title,
@@ -744,63 +733,79 @@ function Dashboard() {
     line = t('portal.line.first')
   }
 
+  const hello = isNew
+    ? firstName
+      ? tr('portal.dash.helloNew', { name: <em>{firstName}</em> })
+      : t('portal.dash.helloNewNoName')
+    : firstName
+      ? tr('portal.dash.hello', { name: <em>{firstName}</em> })
+      : t('portal.dash.helloNoName')
+
   return (
     <div className="portal">
-      <section className="pt-hero">
+      <section className={active ? 'pt-hero' : 'pt-hero is-new'}>
         <div className="wrap pt-hero-grid">
           <div className="pt-hero-text">
             <span className="eyebrow">{t('portal.myLearning')}</span>
-            <h1>
-              {firstName ? tr('portal.dash.hello', { name: <em>{firstName}</em> }) : t('portal.dash.helloNoName')}
-            </h1>
+            <h1>{hello}</h1>
             <p>{line}</p>
           </div>
-          <div className="pt-hero-cards">
-            <StreakCard stats={stats} />
-            <GoalCard stats={stats} userId={user?.id} />
-          </div>
+          {active ? (
+            <div className="pt-hero-cards">
+              <StreakCard stats={stats} />
+              <GoalCard stats={stats} userId={user?.id} />
+            </div>
+          ) : null}
         </div>
       </section>
 
       <div className="pt-body">
         <div className="wrap">
-          <ContinueCard current={current} finishedAll={finishedAll} />
-
-          <StatTiles stats={stats} />
-
-          <div className="pt-columns">
-            <section className="pt-section">
-              <div className="pt-section-head">
-                <h2>{t('portal.dash.courses')}</h2>
-                <Link to="/courses" className="pt-head-link">
-                  {t('portal.dash.allCourses')} <span className="arw" aria-hidden="true">&rarr;</span>
-                </Link>
-              </div>
-              {ordered.length ? (
-                <div className="pt-courses">
-                  {ordered.map((state, i) => (
-                    <CourseRow key={state.course.slug} state={state} index={i} />
-                  ))}
-                </div>
-              ) : (
-                <div className="pt-empty">
-                  <p>{t('portal.dash.noCourses')}</p>
-                </div>
-              )}
+          {isNew ? (
+            <>
+              <GettingStarted current={current} />
               <PlanStrip />
-            </section>
+            </>
+          ) : (
+            <>
+              <ContinueCard current={current} finishedAll={finishedAll} />
 
-            <section className="pt-section">
-              <div className="pt-section-head">
-                <h2>{t('portal.dash.path')}</h2>
+              <StatTiles stats={stats} />
+
+              <div className="pt-columns">
+                <section className="pt-section">
+                  <div className="pt-section-head">
+                    <h2>{t('portal.dash.courses')}</h2>
+                    <Link to="/courses" className="pt-head-link">
+                      {t('portal.dash.allCourses')} <span className="arw" aria-hidden="true">&rarr;</span>
+                    </Link>
+                  </div>
+                  {ordered.length ? (
+                    <div className="pt-courses">
+                      {ordered.map((state, i) => (
+                        <CourseRow key={state.course.slug} state={state} index={i} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="pt-empty">
+                      <p>{t('portal.dash.noCourses')}</p>
+                    </div>
+                  )}
+                  <PlanStrip />
+                </section>
+
+                <section className="pt-section">
+                  <div className="pt-section-head">
+                    <h2>{t('portal.dash.path')}</h2>
+                  </div>
+                  <LearningPath current={current || started[0] || null} />
+                </section>
               </div>
-              <LearningPath current={current || started[0] || null} />
-            </section>
-          </div>
 
-          <Achievements stats={stats} />
-          <Certificates certificates={certificates} />
-          <NameForm />
+              <Achievements stats={stats} />
+              <Certificates certificates={certificates} />
+            </>
+          )}
         </div>
       </div>
     </div>

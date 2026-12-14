@@ -4,6 +4,11 @@
  *
  * ONE template for every course, present and future. Everything comes from
  * the catalogue (the database), so adding course 3 needs no change here.
+ *
+ * ONE main button that follows the situation (mainAction below), in the hero
+ * and again at the end of the page for visitors without access:
+ *   Start free lesson · Continue · Start course · Unlock this course
+ *   · Get your certificate. Every other action is a quiet link.
  */
 
 import { useState } from 'react'
@@ -20,7 +25,9 @@ import {
   PenLine,
   PlayCircle,
 } from 'lucide-react'
-import { getCourseStats } from '../lib/courseHelpers'
+import { getCourseStats, getLessons, getPreviewLesson, questionCount } from '../lib/courseHelpers'
+import { isNetworkError } from '../lib/learning'
+import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import ResourceLink from '../components/academy/ResourceLink'
@@ -31,9 +38,10 @@ function LessonTags({ lesson }) {
   const { t } = useT()
   const tags = []
   tags.push({ icon: PlayCircle, label: t('site.course.videoMin', { count: lesson.durationMinutes }) })
-  if (lesson.quiz) tags.push({ icon: CheckCircle2, label: t('site.course.knowledgeCheck') })
-  if (lesson.resource) tags.push({ icon: FileText, label: t('site.course.worksheet') })
-  if (lesson.exercise) tags.push({ icon: PenLine, label: t('site.course.exercise') })
+  if (lesson.quiz && questionCount(lesson.quiz) > 0) tags.push({ icon: CheckCircle2, label: t('journey.tag.check') })
+  if (lesson.exercise) tags.push({ icon: PenLine, label: t('journey.tag.exercise') })
+  if (lesson.resource?.file) tags.push({ icon: FileText, label: t('site.course.worksheet') })
+  if (lesson.isPreview) tags.push({ icon: PlayCircle, label: t('journey.tag.free') })
 
   return (
     <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
@@ -116,13 +124,135 @@ function ModuleRow({ module, index, slug, isLessonComplete, defaultOpen }) {
   )
 }
 
+/**
+ * The one main action on this page, from the student's situation:
+ * { kind, label, to?, unlock?, hint? }. Kinds: loading · certificate ·
+ * continue · start · review · free · unlockNow (the plan has room) · unlock.
+ */
+function mainAction({ course, user, progressApi, progress, t }) {
+  const { status, hasAccess, canUnlock, subscription, isLessonComplete, isEnrolled, getAssessment, getCertificate } =
+    progressApi
+  const base = `/courses/${course.slug}`
+  const lessonUrl = (lesson) => `${base}/lessons/${lesson.id}`
+  const lessons = getLessons(course)
+  const preview = getPreviewLesson(course)
+
+  if (user && status === 'loading') return { kind: 'loading', label: t('common.loading') }
+
+  const done = Boolean(getCertificate(course.slug)) || progress.isComplete
+  if (done && course.hasCertificate) {
+    return { kind: 'certificate', label: t('journey.cta.certificate'), to: `/certificate/${course.slug}` }
+  }
+
+  if (hasAccess(course.slug)) {
+    if (done) return { kind: 'review', label: t('journey.cta.review'), to: lessons[0] ? lessonUrl(lessons[0]) : base }
+    const started = progress.completed > 0 || isEnrolled(course.slug)
+    if (!started) {
+      return { kind: 'start', label: t('journey.cta.start'), to: lessons[0] ? lessonUrl(lessons[0]) : base }
+    }
+    // the next unfinished step: where they left off, the first open lesson, then the final assessment
+    const resume = progress.resumeLesson && !isLessonComplete(course.slug, progress.resumeLesson.id) ? progress.resumeLesson : null
+    const lesson = resume || progress.nextLesson
+    if (lesson) {
+      return { kind: 'continue', label: t('journey.cta.continue'), to: lessonUrl(lesson), hint: t('learn.go.next', { step: lesson.title }) }
+    }
+    const final = course.finalAssessment && questionCount(course.finalAssessment) > 0
+    if (final && !getAssessment(course.slug)?.passed) {
+      return {
+        kind: 'continue',
+        label: t('journey.cta.continue'),
+        to: `${base}/assessment`,
+        hint: t('learn.go.next', { step: t('learn.go.final') }),
+      }
+    }
+    return { kind: 'review', label: t('journey.cta.review'), to: lessons[0] ? lessonUrl(lessons[0]) : base }
+  }
+
+  // no access yet: the free lesson first, then unlocking
+  if (preview && !isLessonComplete(course.slug, preview.id)) {
+    const to = user ? lessonUrl(preview) : `/signup?next=${encodeURIComponent(lessonUrl(preview))}`
+    return { kind: 'free', label: t('journey.cta.free'), to, hint: t('journey.hint.free', { title: preview.title }) }
+  }
+  if (user && subscription && canUnlock(course.slug).ok) {
+    return { kind: 'unlockNow', label: t('journey.cta.unlock'), unlock: true }
+  }
+  return { kind: 'unlock', label: t('journey.cta.unlock'), to: '/packages' }
+}
+
+/* The main button itself (a link, or the unlock button), with its quiet line underneath. */
+function MainButton({ course, action, onDark = false }) {
+  const navigate = useNavigate()
+  const { t } = useT()
+  const { subscription, unlockedSlugs, unlockCourse, enroll } = useProgress()
+  const { user } = useAuth()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const solid = onDark ? 'btn btn--light' : 'btn btn--solid'
+
+  if (action.kind === 'loading') {
+    return (
+      <button type="button" className={solid} disabled>
+        {action.label}
+      </button>
+    )
+  }
+
+  if (action.unlock) {
+    const limit = subscription?.courseLimit
+    const unlock = async () => {
+      setBusy(true)
+      setError('')
+      const { error: failure } = await unlockCourse(course.slug)
+      setBusy(false)
+      if (failure) {
+        setError(t(isNetworkError(failure) ? 'learn.err.network' : 'learn.locked.err.generic'))
+        return
+      }
+      const first = getLessons(course)[0]
+      if (first) navigate(`/courses/${course.slug}/lessons/${first.id}`)
+    }
+    return (
+      <div className="lf-main">
+        <button type="button" className={solid} onClick={unlock} disabled={busy}>
+          {busy ? t('learn.locked.busy') : action.label}
+          <span className="arw" aria-hidden="true">&rarr;</span>
+        </button>
+        <p className="lf-hint">
+          {t('journey.hint.unlock', { plan: subscription.planName })}{' '}
+          {limit != null ? t('learn.locked.used', { count: limit, used: unlockedSlugs.length }) : null}
+        </p>
+        {error ? (
+          <p className="lf-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    )
+  }
+
+  // starting or continuing counts as enrolling (as before)
+  const onClick = () => {
+    if (user && ['start', 'continue', 'free'].includes(action.kind)) enroll(course.slug)
+  }
+
+  return (
+    <div className="lf-main">
+      <Link to={action.to} className={solid} onClick={onClick}>
+        {action.label}
+        <span className="arw" aria-hidden="true">&rarr;</span>
+      </Link>
+      {action.hint ? <p className="lf-hint">{action.hint}</p> : null}
+    </div>
+  )
+}
+
 function CourseLanding() {
   const { slug } = useParams()
-  const navigate = useNavigate()
   const { getCourse } = useCatalog()
   const course = getCourse(slug)
-  const { enroll, isEnrolled, isLessonComplete, getCourseProgress, getAssessment, getCertificate } =
-    useProgress()
+  const { user } = useAuth()
+  const progressApi = useProgress()
+  const { isLessonComplete, getCourseProgress, getAssessment, getCertificate, hasAccess } = progressApi
   const { t } = useT()
 
   // Unknown slug — don't crash, offer a way back.
@@ -134,10 +264,7 @@ function CourseLanding() {
           <p className="mt-3 text-sm text-navy/70">
             {t('site.course.notFoundText')}
           </p>
-          <Link
-            to="/courses"
-            className="mt-6 inline-block rounded-md bg-navy px-5 py-2.5 text-sm font-medium text-white"
-          >
+          <Link to="/courses" className="btn btn--solid mt-6">
             {t('site.cta.browseCourses')}
           </Link>
         </div>
@@ -147,12 +274,12 @@ function CourseLanding() {
 
   const stats = getCourseStats(course)
   const progress = getCourseProgress(course)
-  // "Enrolled" drives the button wording; actual progress drives the bar.
-  // A learner part-way through lesson 1 has enrolled but is still at 0%.
-  const enrolled = isEnrolled(course.slug)
   const started = progress.percent > 0
   const assessment = getAssessment(course.slug)
   const certificate = getCertificate(course.slug)
+  const access = hasAccess(course.slug)
+  const action = mainAction({ course, user, progressApi, progress, t })
+  const checks = getLessons(course).filter((l) => l.quiz && questionCount(l.quiz) > 0).length
 
   const info = [
     { icon: GraduationCap, label: t('site.course.info.level'), value: course.level },
@@ -162,7 +289,7 @@ function CourseLanding() {
       value: course.durationHours ? t('site.count.hours', { count: course.durationHours }) : course.duration,
     },
     { icon: BookOpen, label: t('site.course.info.lessons'), value: stats.lessons },
-    { icon: CheckCircle2, label: t('site.course.info.quizzes'), value: stats.quizzes },
+    { icon: CheckCircle2, label: t('journey.info.checks'), value: checks },
     { icon: PenLine, label: t('site.course.info.exercises'), value: stats.exercises },
     {
       icon: Award,
@@ -170,13 +297,6 @@ function CourseLanding() {
       value: course.hasCertificate ? t('site.course.yes') : t('site.course.no'),
     },
   ]
-
-  /* Enrol, then jump to where the learner should be. */
-  const startCourse = () => {
-    enroll(course.slug)
-    const target = progress.resumeLesson || progress.nextLesson
-    if (target) navigate(`/courses/${course.slug}/lessons/${target.id}`)
-  }
 
   return (
     <>
@@ -248,18 +368,13 @@ function CourseLanding() {
             </div>
           )}
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <button
-              onClick={startCourse}
-              className="rounded-md bg-navy px-6 py-3 text-sm font-medium text-white transition hover:bg-navy/90 md:text-base"
-            >
-              {enrolled ? t('site.course.continue') : t('site.course.start')}
-            </button>
-            {enrolled && progress.resumeLesson && (
-              <span className="text-[13px] text-navy/60">
-                {t('site.course.next', { title: progress.resumeLesson.title })}
-              </span>
-            )}
+          <div className="mt-8 flex flex-wrap items-start gap-x-6 gap-y-3">
+            <MainButton course={course} action={action} />
+            {action.kind === 'free' ? (
+              <Link to="/packages" className="link-btn lf-side">
+                {t('journey.link.plans')}
+              </Link>
+            ) : null}
           </div>
         </div>
       </section>
@@ -336,12 +451,11 @@ function CourseLanding() {
                 )}
               </p>
 
-              <Link
-                to={`/courses/${course.slug}/assessment`}
-                className="mt-5 inline-block rounded-md bg-navy px-5 py-2.5 text-sm font-medium text-white transition hover:bg-navy/90"
-              >
-                {assessment ? t('site.course.final.retake') : t('site.course.final.start')}
-              </Link>
+              {access ? (
+                <Link to={`/courses/${course.slug}/assessment`} className="link-btn mt-4 inline-block text-sm">
+                  {assessment ? t('journey.final.again') : t('journey.final.open')}
+                </Link>
+              ) : null}
             </div>
           )}
         </div>
@@ -406,14 +520,12 @@ function CourseLanding() {
             </div>
 
             {certificate ? (
-              <Link
-                to={`/certificate/${course.slug}`}
-                className="flex-shrink-0 rounded-md bg-white px-6 py-3 text-sm font-medium text-navy transition hover:bg-baby"
-              >
-                {t('site.course.viewCertificate')}
+              <Link to={`/certificate/${course.slug}`} className="lf-quiet-light flex-shrink-0">
+                {t('journey.cert.view')}
+                <span className="arw" aria-hidden="true">&rarr;</span>
               </Link>
             ) : (
-              <span className="flex-shrink-0 rounded-md border border-white/30 px-6 py-3 text-sm text-white/70">
+              <span className="flex-shrink-0 text-sm text-white/70">
                 {t('site.card.complete', { percent: progress.percent })}
               </span>
             )}
@@ -427,21 +539,26 @@ function CourseLanding() {
        * has to offer a way to buy it. Without this the page is a dead end:
        * every link on it led further into the course or back to the path.
        * ============================================================ */}
-      <section className="band band--surface">
-        <div className="wrap">
-          <div className="b2b" style={{ marginTop: 0 }}>
-            <div>
-              <h3>{t('site.course.buy.title')}</h3>
-              <p>
-                {t('site.course.buy.text')}
-              </p>
+      {!access && action.kind !== 'loading' ? (
+        <section className="band band--surface">
+          <div className="wrap">
+            <div className="b2b lf-close" style={{ marginTop: 0 }}>
+              <div>
+                <h3>{t('site.course.buy.title')}</h3>
+                <p>{t('journey.buy.text')}</p>
+              </div>
+              <div className="lf-close-act">
+                <MainButton course={course} action={action} />
+                {action.kind === 'free' ? (
+                  <Link to="/packages" className="link-btn lf-side">
+                    {t('journey.link.plans')}
+                  </Link>
+                ) : null}
+              </div>
             </div>
-            <Link className="btn btn--solid" to="/packages">
-              {t('site.cta.seePackages')}<span className="arw">&rarr;</span>
-            </Link>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
     </>
   )
 }

@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 
 import AcademyLayout from './components/academy/AcademyLayout'
 
@@ -40,6 +40,10 @@ import Plans from './pages/admin/Plans'
 import SiteSettings from './pages/admin/SiteSettings'
 import Admins from './pages/admin/Admins'
 import VerifyPage from './pages/VerifyPage'
+import Account from './pages/Account'
+import SettingsHub from './pages/admin/SettingsHub'
+import AdminHelp from './pages/admin/AdminHelp'
+import Certificates from './pages/admin/Certificates'
 import CatalogGate from './components/CatalogGate'
 import LearnLayout from './components/learn/LearnLayout'
 
@@ -83,6 +87,7 @@ function App() {
           <Route element={<CatalogGate />}>
             <Route path="/courses/:slug/lessons/:lessonId/quiz" element={<QuizPage />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/account" element={<Account />} />
             <Route path="/certificate/:slug" element={<CertificatePage />} />
           </Route>
         </Route>
@@ -94,17 +99,26 @@ function App() {
         <Route element={<RequireAuth admin />}>
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminHome />} />
-            <Route path="students" element={<Students />} />
-            <Route path="students/:id" element={<StudentDetail />} />
-            <Route path="messages" element={<Messages />} />
-            <Route path="payments" element={<Payments />} />
             <Route path="courses" element={<AdminCourses />} />
             <Route path="courses/:courseId" element={<CourseEdit />} />
             <Route path="courses/:courseId/lessons/:lessonId" element={<LessonEdit />} />
             <Route path="courses/:courseId/assessment" element={<AssessmentEdit />} />
-            <Route path="plans" element={<Plans />} />
-            <Route path="settings" element={<SiteSettings />} />
-            <Route path="admins" element={<Admins />} />
+            <Route path="students" element={<Students />} />
+            <Route path="students/certificates" element={<Certificates />} />
+            <Route path="students/:id" element={<StudentDetail />} />
+            <Route path="messages" element={<Messages />} />
+            <Route path="settings" element={<SettingsHub />}>
+              <Route index element={<Navigate to="plans" replace />} />
+              <Route path="plans" element={<Plans />} />
+              <Route path="site" element={<SiteSettings />} />
+              <Route path="admins" element={<Admins />} />
+              <Route path="payments" element={<Payments />} />
+            </Route>
+            <Route path="help" element={<AdminHelp />} />
+            {/* old addresses */}
+            <Route path="plans" element={<Navigate to="/admin/settings/plans" replace />} />
+            <Route path="payments" element={<Navigate to="/admin/settings/payments" replace />} />
+            <Route path="admins" element={<Navigate to="/admin/settings/admins" replace />} />
           </Route>
         </Route>
 

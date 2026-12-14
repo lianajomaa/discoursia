@@ -65,3 +65,44 @@ The visitor can choose English or Arabic. English stays the default.
 - Write a first Arabic draft for the existing courses, modules, lessons and plans, and put it in a seed update. List every piece of Arabic you wrote in docs/arabic-review.md so Jana can review and correct it before launch. Mark the Terms and Privacy pages in Arabic as drafts that need review too.
 - Certificates and the verify page follow the chosen language.
 - Check every page in Arabic at phone and desktop width: no overflow, nothing cut off, no leftover English, nothing still aligned the wrong way.
+
+---
+
+PARTS 5, 6 AND 7 (added later; same rules as above)
+
+Work on your own until everything below is finished. Do not stop between parts, do not ask me questions (write your choices in "Decisions I made"), commit after each part, and NEVER push. All earlier rules still apply. Put any database changes into ONE file, supabase/updates/run-all-pending.sql, safe to run twice, and make every page open without errors before I run it.
+
+The platform works, but it feels a bit complicated. I want it to feel effortless and very professional for students, and very simple for Jana, who is not technical. Keep the visual design. Simplify the journey, the wording and the number of choices. Everything must stay correct in English and Arabic.
+
+PART 5A - SIMPLER STUDENT JOURNEY
+Principles: one obvious main button on every screen. Plain words. No dead ends: every screen says what to do next. Fewer choices at each step. The same name for the same thing everywhere (Lesson, Knowledge check, Exercise, Final assessment, Certificate).
+- First look at the whole journey as a new visitor and as a returning student, list every point where someone could hesitate or get lost, and fix each one. Put that list in your summary.
+- Sign up: only name, email and password, plus two large buttons for "I am a student" / "I am a professional". After confirming the email, the student lands straight in the course they were looking at, or on My learning with one clear "Choose your first course" action. Never on an empty page.
+- When signed in, the header is short: My learning, Courses, the language switch, and the account menu. The marketing links move into the footer for signed-in users.
+- My learning: the "Continue learning" card is the first thing and the only strong button. A brand-new student sees a short "Getting started" card with three steps (choose a course, finish your first lesson, earn your certificate) instead of empty numbers. Move "Your details" to a separate Account page reached from the account menu.
+- Course page: one main button that changes with the situation: "Start free lesson", "Continue", "Unlock this course", or "Get your certificate".
+- Lesson page: one main button at the bottom that always moves forward ("Next: [name of the next step]"). Show only the tabs that lesson really has. If a lesson has a knowledge check or exercise, the forward button leads into it, so the student never has to hunt for it.
+- Locked content: one calm screen that says what plan is needed and has one button. No technical messages anywhere; rewrite every error in friendly, plain language that says what to do.
+- Check all of it on a phone.
+
+PART 5B - SIMPLER ADMIN FOR JANA
+She should be able to do every common job without help and without learning technical words.
+- Getting in: when an admin signs in, take her straight to /admin. Opening /admin while signed out asks her to sign in and then returns her there. Show a clear "Admin dashboard" button in the header for admins.
+- Sidebar with five items only: Home, Courses, Students, Messages, Settings. Put Plans and prices, Site settings, Admins and Payments inside Settings. Put Certificates inside Students.
+- Home starts with "What would you like to do?" and four large buttons: Add a lesson, Add a course, Give a student access, Read messages. Under it, "Needs your attention": new messages, lessons with no content, missing Arabic, courses not yet published. The analytics come after that.
+- Course editing as three clear steps with a progress line: 1 Course details, 2 Modules and lessons, 3 Publish. Show a checklist "This course is ready when..." that ticks itself and says exactly what is missing. A lesson is edited on one page in simple sections: Video, Introduction, What students will learn, Knowledge check, Exercise, Files. Each section has one line of help text.
+- A knowledge check question is a simple form: the question, four answers, choose the correct one, a short explanation.
+- No technical words on screen: no "slug", "key", "status", "jsonb". Create web addresses and internal names automatically from the title. Say "Visible to students: Yes / No" instead of draft and published.
+- Saving: save automatically where it is safe and show "Saved", otherwise one Save button that stays in view. Warn before leaving with unsaved changes. Every delete or unpublish asks first and says what will happen to students.
+- Giving access: on a student's page, one button "Give access", then choose the plan, choose how long (1 month, 3 months, 1 year, or pick a date), confirm.
+- Add a short "How to use this dashboard" page inside the admin, in English and Arabic, with one short paragraph per job.
+- Set the default contact email in Site settings to discoursiaai@gmail.com if it is still the old address.
+
+PART 6 - CONTACT FORM
+Replace the email link on the Contact page with a real form: name, email, a topic choice (General question, For universities and organisations, Help with my account), and message. It saves to contact_messages and appears in the admin Messages inbox. Show a clear thank-you state. Protect it: length limits in the database, a hidden honeypot field, a sensible limit on how often one visitor can send. Keep the page's look. English and Arabic.
+
+PART 7 - FINAL CHECK
+Do PHASE 5 from docs/backend-plan.md across everything built so far: go through the full journey as a new visitor, a free student, a student with a plan, and the admin, in English and in Arabic, on phone and desktop. Fix what is broken. Review every table's security rules once more and run the whole check suite. Update CLAUDE.md and the docs.
+
+WHEN DONE
+One summary in simple words: what changed in each part, the places you found where people could get lost and how you fixed them, the update file for me to run, a short test checklist with page addresses, "Decisions I made", anything that did not work or was not tested, and the list of what is still open before launch. Then stop. Do not push.

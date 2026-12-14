@@ -2,22 +2,26 @@
  * EMAIL CONFIRMATION  —  /auth/callback?next=/somewhere
  *
  * The confirmation email links here. Supabase reads the sign-in from the
- * address and we welcome the person, or explain why the link did not work.
+ * address, and the person goes straight on: to the course they were looking
+ * at (`next`), else admins to the admin dashboard and students to My
+ * learning (which greets a new student with "Getting started").
+ * If the link did not work, we say why in plain words and what to do.
  */
 
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { linkError } from '../../lib/supabase'
-import { friendlyAuthError, safeNext } from '../../lib/authMessages'
+import { friendlyAuthError, landingPath, safeNext } from '../../lib/authMessages'
 import { AuthLoading, AuthShell, NotConfigured } from '../../components/auth/AuthParts'
 import { useT } from '../../i18n/index.jsx'
 
 function AuthCallback() {
-  const { configured, loading, user, profile } = useAuth()
+  const { configured, loading, user, isAdmin, profileLoading } = useAuth()
   const { t } = useT()
   const [params] = useSearchParams()
-  const next = safeNext(params.get('next'))
+  const nextParam = params.get('next')
+  const next = safeNext(nextParam, '')
   const [brokenLink] = useState(() => linkError('/auth/callback'))
 
   if (!configured) {
@@ -30,24 +34,8 @@ function AuthCallback() {
   if (loading) return <AuthLoading label={t('portal.callback.loading')} />
 
   if (user) {
-    const firstName = (profile?.full_name || user.user_metadata?.full_name || '').split(' ')[0]
-    return (
-      <AuthShell title={t('portal.callback.okTitle')} lead={t('portal.callback.okLead')}>
-        <div className="auth-card">
-          <h2>{firstName ? t('portal.callback.welcomeName', { name: firstName }) : t('portal.callback.welcome')}</h2>
-          <p className="sub">{t('portal.callback.okText')}</p>
-          <div className="auth-actions">
-            <Link className="btn btn--solid" to={next}>
-              {next === '/dashboard' ? t('portal.goMyLearning') : t('portal.continue')}
-              <span className="arw">&rarr;</span>
-            </Link>
-            <Link className="btn btn--ghost" to="/courses">
-              {t('portal.browseCourses')}
-            </Link>
-          </div>
-        </div>
-      </AuthShell>
-    )
+    const to = landingPath({ nextParam, isAdmin, profileLoading })
+    return to ? <Navigate to={to} replace /> : <AuthLoading label={t('portal.callback.loading')} />
   }
 
   return (
@@ -61,7 +49,7 @@ function AuthCallback() {
           {t('portal.callback.badAfter')}
         </p>
         <div className="auth-actions">
-          <Link className="btn btn--solid" to="/signin">
+          <Link className="btn btn--solid" to={next ? `/signin?next=${encodeURIComponent(next)}` : '/signin'}>
             {t('portal.signIn')}<span className="arw">&rarr;</span>
           </Link>
         </div>

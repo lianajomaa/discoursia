@@ -1,16 +1,35 @@
 /**
- * ADMIN OVERVIEW  —  /admin
- * Everything comes from admin_analytics(range) in the database (admins only).
- * Before update 004 is run the function does not exist yet: the page then
- * shows dashes and empty states instead of an error.
+ * ADMIN HOME  —  /admin
+ *
+ * 1. "What would you like to do?": four large buttons for the usual jobs.
+ * 2. "Needs your attention": new messages, lessons with no content yet,
+ *    missing Arabic, and courses students cannot see yet. Read straight from
+ *    the tables (admins can read them all); each part that fails to load is
+ *    simply left out, so this never blocks the page.
+ * 3. The numbers, from admin_analytics(range) in the database (admins only).
+ *    Before update 004 is run the function does not exist yet: that part
+ *    then shows dashes and empty states instead of an error.
  */
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, CircleCheck, Mail, RefreshCw, UserPlus } from 'lucide-react'
+import {
+  Award,
+  CircleCheck,
+  Eye,
+  FilePlus2,
+  FolderPlus,
+  Languages,
+  Mail,
+  MessageSquare,
+  PlayCircle,
+  RefreshCw,
+  UserCheck,
+  UserPlus,
+} from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
-import { shortDate, useAdminQuery } from '../../lib/admin'
+import { shortDate, topicLabel, useAdminQuery } from '../../lib/admin'
 import { AdminPage, Card, Empty, Loading } from '../../components/admin/AdminUI'
 import { Bars, Donut, LineChart, Sparkline } from '../../components/admin/Charts'
 import CountUp from '../../components/academy/CountUp'
@@ -19,11 +38,21 @@ import { useT } from '../../i18n/index.jsx'
 // Each range's words live in the dictionary under admin.home.*.<id>.
 const RANGES = ['7d', '30d', '12m']
 
+const TASKS = [
+  { to: '/admin/courses?new=lesson', Icon: FilePlus2, key: 'addLesson' },
+  { to: '/admin/courses?new=course', Icon: FolderPlus, key: 'addCourse' },
+  { to: '/admin/students?task=access', Icon: UserCheck, key: 'giveAccess' },
+  { to: '/admin/messages', Icon: MessageSquare, key: 'messages' },
+]
+
+// how many lesson links to list before "and N more"
+const SHOW = 5
+
 const TILES = [
   { key: 'students', labelKey: 'admin.home.tile.students', to: '/admin/students' },
-  { key: 'paid_plans', labelKey: 'admin.home.tile.paidPlans', to: '/admin/payments' },
+  { key: 'paid_plans', labelKey: 'admin.home.tile.paidPlans', to: '/admin/students?filter=plan' },
   { key: 'lessons_completed', labelKey: 'admin.home.tile.lessons' },
-  { key: 'certificates', labelKey: 'admin.home.tile.certificates' },
+  { key: 'certificates', labelKey: 'admin.home.tile.certificates', to: '/admin/students/certificates' },
 ]
 
 const FUNNEL = [
@@ -43,7 +72,7 @@ const ACTIVITY = {
   signup: { Icon: UserPlus, key: () => 'admin.home.act.signup' },
   check_passed: { Icon: CircleCheck, key: () => 'admin.home.act.checkPassed' },
   certificate: { Icon: Award, key: () => 'admin.home.act.certificate' },
-  message: { Icon: Mail, key: (a) => (a.what ? 'admin.home.act.message' : 'admin.home.act.messageBare') },
+  message: { Icon: Mail, key: (a) => (String(a.what ?? '').trim() ? 'admin.home.act.message' : 'admin.home.act.messageBare') },
 }
 
 // What the page shows before update 004 has been run.
@@ -76,6 +105,145 @@ function greetingKey() {
   return h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'
 }
 
+/* ------------------------------------------------------------------ *
+ * Needs your attention
+ * ------------------------------------------------------------------ */
+
+const blank = (v) => !String(v ?? '').trim()
+
+/** Every part is optional: one that fails to load is left out. */
+async function loadAttention() {
+  const [messages, courses, modules, lessons, content] = await Promise.all([
+    supabase.from('contact_messages').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+    supabase.from('courses').select('*').order('sort_order'),
+    supabase.from('modules').select('*'),
+    supabase.from('lessons').select('*'),
+    supabase.from('lesson_content').select('*'),
+  ])
+  const out = { newMessages: messages.error ? null : messages.count ?? 0, empty: [], arabic: [], hidden: [] }
+  if (courses.error) return out
+
+  const liveCourses = courses.data.filter((c) => c.status !== 'archived')
+  const courseById = new Map(liveCourses.map((c) => [c.id, c]))
+  const courseOrder = new Map(liveCourses.map((c, i) => [c.id, i]))
+  const modulePos = new Map((modules.data || []).map((m) => [m.id, m.position ?? 0]))
+
+  out.hidden = liveCourses.filter((c) => c.status !== 'published')
+
+  const allLessons = (lessons.error ? [] : lessons.data)
+    .filter((l) => l.status !== 'archived' && courseById.has(l.course_id))
+    .sort(
+      (a, b) =>
+        courseOrder.get(a.course_id) - courseOrder.get(b.course_id) ||
+        (modulePos.get(a.module_id) ?? 0) - (modulePos.get(b.module_id) ?? 0) ||
+        (a.position ?? 0) - (b.position ?? 0)
+    )
+
+  // "no content" = no video and no introduction (or no content saved at all)
+  if (!lessons.error && !content.error) {
+    const byLesson = new Map(content.data.map((c) => [c.lesson_id, c]))
+    out.empty = allLessons
+      .filter((l) => {
+        const c = byLesson.get(l.id)
+        return !c || (blank(c.video_url) && blank(c.intro))
+      })
+      .map((l) => ({ ...l, courseTitle: courseById.get(l.course_id)?.title || '' }))
+  }
+
+  // missing Arabic, one line per course; only once the Arabic columns exist
+  const courseHasAr = liveCourses.length > 0 && Object.hasOwn(liveCourses[0], 'title_ar')
+  const lessonHasAr = allLessons.length > 0 && Object.hasOwn(allLessons[0], 'title_ar')
+  if (courseHasAr || lessonHasAr) {
+    out.arabic = liveCourses
+      .map((c) => ({
+        course: c,
+        courseMissing: courseHasAr && blank(c.title_ar),
+        lessons: lessonHasAr ? allLessons.filter((l) => l.course_id === c.id && blank(l.title_ar)).length : 0,
+      }))
+      .filter((row) => row.courseMissing || row.lessons > 0)
+  }
+  return out
+}
+
+function Attention() {
+  const { t, num } = useT()
+  const query = useAdminQuery('attention', loadAttention)
+
+  if (query.status === 'loading') return <Loading />
+  // if even this fails, the rest of the page still works
+  if (query.status === 'error' || !query.data) return null
+
+  const { newMessages, empty, arabic, hidden } = query.data
+  const items = []
+
+  if (newMessages > 0) {
+    items.push(
+      <li key="messages">
+        <Mail size={16} aria-hidden="true" />
+        <Link to="/admin/messages">{t('admin.home.attn.messages', { count: newMessages, n: num(newMessages) })}</Link>
+      </li>
+    )
+  }
+  if (empty.length > 0) {
+    items.push(
+      <li key="empty" className="is-group">
+        <PlayCircle size={16} aria-hidden="true" />
+        <div>
+          <p>{t('admin.home.attn.empty', { count: empty.length, n: num(empty.length) })}</p>
+          <ul>
+            {empty.slice(0, SHOW).map((l) => (
+              <li key={l.id}>
+                <Link to={`/admin/courses/${l.course_id}/lessons/${l.id}`}>
+                  {l.title} <span className="adm-attn-sub">· {l.courseTitle}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {empty.length > SHOW ? <p className="adm-attn-more">{t('admin.home.attn.more', { n: num(empty.length - SHOW) })}</p> : null}
+        </div>
+      </li>
+    )
+  }
+  for (const row of arabic) {
+    items.push(
+      <li key={`ar-${row.course.id}`}>
+        <Languages size={16} aria-hidden="true" />
+        <Link to={`/admin/courses/${row.course.id}`}>
+          {row.courseMissing && row.lessons > 0
+            ? t('admin.home.attn.arabicBoth', { course: row.course.title, count: row.lessons, n: num(row.lessons) })
+            : row.courseMissing
+              ? t('admin.home.attn.arabicCourse', { course: row.course.title })
+              : t('admin.home.attn.arabicLessons', { course: row.course.title, count: row.lessons, n: num(row.lessons) })}
+        </Link>
+      </li>
+    )
+  }
+  for (const course of hidden) {
+    items.push(
+      <li key={`hidden-${course.id}`}>
+        <Eye size={16} aria-hidden="true" />
+        <Link to={`/admin/courses/${course.id}?step=3`}>{t('admin.home.attn.hidden', { course: course.title })}</Link>
+      </li>
+    )
+  }
+
+  return (
+    <Card title={t('admin.home.attn.title')}>
+      {items.length ? (
+        <ul className="adm-attn">{items}</ul>
+      ) : (
+        <p className="adm-allgood">
+          <CircleCheck size={18} aria-hidden="true" /> {t('admin.home.attn.allGood')}
+        </p>
+      )}
+    </Card>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * The page
+ * ------------------------------------------------------------------ */
+
 function AdminHome() {
   const { profile } = useAuth()
   const { t } = useT()
@@ -85,32 +253,59 @@ function AdminHome() {
   const greet = greetingKey()
 
   return (
-    <AdminPage
-      title={first ? t(`admin.home.greet.${greet}Name`, { name: first }) : t(`admin.home.greet.${greet}`)}
-      lead={t(`admin.home.lead.${range}`)}
-      actions={
-        <div className="an-range" role="group" aria-label={t('admin.home.period')}>
-          {RANGES.map((id) => (
-            <button key={id} type="button" aria-pressed={range === id} onClick={() => setRange(id)}>
-              {t(`admin.home.range.${id}`)}
-            </button>
+    <AdminPage title={first ? t(`admin.home.greet.${greet}Name`, { name: first }) : t(`admin.home.greet.${greet}`)}>
+      <section className="adm-home-block" aria-labelledby="adm-do-title">
+        <h2 id="adm-do-title" className="adm-home-title">{t('admin.home.do.title')}</h2>
+        <div className="adm-do">
+          {TASKS.map(({ to, Icon, key }) => (
+            <Link key={key} to={to} className="adm-do-card">
+              <span className="ic" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+              <span className="adm-do-text">
+                <strong>{t(`admin.home.do.${key}`)}</strong>
+                <span>{t(`admin.home.do.${key}Lead`)}</span>
+              </span>
+              <span className="orb" aria-hidden="true">
+                <span className="arw">&rarr;</span>
+              </span>
+            </Link>
           ))}
         </div>
-      }
-    >
-      {query.status === 'error' ? (
-        <div className="notice notice--error adm-notice" role="alert">
-          {t('admin.home.loadError')}{' '}
-          <button type="button" className="adm-textlink" onClick={query.reload}>{t('common.tryAgain')}</button>
+      </section>
+
+      <Attention />
+
+      <section className="adm-home-block" aria-labelledby="adm-numbers-title">
+        <div className="adm-head adm-home-numbers">
+          <div>
+            <h2 id="adm-numbers-title" className="adm-home-title">{t('admin.home.numbers.title')}</h2>
+            <p>{t(`admin.home.lead.${range}`)}</p>
+          </div>
+          <div className="adm-head-actions">
+            <div className="an-range" role="group" aria-label={t('admin.home.period')}>
+              {RANGES.map((id) => (
+                <button key={id} type="button" aria-pressed={range === id} onClick={() => setRange(id)}>
+                  {t(`admin.home.range.${id}`)}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-      ) : null}
-      {query.data?.pending ? (
-        <div className="notice adm-notice">{t('admin.home.pending')}</div>
-      ) : null}
-      {query.status === 'loading' && !query.data ? <Loading label={t('admin.home.loading')} /> : null}
-      {query.data || query.status === 'error' ? (
-        <Overview data={query.data || NOT_READY} range={range} onRefresh={query.reload} refreshing={query.status === 'loading'} />
-      ) : null}
+        {query.status === 'error' ? (
+          <div className="notice notice--error adm-notice" role="alert">
+            {t('admin.home.loadError')}{' '}
+            <button type="button" className="adm-textlink" onClick={query.reload}>{t('common.tryAgain')}</button>
+          </div>
+        ) : null}
+        {query.data?.pending ? (
+          <div className="notice adm-notice">{t('admin.home.pending')}</div>
+        ) : null}
+        {query.status === 'loading' && !query.data ? <Loading label={t('admin.home.loading')} /> : null}
+        {query.data || query.status === 'error' ? (
+          <Overview data={query.data || NOT_READY} range={range} onRefresh={query.reload} refreshing={query.status === 'loading'} />
+        ) : null}
+      </section>
     </AdminPage>
   )
 }
@@ -293,7 +488,7 @@ function Overview({ data, range, onRefresh, refreshing }) {
                   <span className={`an-act-icon is-${a.kind}`} aria-hidden="true">
                     <kind.Icon size={15} />
                   </span>
-                  <span className="an-act-text">{tr(kind.key(a), { who: <strong>{a.who}</strong>, what: a.what ?? '' })}</span>
+                  <span className="an-act-text">{tr(kind.key(a), { who: <strong>{a.who}</strong>, what: a.kind === 'message' ? topicLabel(t, a.what) : a.what ?? '' })}</span>
                   <time dateTime={a.at}>{shortDate(a.at)}</time>
                 </>
               )

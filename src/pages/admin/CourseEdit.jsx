@@ -1,32 +1,43 @@
 /**
- * EDIT A COURSE  —  /admin/courses/:courseId
+ * EDIT A COURSE  —  /admin/courses/:courseId?step=1|2|3
  *
- * 1. Details (what the course page shows)   2. Modules and lessons
- * 3. Final assessment                        4. Course downloads
- *
- * New modules and lessons start as drafts. A lesson is visible to students
- * only when both it and its course are published.
+ * Three steps with a progress line:
+ *   1 Course details        what the course page shows (one Save that stays in view)
+ *   2 Modules and lessons   add, rename, reorder (each change saves at once),
+ *                           the final assessment and the course files
+ *   3 Publish               the "ready when..." checklist and the
+ *                           "Visible to students" switch
+ * ?new=lesson on step 2 puts the cursor in the last module's "add a lesson" box.
  */
 
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ExternalLink } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Check, ExternalLink } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { linesToList, listToLines, must, nextKey, swapOrder, useAdminQuery } from '../../lib/admin'
-import { arabicMissing, hasAr, loadCourseTree, treeKeys, treePrefix } from '../../lib/adminCourse'
+import {
+  arabicMissing,
+  checklistComplete,
+  courseChecklist,
+  hasAr,
+  loadCourseOverview,
+  orderedLessons,
+  treeKeys,
+  treePrefix,
+} from '../../lib/adminCourse'
 import { useCatalog } from '../../context/CatalogContext'
 import { useT } from '../../i18n/index.jsx'
 import ResourceManager from '../../components/admin/ResourceManager'
 import BilingualField, { ArabicPending, MissingMark } from '../../components/admin/BilingualField'
+import { VisibleLabel } from './Courses'
 import {
   AdminPage,
   Card,
   Empty,
   MoveButtons,
   Query,
-  SaveButton,
   Select,
-  Status,
+  StickySave,
   TextInput,
   Toggle,
   useAdmin,
@@ -34,8 +45,54 @@ import {
   useUnsavedWarning,
 } from '../../components/admin/AdminUI'
 
+const STEPS = [1, 2, 3]
+
 /* ------------------------------------------------------------------ *
- * 1. Details
+ * Progress line
+ * ------------------------------------------------------------------ */
+
+function Steps({ step, courseId }) {
+  const { t } = useT()
+  return (
+    <nav className="acs-steps" aria-label={t('ac.steps.label')}>
+      <ol>
+        {STEPS.map((n) => (
+          <li key={n} className={n === step ? 'is-current' : n < step ? 'is-done' : ''}>
+            <Link to={`/admin/courses/${courseId}?step=${n}`} aria-current={n === step ? 'step' : undefined}>
+              <span className="acs-step-no" aria-hidden="true">
+                {n < step ? <Check size={14} /> : n}
+              </span>
+              <span className="acs-step-name">{t(`ac.steps.${n}`)}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+function StepNav({ step, courseId }) {
+  const { t } = useT()
+  return (
+    <div className="acs-stepnav">
+      {step > 1 ? (
+        <Link className="btn btn--ghost btn--sm" to={`/admin/courses/${courseId}?step=${step - 1}`}>
+          <span className="arw" aria-hidden="true">&larr;</span> {t('ac.steps.back')}
+        </Link>
+      ) : (
+        <span />
+      )}
+      {step < 3 ? (
+        <Link className="btn btn--solid btn--sm" to={`/admin/courses/${courseId}?step=${step + 1}`}>
+          {t('ac.steps.next', { name: t(`ac.steps.${step + 1}`) })} <span className="arw" aria-hidden="true">&rarr;</span>
+        </Link>
+      ) : null}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * Step 1: details
  * ------------------------------------------------------------------ */
 
 // Arabic text fields (update 005); lists are kept as lines while editing
@@ -44,18 +101,18 @@ const AR_LISTS = ['outcomes', 'includes']
 
 const toForm = (c, ar) => ({
   title: c.title,
-  subtitle: c.subtitle,
+  subtitle: c.subtitle || '',
   audience: c.audience,
-  description: c.description,
-  long_description: c.long_description,
-  level: c.level,
-  duration: c.duration,
-  duration_hours: c.duration_hours ?? '',
+  description: c.description || '',
+  long_description: c.long_description || '',
+  level: c.level || '',
+  duration: c.duration || '',
+  duration_hours: c.duration_hours == null ? '' : String(c.duration_hours),
   outcomes: listToLines(c.outcomes),
   includes: listToLines(c.includes),
   has_certificate: c.has_certificate,
-  certificate_title: c.certificate_title,
-  certificate_description: c.certificate_description,
+  certificate_title: c.certificate_title || '',
+  certificate_description: c.certificate_description || '',
   ...(ar
     ? {
         ...Object.fromEntries(AR_TEXT.map((k) => [`${k}_ar`, c[`${k}_ar`] || ''])),
@@ -64,17 +121,16 @@ const toForm = (c, ar) => ({
     : {}),
 })
 
-function DetailsCard({ course, onSaved }) {
+function DetailsStep({ course, onSaved }) {
   const { t } = useT()
   const [run, busy] = useSave()
   const ar = hasAr(course)
-  const initial = toForm(course, ar)
-  const [form, setForm] = useState(initial)
+  const [baseline, setBaseline] = useState(() => toForm(course, ar))
+  const [form, setForm] = useState(baseline)
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
-  const dirty = JSON.stringify(form) !== JSON.stringify(initial)
+  const dirty = JSON.stringify(form) !== JSON.stringify(baseline)
   useUnsavedWarning(dirty)
 
-  // value / Arabic value / change handlers for one BilingualField
   const bi = (key) => ({
     value: form[key],
     onChange: set(key),
@@ -82,46 +138,33 @@ function DetailsCard({ course, onSaved }) {
     onArChange: set(`${key}_ar`),
     arReady: ar,
   })
-  const audienceField = (
-    <Select
-      label={t('ac.f.audience')}
-      value={form.audience}
-      onChange={set('audience')}
-      options={[
-        { value: 'students', label: t('ac.audience.students') },
-        { value: 'professionals', label: t('ac.audience.professionals') },
-      ]}
-    />
-  )
-  const hoursField = (
-    <TextInput label={t('ac.details.hours')} optional type="number" min={0} step={0.5} value={form.duration_hours} onChange={set('duration_hours')} />
-  )
 
-  const save = async (event) => {
-    event.preventDefault()
+  const save = async () => {
+    if (!form.title.trim()) return
+    const saving = form
     await run(async () => {
       const row = must(
         await supabase
           .from('courses')
           .update({
-            title: form.title.trim(),
-            subtitle: form.subtitle.trim(),
-            audience: form.audience,
-            description: form.description.trim(),
-            long_description: form.long_description.trim(),
-            level: form.level.trim(),
-            duration: form.duration.trim(),
-            duration_hours: form.duration_hours === '' ? null : Number(form.duration_hours),
-            outcomes: linesToList(form.outcomes),
-            includes: linesToList(form.includes),
-            has_certificate: form.has_certificate,
-            certificate_title: form.certificate_title.trim(),
-            certificate_description: form.certificate_description.trim(),
+            title: saving.title.trim(),
+            subtitle: saving.subtitle.trim(),
+            audience: saving.audience,
+            description: saving.description.trim(),
+            long_description: saving.long_description.trim(),
+            level: saving.level.trim(),
+            duration: saving.duration.trim(),
+            duration_hours: saving.duration_hours === '' ? null : Math.max(0, Number(saving.duration_hours) || 0),
+            outcomes: linesToList(saving.outcomes),
+            includes: linesToList(saving.includes),
+            has_certificate: saving.has_certificate,
+            certificate_title: saving.certificate_title.trim(),
+            certificate_description: saving.certificate_description.trim(),
             // only once the Arabic columns exist
             ...(ar
               ? {
-                  ...Object.fromEntries(AR_TEXT.map((k) => [`${k}_ar`, form[`${k}_ar`].trim()])),
-                  ...Object.fromEntries(AR_LISTS.map((k) => [`${k}_ar`, linesToList(form[`${k}_ar`])])),
+                  ...Object.fromEntries(AR_TEXT.map((k) => [`${k}_ar`, saving[`${k}_ar`].trim()])),
+                  ...Object.fromEntries(AR_LISTS.map((k) => [`${k}_ar`, linesToList(saving[`${k}_ar`])])),
                 }
               : {}),
           })
@@ -129,78 +172,90 @@ function DetailsCard({ course, onSaved }) {
           .select('*')
           .single()
       )
+      setBaseline(saving)
       onSaved(row)
     }, t('ac.details.saved'))
   }
 
   return (
-    <Card title={t('ac.details.title')} lead={t('ac.details.lead')}>
-      <form className="adm-form" onSubmit={save}>
-        <BilingualField {...bi('title')} label={t('ac.f.title')} required maxLength={200} />
-        <BilingualField {...bi('subtitle')} label={t('ac.details.subtitle')} optional maxLength={300} />
-        {ar ? (
-          <>
-            <div className="adm-two">
-              {audienceField}
-              {hoursField}
-            </div>
-            <BilingualField {...bi('level')} label={t('ac.details.level')} optional placeholder="Beginner" arPlaceholder="مبتدئ" maxLength={60} />
-            <BilingualField {...bi('duration')} label={t('ac.details.duration')} optional placeholder="About 3 hours" arPlaceholder="نحو 3 ساعات" maxLength={60} />
-          </>
-        ) : (
-          <>
-            <div className="adm-two">
-              {audienceField}
-              <TextInput label={t('ac.details.level')} optional placeholder="Beginner" value={form.level} onChange={set('level')} maxLength={60} />
-            </div>
-            <div className="adm-two">
-              <TextInput label={t('ac.details.duration')} optional placeholder="About 3 hours" value={form.duration} onChange={set('duration')} maxLength={60} />
-              {hoursField}
-            </div>
-          </>
-        )}
-        <BilingualField {...bi('description')} kind="textarea" label={t('ac.details.short')} hint={t('ac.details.shortHint')} rows={3} maxLength={2000} />
-        <BilingualField {...bi('long_description')} kind="textarea" label={t('ac.details.long')} optional rows={6} maxLength={10000} />
-        <BilingualField {...bi('outcomes')} kind="list" label={t('ac.details.outcomes')} rows={5} />
-        <BilingualField {...bi('includes')} kind="list" label={t('ac.details.includes')} rows={4} />
-        <Toggle label={t('ac.details.certificate')} hint={t('ac.details.certificateHint')} checked={form.has_certificate} onChange={set('has_certificate')} />
-        {form.has_certificate ? (
-          ar ? (
+    <form
+      className="adm-form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        save()
+      }}
+    >
+      <Card title={t('ac.details.title')} lead={t('ac.details.lead')}>
+        <div className="adm-form">
+          <BilingualField {...bi('title')} label={t('ac.details.name')} required maxLength={200} />
+          <BilingualField {...bi('description')} kind="textarea" label={t('ac.details.short')} hint={t('ac.details.shortHint')} rows={3} maxLength={2000} />
+          <Select
+            label={t('ac.f.audience')}
+            value={form.audience}
+            onChange={set('audience')}
+            options={[
+              { value: 'students', label: t('ac.audience.students') },
+              { value: 'professionals', label: t('ac.audience.professionals') },
+            ]}
+          />
+        </div>
+      </Card>
+
+      <Card title={t('ac.details.more')} lead={t('ac.details.moreLead')}>
+        <div className="adm-form">
+          <BilingualField {...bi('subtitle')} label={t('ac.details.subtitle')} optional maxLength={300} />
+          <BilingualField {...bi('long_description')} kind="textarea" label={t('ac.details.long')} optional rows={6} maxLength={10000} />
+          <BilingualField {...bi('outcomes')} kind="list" label={t('ac.details.outcomes')} rows={5} />
+          <BilingualField {...bi('includes')} kind="list" label={t('ac.details.includes')} rows={4} />
+          <BilingualField {...bi('level')} label={t('ac.details.level')} optional placeholder={t('ac.details.levelEg')} arPlaceholder="مبتدئ" maxLength={60} />
+          <BilingualField {...bi('duration')} label={t('ac.details.duration')} optional placeholder={t('ac.details.durationEg')} arPlaceholder="نحو 3 ساعات" maxLength={60} />
+          <div className="adm-two">
+            <TextInput label={t('ac.details.hours')} hint={t('ac.details.hoursHint')} optional type="number" min={0} step={0.5} value={form.duration_hours} onChange={set('duration_hours')} />
+          </div>
+        </div>
+      </Card>
+
+      <Card title={t('ac.details.certificate')} lead={t('ac.details.certificateHint')}>
+        <div className="adm-form">
+          <Toggle label={t('ac.details.certificateOn')} checked={form.has_certificate} onChange={set('has_certificate')} />
+          {form.has_certificate ? (
             <>
-              <BilingualField {...bi('certificate_title')} label={t('ac.details.certTitle')} optional placeholder="Certificate of Completion" arPlaceholder="شهادة إتمام" maxLength={200} />
+              <BilingualField {...bi('certificate_title')} label={t('ac.details.certTitle')} optional placeholder={t('ac.details.certTitleEg')} arPlaceholder="شهادة إتمام" maxLength={200} />
               <BilingualField {...bi('certificate_description')} label={t('ac.details.certDescription')} optional maxLength={1000} />
             </>
-          ) : (
-            <div className="adm-two">
-              <TextInput label={t('ac.details.certTitle')} optional placeholder="Certificate of Completion" value={form.certificate_title} onChange={set('certificate_title')} maxLength={200} />
-              <TextInput label={t('ac.details.certDescription')} optional value={form.certificate_description} onChange={set('certificate_description')} maxLength={1000} />
-            </div>
-          )
-        ) : null}
-        <div className="adm-form-actions adm-sticky">
-          <SaveButton busy={busy} disabled={busy || !dirty}>
-            {t('ac.details.save')}
-          </SaveButton>
-          {dirty ? <span className="adm-unsaved">{t('ac.unsaved')}</span> : null}
+          ) : null}
         </div>
-      </form>
-    </Card>
+      </Card>
+
+      <StickySave dirty={dirty && Boolean(form.title.trim())} busy={busy} onSave={save} />
+    </form>
   )
 }
 
 /* ------------------------------------------------------------------ *
- * 2. Modules and lessons
+ * Step 2: modules and lessons
  * ------------------------------------------------------------------ */
 
-function Outline({ tree, setTree }) {
+function Outline({ tree, setTree, focusNewLesson, onLessonAdded }) {
   const { t } = useT()
   const { confirm } = useAdmin()
   const catalog = useCatalog()
   const [run, busy] = useSave()
   const [newModule, setNewModule] = useState('')
   const [newLesson, setNewLesson] = useState({}) // module id -> title
+  const lastLessonInput = useRef(null)
+  const moduleInput = useRef(null)
   const { course } = tree
   const prefix = treePrefix(tree)
+  const modules = [...tree.modules].sort((a, b) => a.position - b.position)
+  const noModules = modules.length === 0
+
+  useEffect(() => {
+    if (!focusNewLesson) return
+    const target = noModules ? moduleInput.current : lastLessonInput.current
+    target?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    target?.focus({ preventScroll: true })
+  }, [focusNewLesson, noModules])
 
   const saved = (okText) => async (fn) => {
     const done = await run(fn, okText)
@@ -215,46 +270,38 @@ function Outline({ tree, setTree }) {
       const row = must(
         await supabase
           .from('modules')
-          .insert({ course_id: course.id, key, title: newModule.trim(), position: (tree.modules.at(-1)?.position ?? 0) + 1 })
+          .insert({ course_id: course.id, key, title: newModule.trim(), position: (modules.at(-1)?.position ?? 0) + 1 })
           .select('*')
           .single()
       )
-      setTree((tr) => ({ ...tr, modules: [...tr.modules, row] }))
+      setTree((d) => ({ ...d, modules: [...d.modules, row] }))
       setNewModule('')
     })
   }
 
-  const renameModule = async (module, title) => {
-    if (!title.trim() || title.trim() === module.title) return
-    await saved(t('ac.outline.moduleRenamed'))(async () => {
-      const row = must(await supabase.from('modules').update({ title: title.trim() }).eq('id', module.id).select('*').single())
-      setTree((tr) => ({ ...tr, modules: tr.modules.map((m) => (m.id === row.id ? row : m)) }))
-    })
-  }
-
-  // Arabic module title (only when the column exists); may be cleared
-  const renameModuleAr = async (module, title) => {
-    if (title.trim() === (module.title_ar || '')) return
-    await saved(t('ac.outline.moduleArSaved'))(async () => {
-      const row = must(await supabase.from('modules').update({ title_ar: title.trim() }).eq('id', module.id).select('*').single())
-      setTree((tr) => ({ ...tr, modules: tr.modules.map((m) => (m.id === row.id ? row : m)) }))
+  const renameModule = async (module, title, column = 'title') => {
+    const value = title.trim()
+    if (column === 'title' && !value) return
+    if (value === (module[column] || '')) return
+    await saved(t('ac.savedShort'))(async () => {
+      const row = must(await supabase.from('modules').update({ [column]: value }).eq('id', module.id).select('*').single())
+      setTree((d) => ({ ...d, modules: d.modules.map((m) => (m.id === row.id ? row : m)) }))
     })
   }
 
   const deleteModule = async (module, lessonCount) => {
     const ok = await confirm({
       title: t('ac.outline.deleteModuleTitle', { title: module.title }),
-      body: lessonCount ? t('ac.outline.deleteModuleBody', { count: lessonCount }) : t('ac.cannotUndo'),
+      body: lessonCount ? t('ac.outline.deleteModuleBody', { count: lessonCount }) : t('ac.outline.deleteModuleEmpty'),
       action: t('ac.outline.deleteModule'),
-      typeToConfirm: lessonCount ? 'DELETE' : undefined,
     })
     if (!ok) return
     await saved(t('ac.outline.moduleDeleted'))(async () => {
       must(await supabase.from('modules').delete().eq('id', module.id).select('id').single())
-      setTree((tr) => ({
-        ...tr,
-        modules: tr.modules.filter((m) => m.id !== module.id),
-        lessons: tr.lessons.filter((l) => l.module_id !== module.id),
+      setTree((d) => ({
+        ...d,
+        modules: d.modules.filter((m) => m.id !== module.id),
+        lessons: d.lessons.filter((l) => l.module_id !== module.id),
       }))
     })
   }
@@ -265,8 +312,12 @@ function Outline({ tree, setTree }) {
     const key = nextKey(prefix, 'l', treeKeys(tree))
     const siblings = tree.lessons.filter((l) => l.module_id === module.id)
     const lastPosition = Math.max(0, ...tree.lessons.map((l) => l.position))
-    await saved(t('ac.outline.lessonAdded'))(async () => {
-      const row = must(
+    // In a course students can already see, a new (empty) lesson waits hidden
+    // until it is ready. In a hidden course it is ready to show with the course.
+    const courseVisible = course.status === 'published'
+    let row = null
+    const done = await saved(courseVisible ? t('ac.outline.lessonAddedHidden') : t('ac.outline.lessonAdded'))(async () => {
+      row = must(
         await supabase
           .from('lessons')
           .insert({
@@ -274,73 +325,64 @@ function Outline({ tree, setTree }) {
             module_id: module.id,
             key,
             title,
-            status: 'draft',
+            status: courseVisible ? 'draft' : 'published',
             // positions run through the whole course, so keep them increasing
             position: siblings.length ? Math.max(...siblings.map((l) => l.position)) + 1 : lastPosition + 1,
           })
           .select('*')
           .single()
       )
-      setTree((tr) => ({ ...tr, lessons: [...tr.lessons, row] }))
+      setTree((d) => ({ ...d, lessons: [...d.lessons, row] }))
       setNewLesson((n) => ({ ...n, [module.id]: '' }))
     })
-  }
-
-  const updateLesson = async (lesson, change, okText) => {
-    await saved(okText)(async () => {
-      const row = must(await supabase.from('lessons').update(change).eq('id', lesson.id).select('*').single())
-      setTree((tr) => ({ ...tr, lessons: tr.lessons.map((l) => (l.id === row.id ? row : l)) }))
-    })
+    if (done) onLessonAdded?.(row)
   }
 
   const deleteLesson = async (lesson) => {
     const ok = await confirm({
       title: t('ac.lesson.deleteTitle', { title: lesson.title }),
-      body: t('ac.outline.deleteLessonBody'),
+      body: t('ac.lesson.deleteBody'),
       action: t('ac.lesson.delete'),
     })
     if (!ok) return
     await saved(t('ac.lesson.deleted'))(async () => {
       must(await supabase.from('lessons').delete().eq('id', lesson.id).select('id').single())
-      setTree((tr) => ({ ...tr, lessons: tr.lessons.filter((l) => l.id !== lesson.id) }))
+      setTree((d) => ({ ...d, lessons: d.lessons.filter((l) => l.id !== lesson.id) }))
     })
   }
 
-  const moveRow = async (table, list, index, direction, key) => {
+  const moveRow = async (table, list, index, direction) => {
     const a = list[index]
     const b = list[index + direction]
     await saved(t('ac.orderSaved'))(async () => {
       const { aValue, bValue } = await swapOrder(table, 'position', a, b)
-      setTree((tr) => ({
-        ...tr,
-        [key]: tr[key].map((r) => (r.id === a.id ? { ...r, position: aValue } : r.id === b.id ? { ...r, position: bValue } : r)),
+      setTree((d) => ({
+        ...d,
+        [table]: d[table].map((r) => (r.id === a.id ? { ...r, position: aValue } : r.id === b.id ? { ...r, position: bValue } : r)),
       }))
     })
   }
 
-  const modules = [...tree.modules].sort((a, b) => a.position - b.position)
   const quizFor = (lessonId) => tree.quizzes.find((q) => q.lesson_id === lessonId)
   const exerciseFor = (lessonId) => tree.exercises.find((e) => e.lesson_id === lessonId)
-  // lesson numbers run through the whole course, in module order
-  const lessonNumber = new Map(
-    modules
-      .flatMap((m) => tree.lessons.filter((l) => l.module_id === m.id).sort((a, b) => a.position - b.position))
-      .map((l, i) => [l.id, i + 1])
-  )
+  const lessonNumber = new Map(orderedLessons(tree).map((l, i) => [l.id, i + 1]))
 
   return (
     <Card title={t('ac.outline.title')} lead={t('ac.outline.lead')}>
-      {modules.length === 0 ? <Empty>{t('ac.outline.empty')}</Empty> : null}
+      {noModules ? (
+        <Empty>{focusNewLesson ? t('ac.outline.moduleFirst') : t('ac.outline.empty')}</Empty>
+      ) : null}
 
       {modules.map((module, mi) => {
         const lessons = tree.lessons.filter((l) => l.module_id === module.id).sort((a, b) => a.position - b.position)
+        const isLast = mi === modules.length - 1
         return (
           <div key={module.id} className="adm-module">
             <div className="adm-module-head">
               <MoveButtons
                 label={module.title}
-                onUp={mi > 0 && !busy ? () => moveRow('modules', modules, mi, -1, 'modules') : null}
-                onDown={mi < modules.length - 1 && !busy ? () => moveRow('modules', modules, mi, 1, 'modules') : null}
+                onUp={mi > 0 && !busy ? () => moveRow('modules', modules, mi, -1) : null}
+                onDown={!isLast && !busy ? () => moveRow('modules', modules, mi, 1) : null}
               />
               <span className="adm-module-no">{t('ac.outline.moduleNo', { n: mi + 1 })}</span>
               <input
@@ -361,85 +403,68 @@ function Outline({ tree, setTree }) {
                     placeholder={t('ac.outline.moduleArPlaceholder')}
                     aria-label={t('ac.outline.moduleArLabel', { n: mi + 1 })}
                     maxLength={200}
-                    onBlur={(e) => renameModuleAr(module, e.target.value)}
+                    onBlur={(e) => renameModule(module, e.target.value, 'title_ar')}
                     onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
                   />
                   <MissingMark show={arabicMissing(module.title, module.title_ar)} />
                 </>
               ) : null}
               <button type="button" className="adm-textlink is-danger" disabled={busy} onClick={() => deleteModule(module, lessons.length)}>
-                {t('ac.delete')}
+                {t('ac.outline.deleteModule')}
               </button>
             </div>
 
-            <ul className="adm-rows is-plain adm-lessons">
-              {lessons.map((lesson, li) => {
-                const quiz = quizFor(lesson.id)
-                const exercise = exerciseFor(lesson.id)
-                return (
-                  <li key={lesson.id}>
-                    <MoveButtons
-                      label={lesson.title}
-                      onUp={li > 0 && !busy ? () => moveRow('lessons', lessons, li, -1, 'lessons') : null}
-                      onDown={li < lessons.length - 1 && !busy ? () => moveRow('lessons', lessons, li, 1, 'lessons') : null}
-                    />
-                    <span className="main">
-                      <Link to={`/admin/courses/${course.id}/lessons/${lesson.id}`} className="adm-title-link">
-                        {lessonNumber.get(lesson.id)}. {lesson.title}
-                      </Link>
-                      <span>
-                        {lesson.duration_minutes ? `${t('common.minutes', { count: lesson.duration_minutes })} · ` : ''}
-                        {quiz ? t('ac.outline.quiz') : t('ac.outline.noQuiz')} · {exercise ? t('ac.outline.exercise') : t('ac.outline.noExercise')}
-                        {lesson.is_preview ? ` · ${t('ac.freePreview')}` : ''}
-                        {hasAr(lesson) && arabicMissing(lesson.title, lesson.title_ar) ? (
-                          <>
-                            {' '}
-                            <MissingMark show />
-                          </>
-                        ) : null}
+            {lessons.length ? (
+              <ul className="adm-rows is-plain adm-lessons">
+                {lessons.map((lesson, li) => {
+                  const bits = [
+                    tree.hasContent?.has(lesson.id) ? null : t('ac.outline.noContent'),
+                    quizFor(lesson.id) ? t('ac.outline.quiz') : null,
+                    exerciseFor(lesson.id) ? t('ac.outline.exercise') : null,
+                    lesson.is_preview ? t('ac.freePreview') : null,
+                  ].filter(Boolean)
+                  return (
+                    <li key={lesson.id}>
+                      <MoveButtons
+                        label={lesson.title}
+                        onUp={li > 0 && !busy ? () => moveRow('lessons', lessons, li, -1) : null}
+                        onDown={li < lessons.length - 1 && !busy ? () => moveRow('lessons', lessons, li, 1) : null}
+                      />
+                      <span className="main">
+                        <Link to={`/admin/courses/${course.id}/lessons/${lesson.id}`} className="adm-title-link">
+                          {lessonNumber.get(lesson.id)}. {lesson.title}
+                        </Link>
+                        <span>
+                          {lesson.status !== 'published' ? <em className="acs-hidden">{t('ac.outline.hidden')}</em> : null}
+                          {lesson.status !== 'published' && bits.length ? ' · ' : null}
+                          {bits.join(' · ')}
+                          {hasAr(lesson) && arabicMissing(lesson.title, lesson.title_ar) ? (
+                            <>
+                              {' '}
+                              <MissingMark show />
+                            </>
+                          ) : null}
+                        </span>
                       </span>
-                    </span>
-                    <span className="meta adm-actions">
-                      <Status value={lesson.status} />
-                      <button
-                        type="button"
-                        className="adm-textlink"
-                        disabled={busy}
-                        onClick={() =>
-                          updateLesson(
-                            lesson,
-                            { status: lesson.status === 'published' ? 'draft' : 'published' },
-                            lesson.status === 'published' ? t('ac.outline.lessonDrafted') : t('ac.outline.lessonPublished')
-                          )
-                        }
-                      >
-                        {lesson.status === 'published' ? t('ac.unpublish') : t('ac.publish')}
-                      </button>
-                      <button
-                        type="button"
-                        className="adm-textlink"
-                        disabled={busy}
-                        onClick={() =>
-                          updateLesson(
-                            lesson,
-                            { is_preview: !lesson.is_preview },
-                            lesson.is_preview ? t('ac.outline.previewOff') : t('ac.outline.previewOn')
-                          )
-                        }
-                      >
-                        {lesson.is_preview ? t('ac.outline.removePreview') : t('ac.outline.makePreview')}
-                      </button>
-                      <button type="button" className="adm-textlink is-danger" disabled={busy} onClick={() => deleteLesson(lesson)}>
-                        {t('ac.delete')}
-                      </button>
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
+                      <span className="meta adm-actions">
+                        <Link to={`/admin/courses/${course.id}/lessons/${lesson.id}`} className="adm-textlink">
+                          {t('ac.edit')}
+                        </Link>
+                        <button type="button" className="adm-textlink is-danger" disabled={busy} onClick={() => deleteLesson(lesson)}>
+                          {t('ac.delete')}
+                        </button>
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : (
+              <p className="adm-muted acs-small">{t('ac.outline.noLessons')}</p>
+            )}
 
             <form className="adm-add-row" onSubmit={(e) => addLesson(module, e)}>
               <input
+                ref={isLast ? lastLessonInput : null}
                 placeholder={t('ac.outline.newLesson')}
                 aria-label={t('ac.outline.newLessonLabel', { n: mi + 1 })}
                 maxLength={200}
@@ -455,12 +480,232 @@ function Outline({ tree, setTree }) {
       })}
 
       <form className="adm-add-row is-module" onSubmit={addModule}>
-        <input placeholder={t('ac.outline.newModule')} aria-label={t('ac.outline.newModule')} maxLength={200} value={newModule} onChange={(e) => setNewModule(e.target.value)} />
+        <input
+          ref={moduleInput}
+          placeholder={t('ac.outline.newModule')}
+          aria-label={t('ac.outline.newModule')}
+          maxLength={200}
+          value={newModule}
+          onChange={(e) => setNewModule(e.target.value)}
+        />
         <button type="submit" className="btn btn--solid btn--sm" disabled={busy || !newModule.trim()}>
           {t('ac.outline.addModule')}
         </button>
       </form>
+      <p className="adm-muted acs-small acs-gap">{t('ac.outline.moduleHelp')}</p>
     </Card>
+  )
+}
+
+function ContentStep({ tree, setTree, focusNewLesson, onLessonAdded }) {
+  const { t } = useT()
+  const catalog = useCatalog()
+  const { course } = tree
+  const final = tree.quizzes.find((q) => q.kind === 'final_assessment')
+  const finalCount = final ? tree.questionCount?.[final.id] || 0 : 0
+  return (
+    <>
+      <Outline tree={tree} setTree={setTree} focusNewLesson={focusNewLesson} onLessonAdded={onLessonAdded} />
+
+      <Card title={t('ac.final.title')} lead={t('ac.final.courseLead')}>
+        <p className="acs-small">
+          {final ? t('ac.final.count', { count: finalCount }) : t('ac.final.none')}
+        </p>
+        <div className="adm-form-actions acs-gap">
+          <Link className="btn btn--ghost btn--sm" to={`/admin/courses/${course.id}/assessment`}>
+            {final ? t('ac.final.edit') : t('ac.final.add')}
+          </Link>
+        </div>
+      </Card>
+
+      <Card title={t('ac.page.downloads')} lead={t('ac.page.downloadsLead')}>
+        <ResourceManager
+          course={course}
+          resources={tree.resources}
+          allKeys={treeKeys(tree)}
+          onChange={(change) => {
+            setTree((d) => ({ ...d, resources: change(d.resources) }))
+            catalog.reload()
+          }}
+        />
+      </Card>
+    </>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * Checklist "This course is ready when..."
+ * ------------------------------------------------------------------ */
+
+function Checklist({ tree, items }) {
+  const { t } = useT()
+  const { course } = tree
+  const fixLink = (item) => {
+    if (item.id === 'details' || item.id === 'arabic') return `/admin/courses/${course.id}?step=1`
+    if (item.id === 'final') return `/admin/courses/${course.id}/assessment`
+    return `/admin/courses/${course.id}?step=2`
+  }
+  const lessonLinks = (lessons) => (
+    <ul className="acs-missing">
+      {lessons.slice(0, 12).map((l) => (
+        <li key={l.id}>
+          <Link to={`/admin/courses/${course.id}/lessons/${l.id}`}>{l.title}</Link>
+        </li>
+      ))}
+      {lessons.length > 12 ? <li>{t('ac.check.andMore', { count: lessons.length - 12 })}</li> : null}
+    </ul>
+  )
+
+  return (
+    <ul className="acs-check">
+      {items.map((item) => (
+        <li key={item.id} className={item.done ? 'is-done' : item.tip ? 'is-tip' : 'is-todo'}>
+          <span className="acs-tick" aria-hidden="true">
+            {item.done ? <Check size={14} /> : null}
+          </span>
+          <div>
+            <p>
+              {t(`ac.check.${item.id}`)}
+              {item.tip ? <em className="acs-tip">{t('ac.check.tip')}</em> : null}
+              <span className="sr-only">{item.done ? t('ac.check.doneSr') : t('ac.check.todoSr')}</span>
+            </p>
+            {!item.done ? (
+              <div className="acs-fix">
+                {item.id === 'content' && item.missing?.length ? (
+                  <>
+                    <span>{t('ac.check.contentMissing')}</span>
+                    {lessonLinks(item.missing)}
+                  </>
+                ) : item.id === 'visible' && item.missing?.length ? (
+                  <>
+                    <span>{t('ac.check.visibleMissing')}</span>
+                    {lessonLinks(item.missing)}
+                  </>
+                ) : item.id === 'final' && item.final ? (
+                  <span>{t('ac.check.finalEmpty')}</span>
+                ) : null}
+                {item.id !== 'visible' || !item.missing?.length ? (
+                  <Link to={fixLink(item)} className="adm-textlink">
+                    {t(`ac.check.fix.${item.id}`)}
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** One line under the steps on steps 1 and 2. */
+function ChecklistSummary({ items, courseId }) {
+  const { t } = useT()
+  const blocking = items.filter((i) => !i.tip)
+  const done = blocking.filter((i) => i.done).length
+  return (
+    <p className="acs-summary">
+      <span className={done === blocking.length ? 'is-ready' : ''}>
+        {done === blocking.length ? t('ac.check.ready') : t('ac.check.progress', { done, total: blocking.length })}
+      </span>{' '}
+      <Link to={`/admin/courses/${courseId}?step=3`} className="adm-textlink">
+        {t('ac.check.see')}
+      </Link>
+    </p>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * Step 3: publish
+ * ------------------------------------------------------------------ */
+
+function PublishStep({ tree, setTree, items }) {
+  const { t } = useT()
+  const { confirm } = useAdmin()
+  const catalog = useCatalog()
+  const [run, busy] = useSave()
+  const [note, setNote] = useState('')
+  const { course } = tree
+  const visible = course.status === 'published'
+  const complete = checklistComplete(items)
+  const hiddenLessons = items.find((i) => i.id === 'visible')?.missing || []
+
+  const setVisible = async (on) => {
+    if (on && !complete) {
+      const ok = await confirm({
+        title: t('ac.pub.notReadyTitle'),
+        body: t('ac.pub.notReadyBody'),
+        action: t('ac.pub.showAnyway'),
+        danger: false,
+      })
+      if (!ok) return
+    }
+    if (!on) {
+      const ok = await confirm({
+        title: t('ac.hide.title', { title: course.title }),
+        body: t('ac.hide.body'),
+        action: t('ac.hide.action'),
+      })
+      if (!ok) return
+    }
+    setNote('')
+    const status = on ? 'published' : 'draft'
+    const done = await run(async () => {
+      const row = must(await supabase.from('courses').update({ status }).eq('id', course.id).select('*').single())
+      setTree((d) => ({ ...d, course: row }))
+    }, on ? t('ac.pub.shown') : t('ac.hide.done'))
+    if (done) {
+      setNote(t('ac.savedShort'))
+      catalog.reload()
+    }
+  }
+
+  const showAllLessons = async () => {
+    const ids = hiddenLessons.map((l) => l.id)
+    const done = await run(async () => {
+      must(await supabase.from('lessons').update({ status: 'published' }).in('id', ids).select('id'))
+      setTree((d) => ({ ...d, lessons: d.lessons.map((l) => (ids.includes(l.id) ? { ...l, status: 'published' } : l)) }))
+    }, t('ac.pub.lessonsShown', { count: ids.length }))
+    if (done) catalog.reload()
+  }
+
+  return (
+    <>
+      <Card title={t('ac.check.title')} lead={complete ? t('ac.check.leadDone') : t('ac.check.lead')}>
+        <Checklist tree={tree} items={items} />
+        {hiddenLessons.length ? (
+          <div className="adm-form-actions acs-gap">
+            <button type="button" className="btn btn--ghost btn--sm" onClick={showAllLessons} disabled={busy}>
+              {t('ac.pub.showLessons', { count: hiddenLessons.length })}
+            </button>
+          </div>
+        ) : null}
+      </Card>
+
+      <Card title={t('ac.pub.title')} lead={t('ac.pub.lead')}>
+        <div className="acs-switch">
+          <Toggle
+            label={
+              <>
+                {t('ac.vis.label')}: <strong>{visible ? t('ac.vis.yes') : t('ac.vis.no')}</strong>
+              </>
+            }
+            hint={visible ? t('ac.pub.onHint') : course.status === 'archived' ? t('ac.pub.archivedHint') : t('ac.pub.offHint')}
+            checked={visible}
+            onChange={setVisible}
+            disabled={busy}
+          />
+          <span className="acs-saved" aria-live="polite">
+            {busy ? t('admin.ui.saving') : note}
+          </span>
+        </div>
+        <div className="adm-form-actions acs-gap">
+          <a className="btn btn--ghost btn--sm" href={`/courses/${course.slug}`} target="_blank" rel="noreferrer">
+            {t('ac.previewStudent')} <ExternalLink size={14} aria-hidden="true" />
+          </a>
+        </div>
+      </Card>
+    </>
   )
 }
 
@@ -469,11 +714,20 @@ function Outline({ tree, setTree }) {
  * ------------------------------------------------------------------ */
 
 function CourseEdit() {
-  const { t, tr } = useT()
+  const { t } = useT()
   const { courseId } = useParams()
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
   const catalog = useCatalog()
-  const query = useAdminQuery(`course:${courseId}`, () => loadCourseTree(courseId))
+  const query = useAdminQuery(`course:${courseId}`, () => loadCourseOverview(courseId))
   const setTree = query.setData
+  const step = STEPS.includes(Number(params.get('step'))) ? Number(params.get('step')) : 1
+  const wantsLesson = step === 2 && params.get('new') === 'lesson'
+
+  // a step change starts at the top of the page
+  useEffect(() => {
+    if (!wantsLesson) window.scrollTo({ top: 0 })
+  }, [step, wantsLesson])
 
   return (
     <Query query={query} label={t('ac.page.loadingCourse')}>
@@ -486,63 +740,55 @@ function CourseEdit() {
           )
         }
         const { course } = tree
-        const final = tree.quizzes.find((q) => q.kind === 'final_assessment')
+        const items = courseChecklist(tree)
         return (
           <AdminPage
             title={course.title}
             lead={
-              <>
-                <Status value={course.status} /> /courses/{course.slug}
-              </>
+              <span className="acs-lead">
+                <VisibleLabel status={course.status} />
+                <span className="acs-address">{t('ac.page.address', { path: `discoursia.ai/courses/${course.slug}` })}</span>
+              </span>
             }
             back={{ to: '/admin/courses', label: t('ac.list.title') }}
             actions={
               <a className="btn btn--ghost btn--sm" href={`/courses/${course.slug}`} target="_blank" rel="noreferrer">
-                {t('ac.page.preview')} <ExternalLink size={14} aria-hidden="true" />
+                {t('ac.previewStudent')} <ExternalLink size={14} aria-hidden="true" />
               </a>
             }
           >
-            {course.status !== 'published' ? (
-              <p className="notice adm-notice">
-                {tr('ac.page.notPublished', {
-                  status: t(`ac.statusWord.${course.status}`),
-                  link: <Link to="/admin/courses">{t('ac.list.title')}</Link>,
-                })}
-              </p>
-            ) : null}
+            <Steps step={step} courseId={course.id} />
+            {step !== 3 ? <ChecklistSummary items={items} courseId={course.id} /> : null}
 
             <ArabicPending show={!hasAr(course)} />
 
-            <DetailsCard
-              key={course.updated_at}
-              course={course}
-              onSaved={(row) => {
-                setTree((d) => ({ ...d, course: row }))
-                catalog.reload()
-              }}
-            />
-
-            <Outline tree={tree} setTree={setTree} />
-
-            <Card title={t('ac.final.title')} lead={t('ac.final.courseLead')}>
-              <div className="adm-form-actions">
-                <Link className="btn btn--solid btn--sm" to={`/admin/courses/${course.id}/assessment`}>
-                  {final ? t('ac.final.edit') : t('ac.final.add')}
-                </Link>
-              </div>
-            </Card>
-
-            <Card title={t('ac.page.downloads')} lead={t('ac.page.downloadsLead')}>
-              <ResourceManager
+            {step === 1 ? (
+              <DetailsStep
+                key={course.id}
                 course={course}
-                resources={tree.resources}
-                allKeys={treeKeys(tree)}
-                onChange={(change) => {
-                  setTree((d) => ({ ...d, resources: change(d.resources) }))
+                onSaved={(row) => {
+                  setTree((d) => ({ ...d, course: row }))
                   catalog.reload()
                 }}
               />
-            </Card>
+            ) : null}
+
+            {step === 2 ? (
+              <ContentStep
+                tree={tree}
+                setTree={setTree}
+                focusNewLesson={wantsLesson}
+                onLessonAdded={(row) => {
+                  // from "Add a lesson": go straight to the new lesson
+                  if (wantsLesson) navigate(`/admin/courses/${course.id}/lessons/${row.id}`)
+                  else if (params.get('new')) setParams({ step: '2' }, { replace: true })
+                }}
+              />
+            ) : null}
+
+            {step === 3 ? <PublishStep tree={tree} setTree={setTree} items={items} /> : null}
+
+            <StepNav step={step} courseId={course.id} />
           </AdminPage>
         )
       }}

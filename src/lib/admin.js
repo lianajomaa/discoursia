@@ -1,8 +1,9 @@
 /**
  * ADMIN HELPERS
  * ---------------------------------------------------------------------------
- * Loading data, explaining database errors in plain words, and making the
- * short keys ("pe-l4") that lesson and quiz URLs are built from.
+ * Loading data, explaining database errors in plain words, contact topics
+ * in plain words, and making the short keys ("pe-l4") that lesson and quiz
+ * URLs are built from.
  *
  * The database decides what an admin may do (row level security and the
  * admin_* functions). Nothing here is a security check.
@@ -77,24 +78,74 @@ const FUNCTION_ERRORS = {
 const CODE_ERRORS = {
   23505: 'admin.err.duplicate',
   23503: 'admin.err.inUse',
+  23502: 'admin.err.missing',
   23514: 'admin.err.notAllowed',
+  22001: 'admin.err.tooLong',
   '22P02': 'admin.err.format',
   22023: 'admin.err.format',
-  42501: 'admin.err.refused',
+  22007: 'admin.err.format',
+  22008: 'admin.err.format',
+  42501: 'admin.err.adminOnly',
   PGRST116: 'admin.err.gone',
+  PGRST301: 'admin.err.signedOut',
+  PGRST303: 'admin.err.signedOut',
+  // the database does not have this part yet: an update still to run
+  PGRST202: 'admin.err.needsUpdate',
+  PGRST204: 'admin.err.needsUpdate',
+  PGRST205: 'admin.err.needsUpdate',
+  42883: 'admin.err.needsUpdate',
+  '42P01': 'admin.err.needsUpdate',
+  42703: 'admin.err.needsUpdate',
 }
 
+/**
+ * Any error (database, storage, network) as one friendly sentence that says
+ * what to do. The original goes to the console for whoever fixes things.
+ */
 export function errorText(error) {
   if (!error) return ''
   const say = (key, vars) => translate(currentLang(), key, vars)
   const message = String(error.message || error)
-  const fn = Object.keys(FUNCTION_ERRORS).find((code) => message.includes(code))
+  const code = error.code ? String(error.code) : ''
+  const fn = Object.keys(FUNCTION_ERRORS).find((name) => message.includes(name))
   if (fn) return say(FUNCTION_ERRORS[fn])
-  if (/failed to fetch|network|load failed/i.test(message)) return say('admin.err.network')
-  if (error.code && Object.hasOwn(CODE_ERRORS, error.code)) return say(CODE_ERRORS[error.code])
+  if (/failed to fetch|network|load failed|timed? ?out/i.test(message)) return say('admin.err.network')
+  if (code && Object.hasOwn(CODE_ERRORS, code)) {
+    // a failed check is nearly always a text that is too long
+    if (code === '23514' && /length/i.test(message)) return say('admin.err.tooLong')
+    return say(CODE_ERRORS[code])
+  }
+  if (/jwt|refresh token|not authenticated/i.test(message)) return say('admin.err.signedOut')
+  if (/permission denied|row-level security/i.test(message)) return say('admin.err.adminOnly')
+  if (/could not find the (function|table)|schema cache|does not exist/i.test(message)) return say('admin.err.needsUpdate')
   if (/payload too large|exceeded the maximum allowed size/i.test(message)) return say('admin.err.tooLarge')
   if (/mime type|invalid.*type/i.test(message)) return say('admin.err.fileType')
-  return say('admin.err.other', { message })
+  console.warn('[admin]', error)
+  return say('admin.err.other')
+}
+
+/** True when the database does not have a function or table yet (an update still to run). */
+export function isMissingPart(error) {
+  return ['PGRST202', 'PGRST205', '42883', '42P01'].includes(String(error?.code || ''))
+}
+
+/** Sent (on window) after a message changes, so the sidebar count follows. */
+export const MESSAGES_CHANGED = 'discoursia:admin-messages'
+
+/* ------------------------------------------------------------------ *
+ * Contact topics in plain words
+ * ------------------------------------------------------------------ */
+
+const TOPICS = {
+  general: 'admin.topic.general',
+  organisations: 'admin.topic.organisations',
+  account: 'admin.topic.account',
+}
+
+/** 'general' -> "General question"; any other topic as written. */
+export function topicLabel(t, topic) {
+  const value = String(topic ?? '').trim()
+  return Object.hasOwn(TOPICS, value) ? t(TOPICS[value]) : value
 }
 
 /* ------------------------------------------------------------------ *
