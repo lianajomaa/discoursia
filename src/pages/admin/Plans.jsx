@@ -221,7 +221,7 @@ function NewPlan({ nextOrder, onCreated, onCancel }) {
   return (
     <Card title={t('ac.plans.newTitle')}>
       <form className="adm-form adm-inline-form" onSubmit={create}>
-        <TextInput label={t('ac.plans.name')} value={name} onChange={setName} required maxLength={80} autoFocus hint={t('admin.plans.newHint')} />
+        <TextInput label={t('ac.plans.name')} value={name} onChange={setName} required maxLength={80} autoFocus hint={id ? `${t('admin.plans.newHint')} ${t('ac.plans.checkoutHint', { path: `/checkout/${id}` })}` : t('admin.plans.newHint')} />
         <div className="adm-form-actions">
           <button type="submit" className="btn btn--solid btn--sm" disabled={busy || !id}>
             {busy ? t('ac.creating') : t('ac.plans.create')}

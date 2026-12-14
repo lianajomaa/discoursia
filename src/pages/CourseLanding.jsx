@@ -16,6 +16,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   Award,
   BookOpen,
+  ClipboardCheck,
+  Layers,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -27,20 +29,22 @@ import {
 } from 'lucide-react'
 import { getCourseStats, getLessons, getPreviewLesson, questionCount } from '../lib/courseHelpers'
 import { isNetworkError } from '../lib/learning'
+import { finalParts, lessonParts } from '../lib/lessonTools'
 import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import ResourceLink from '../components/academy/ResourceLink'
 import { useT } from '../i18n/index.jsx'
 
-/* Small label describing what a lesson contains. */
+/* Small labels for what a lesson contains: every part it has, written yet or not. */
 function LessonTags({ lesson }) {
   const { t } = useT()
+  const parts = lessonParts(lesson)
   const tags = []
   tags.push({ icon: PlayCircle, label: t('site.course.videoMin', { count: lesson.durationMinutes }) })
-  if (lesson.quiz && questionCount(lesson.quiz) > 0) tags.push({ icon: CheckCircle2, label: t('journey.tag.check') })
-  if (lesson.exercise) tags.push({ icon: PenLine, label: t('journey.tag.exercise') })
-  if (lesson.resource?.file) tags.push({ icon: FileText, label: t('site.course.worksheet') })
+  if (parts.check) tags.push({ icon: CheckCircle2, label: t('journey.tag.check') })
+  if (parts.exercise) tags.push({ icon: PenLine, label: t('journey.tag.exercise') })
+  if (parts.resource) tags.push({ icon: FileText, label: t('site.course.worksheet') })
   if (lesson.isPreview) tags.push({ icon: PlayCircle, label: t('journey.tag.free') })
 
   return (
@@ -279,7 +283,9 @@ function CourseLanding() {
   const certificate = getCertificate(course.slug)
   const access = hasAccess(course.slug)
   const action = mainAction({ course, user, progressApi, progress, t })
-  const checks = getLessons(course).filter((l) => l.quiz && questionCount(l.quiz) > 0).length
+  // counted as the course was always counted: every knowledge check and exercise, written yet or not
+  const checks = getLessons(course).filter((l) => lessonParts(l).check).length
+  const final = finalParts(course)
 
   const info = [
     { icon: GraduationCap, label: t('site.course.info.level'), value: course.level },
@@ -288,9 +294,15 @@ function CourseLanding() {
       label: t('site.course.info.duration'),
       value: course.durationHours ? t('site.count.hours', { count: course.durationHours }) : course.duration,
     },
+    { icon: Layers, label: t('journey.info.modules'), value: stats.modules },
     { icon: BookOpen, label: t('site.course.info.lessons'), value: stats.lessons },
     { icon: CheckCircle2, label: t('journey.info.checks'), value: checks },
     { icon: PenLine, label: t('site.course.info.exercises'), value: stats.exercises },
+    {
+      icon: ClipboardCheck,
+      label: t('journey.info.final'),
+      value: final.ready ? t('site.course.yes') : final.listed ? t('journey.info.soon') : t('site.course.no'),
+    },
     {
       icon: Award,
       label: t('site.course.info.certificate'),
@@ -332,7 +344,7 @@ function CourseLanding() {
           </p>
 
           {/* Course information — horizontal cards */}
-          <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {info.map(({ icon: Icon, label, value }) => (
               <li key={label} className="rounded-lg border border-slate-200 bg-white px-4 py-3">
                 <div className="flex items-center gap-1.5 text-[11px] tracking-wide text-navy/50">
@@ -451,11 +463,13 @@ function CourseLanding() {
                 )}
               </p>
 
-              {access ? (
+              {final.ready ? (
                 <Link to={`/courses/${course.slug}/assessment`} className="link-btn mt-4 inline-block text-sm">
                   {assessment ? t('journey.final.again') : t('journey.final.open')}
                 </Link>
-              ) : null}
+              ) : (
+                <p className="mt-4 text-sm text-navy/70">{t('journey.final.soon')}</p>
+              )}
             </div>
           )}
         </div>
@@ -539,21 +553,30 @@ function CourseLanding() {
        * has to offer a way to buy it. Without this the page is a dead end:
        * every link on it led further into the course or back to the path.
        * ============================================================ */}
-      {!access && action.kind !== 'loading' ? (
+      {action.kind !== 'loading' ? (
         <section className="band band--surface">
           <div className="wrap">
             <div className="b2b lf-close" style={{ marginTop: 0 }}>
               <div>
-                <h3>{t('site.course.buy.title')}</h3>
-                <p>{t('journey.buy.text')}</p>
+                <h3>{access ? t('journey.buy.moreTitle') : t('site.course.buy.title')}</h3>
+                <p>{access ? t('journey.buy.moreText') : t('journey.buy.text')}</p>
               </div>
               <div className="lf-close-act">
-                <MainButton course={course} action={action} />
-                {action.kind === 'free' ? (
-                  <Link to="/packages" className="link-btn lf-side">
-                    {t('journey.link.plans')}
+                {access ? (
+                  <Link to="/packages" className="btn btn--ghost">
+                    {t('site.cta.seePackages')}
+                    <span className="arw" aria-hidden="true">&rarr;</span>
                   </Link>
-                ) : null}
+                ) : (
+                  <>
+                    <MainButton course={course} action={action} />
+                    {action.kind !== 'unlock' ? (
+                      <Link to="/packages" className="link-btn lf-side">
+                        {t('journey.link.plans')}
+                      </Link>
+                    ) : null}
+                  </>
+                )}
               </div>
             </div>
           </div>

@@ -1,14 +1,14 @@
 /**
  * QUIZ EDITOR — one knowledge check or final assessment.
  *
- * Each question is a simple form: the question, four answers with a circle
- * to choose the correct one, and a short explanation. Older questions with
- * more or fewer answers keep them (all shown, all saved). Questions and
- * answers are stored apart: students can read questions (with access) but
- * never quiz_answer_keys.
+ * Each question is a simple form: the question, its answers (a new one
+ * starts with four; two to ten allowed) with a circle to choose the correct
+ * one, and a short explanation. Questions and answers are stored apart:
+ * students can read questions (with access) but never quiz_answer_keys.
  *
- * The final assessment also has a title, a short description and a pass
- * mark. A knowledge check needs none of that, so it shows only questions.
+ * Both kinds have a name and a pass mark: the final assessment above its
+ * questions (with a short description), a knowledge check below them.
+ * With no questions yet, one line of help and an "Add questions" button.
  *
  * Arabic (update 005): prompt, answers and explanation have Arabic twins.
  * They show only once the columns exist.
@@ -20,10 +20,13 @@ import { must, swapOrder, useAdminQuery } from '../../lib/admin'
 import { arabicMissing, hasAr } from '../../lib/adminCourse'
 import { useT } from '../../i18n/index.jsx'
 import BilingualField, { MissingMark } from './BilingualField'
-import { Card, Empty, MoveButtons, Query, SaveButton, TextInput, useAdmin, useSave, useUnsavedWarning } from './AdminUI'
+import { Card, EmptyAdd, MoveButtons, Query, SaveButton, TextInput, useAdmin, useSave, useUnsavedWarning } from './AdminUI'
 
 const LETTERS = 'ABCDEFGHIJ'
 const AR_LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي']
+// a new question starts with four answers; from two up to ten are allowed (as before part 5)
+const MIN_OPTIONS = 2
+const MAX_OPTIONS = 10
 
 async function loadQuestions(quizId) {
   const questions = must(
@@ -46,11 +49,15 @@ async function loadQuestions(quizId) {
   }))
 }
 
-/** Final assessment only: title, description and pass mark. */
+/**
+ * Name and pass mark (both kinds), and a short description (final
+ * assessment only, as before part 5).
+ */
 function QuizSettings({ quiz, onSaved }) {
   const { t } = useT()
   const [run, busy] = useSave()
   const ar = hasAr(quiz)
+  const isFinal = quiz.kind === 'final_assessment'
   const [form, setForm] = useState({
     title: quiz.title,
     description: quiz.description || '',
@@ -100,18 +107,20 @@ function QuizSettings({ quiz, onSaved }) {
         required
         maxLength={200}
       />
-      <BilingualField
-        kind="textarea"
-        label={t('ac.quiz.description')}
-        optional
-        rows={2}
-        value={form.description}
-        onChange={(v) => setForm({ ...form, description: v })}
-        arValue={form.description_ar}
-        onArChange={(v) => setForm({ ...form, description_ar: v })}
-        arReady={ar}
-        maxLength={2000}
-      />
+      {isFinal ? (
+        <BilingualField
+          kind="textarea"
+          label={t('ac.quiz.description')}
+          optional
+          rows={2}
+          value={form.description}
+          onChange={(v) => setForm({ ...form, description: v })}
+          arValue={form.description_ar}
+          onArChange={(v) => setForm({ ...form, description_ar: v })}
+          arReady={ar}
+          maxLength={2000}
+        />
+      ) : null}
       <div className="adm-two">
         <TextInput
           label={t('ac.quiz.passMark')}
@@ -301,7 +310,7 @@ function QuestionForm({ question, number, onSaved, onCancel, onDelete, position,
                 )}
                 {correct === i ? <span className="acs-correct-tag">{t('ac.q.correctAnswer')}</span> : null}
               </div>
-              {options.length > 4 ? (
+              {options.length > MIN_OPTIONS ? (
                 <button type="button" className="adm-x" aria-label={t('ac.q.removeOption', { letter: letters[i] })} onClick={() => removeOption(i)}>
                   &times;
                 </button>
@@ -309,11 +318,12 @@ function QuestionForm({ question, number, onSaved, onCancel, onDelete, position,
             </div>
           )
         })}
-        {options.length < 4 ? (
+        {options.length < MAX_OPTIONS ? (
           <button type="button" className="adm-textlink acs-add-answer" onClick={addOption}>
             {t('ac.q.addOption')}
           </button>
         ) : null}
+        <small className="adm-muted">{t('ac.q.optionsRange', { min: MIN_OPTIONS, max: MAX_OPTIONS })}</small>
         {arReady ? <small className="adm-muted">{t('ac.q.optionsArHint')}</small> : null}
       </fieldset>
 
@@ -351,7 +361,7 @@ function QuestionForm({ question, number, onSaved, onCancel, onDelete, position,
   )
 }
 
-function QuizEditor({ quiz, onQuizChange, onDeleteQuiz }) {
+function QuizEditor({ quiz, onQuizChange, onDeleteQuiz, startAdding = false }) {
   const { t, isAr } = useT()
   const letters = isAr ? AR_LETTERS : LETTERS
   const { confirm } = useAdmin()
@@ -360,7 +370,7 @@ function QuizEditor({ quiz, onQuizChange, onDeleteQuiz }) {
   const isFinal = quiz.kind === 'final_assessment'
   const [run, busy] = useSave()
   const query = useAdminQuery(`quiz:${quiz.id}`, () => loadQuestions(quiz.id))
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState(startAdding)
   const [editing, setEditing] = useState(null)
 
   const removeQuestion = async (question) => {
@@ -403,7 +413,13 @@ function QuizEditor({ quiz, onQuizChange, onDeleteQuiz }) {
         <Query query={query} label={t('ac.q.loading')}>
           {(list) => (
             <>
-              {list.length === 0 && !adding ? <Empty>{t('ac.q.empty')}</Empty> : null}
+              {list.length === 0 && !adding ? (
+                <EmptyAdd
+                  help={isFinal ? t('ac.q.emptyFinal') : t('ac.q.emptyKc')}
+                  label={t('ac.q.addQuestions')}
+                  onAdd={() => setAdding(true)}
+                />
+              ) : null}
               <ol className="adm-questions">
                 {list.map((q, i) =>
                   editing === q.id ? (
@@ -438,6 +454,8 @@ function QuizEditor({ quiz, onQuizChange, onDeleteQuiz }) {
                           ) : (
                             t('ac.q.correct', { letter: letters[q.correct_index], text: q.options[q.correct_index] })
                           )}
+                          {' · '}
+                          {t('ac.q.optionCount', { count: q.options.length })}
                           {arReady &&
                           (arabicMissing(q.prompt, q.prompt_ar) ||
                             arabicMissing(q.options, q.options_ar) ||
@@ -469,9 +487,11 @@ function QuizEditor({ quiz, onQuizChange, onDeleteQuiz }) {
                 />
               ) : (
                 <div className="adm-form-actions">
-                  <button type="button" className="btn btn--solid btn--sm" onClick={() => setAdding(true)} disabled={editing != null}>
-                    {t('ac.q.addQuestion')}
-                  </button>
+                  {list.length > 0 ? (
+                    <button type="button" className="btn btn--solid btn--sm" onClick={() => setAdding(true)} disabled={editing != null}>
+                      {t('ac.q.addQuestion')}
+                    </button>
+                  ) : null}
                   {onDeleteQuiz ? (
                     <button type="button" className="adm-textlink is-danger" onClick={onDeleteQuiz}>
                       {isFinal ? t('ac.final.delete') : t('ac.kc.delete')}
@@ -483,17 +503,28 @@ function QuizEditor({ quiz, onQuizChange, onDeleteQuiz }) {
           )}
         </Query>
       </div>
+
+      {/* a knowledge check's name and pass mark, below its questions (the final assessment has them above) */}
+      {!isFinal ? (
+        <div className="adm-sub acs-kc-settings">
+          <h3>{t('ac.kc.settings')}</h3>
+          <p className="adm-muted acs-small">{t('ac.kc.settingsLead')}</p>
+          <QuizSettings key={quiz.updated_at} quiz={quiz} onSaved={(row) => onQuizChange?.(row)} />
+        </div>
+      ) : null}
     </>
   )
 }
 
-/** The quiz if it exists, otherwise a button that creates it. */
-export function QuizSection({ title, lead, addLabel, quiz, onCreate, creating, children }) {
+/** The quiz if it exists, otherwise one line of help and a button that creates it. */
+export function QuizSection({ id, title, lead, addLabel, addHelp, quiz, onCreate, creating, children }) {
   const { t } = useT()
   return (
-    <Card title={title} lead={lead}>
+    <Card id={id} title={title} lead={lead} className={id ? 'acs-anchor' : ''}>
       {quiz ? (
         children
+      ) : addHelp ? (
+        <EmptyAdd help={addHelp} label={addLabel} onAdd={onCreate} busy={creating} />
       ) : (
         <div className="adm-form-actions">
           <button type="button" className="btn btn--solid btn--sm" onClick={onCreate} disabled={creating}>

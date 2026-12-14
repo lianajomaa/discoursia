@@ -5,9 +5,10 @@
  * 1 Navy banner (streak and weekly goal once there is activity)
  * 2 Continue learning: the first thing and the only solid button
  * 3 Four numbers   4 My courses + learning path   5 Achievements
- * 6 Certificates
- * A brand-new student sees one Getting started card (three steps, one
- * button) instead of empty numbers. Name, track and language are on the
+ * 6 Certificates   (then a quiet link to Your details on /account)
+ * A brand-new student sees the Getting started card FIRST (three steps, the
+ * one solid button) in place of Continue learning; every other section
+ * still follows, with its empty state. Name, track and language are on the
  * Account page (/account).
  *
  * Course progress comes from useProgress() (the student's own rows);
@@ -65,6 +66,8 @@ function useCourseStates() {
     const done = (lesson) => isLessonComplete(course.slug, lesson.id)
     const progress = getCourseProgress(course)
     const hasFinal = Boolean(course.finalAssessment && questionCount(course.finalAssessment) > 0)
+    // listed on the path even before its questions are written ("Coming soon")
+    const finalListed = Boolean(course.finalAssessment)
     const finalPassed = Boolean(getAssessment(course.slug)?.passed)
     const allLessonsDone = lessons.length > 0 && lessons.every(done)
     const certificate = getCertificate(course.slug)
@@ -116,6 +119,7 @@ function useCourseStates() {
       done,
       progress,
       hasFinal,
+      finalListed,
       finalPassed,
       allLessonsDone,
       certificate,
@@ -498,7 +502,7 @@ function LearningPath({ current }) {
       </div>
     )
   }
-  const { course, done, target, hasFinal, finalPassed, allLessonsDone, certificate, progress } = current
+  const { course, done, target, hasFinal, finalListed, finalPassed, allLessonsDone, certificate, progress } = current
   const steps = course.modules.map((module) => {
     const total = module.lessons.length
     const count = module.lessons.filter(done).length
@@ -510,12 +514,16 @@ function LearningPath({ current }) {
       state: count === total && total > 0 ? 'done' : here ? 'here' : 'next',
     }
   })
-  if (hasFinal) {
+  if (finalListed) {
     steps.push({
       key: 'final',
       title: t('portal.final'),
-      detail: finalPassed ? t('portal.path.passed') : t('portal.path.passMark', { pct: course.finalAssessment.passingScore }),
-      state: finalPassed ? 'done' : allLessonsDone ? 'here' : 'next',
+      detail: finalPassed
+        ? t('portal.path.passed')
+        : hasFinal
+          ? t('portal.path.passMark', { pct: course.finalAssessment.passingScore })
+          : t('portal.path.soon'),
+      state: finalPassed ? 'done' : hasFinal && allLessonsDone ? 'here' : 'next',
     })
   }
   if (course.hasCertificate) {
@@ -687,6 +695,19 @@ function GettingStarted({ current }) {
  * Page
  * ------------------------------------------------------------------ */
 
+/* Where "Your details" used to be: a quiet link to the Account page. */
+function AccountLink() {
+  const { t, tr } = useT()
+  return (
+    <div className="pt-account">
+      <p>{tr('portal.dash.accountText', { details: <strong>{t('portal.name.h2')}</strong> })}</p>
+      <Link to="/account" className="pt-head-link">
+        {t('portal.dash.accountLink')} <span className="arw" aria-hidden="true">&rarr;</span>
+      </Link>
+    </div>
+  )
+}
+
 function Dashboard() {
   const { user, profile } = useAuth()
   const { status, reload, certificates } = useProgress()
@@ -715,7 +736,6 @@ function Dashboard() {
   // Brand new: no lesson finished anywhere and no certificate yet
   const lessonsDone = states.reduce((n, s) => n + s.progress.completed, 0)
   const isNew = lessonsDone === 0 && certificates.length === 0 && !hasActivity(stats)
-  const active = !isNew
 
   let line
   if (isNew) {
@@ -743,69 +763,60 @@ function Dashboard() {
 
   return (
     <div className="portal">
-      <section className={active ? 'pt-hero' : 'pt-hero is-new'}>
+      <section className={isNew ? 'pt-hero is-new' : 'pt-hero'}>
         <div className="wrap pt-hero-grid">
           <div className="pt-hero-text">
             <span className="eyebrow">{t('portal.myLearning')}</span>
             <h1>{hello}</h1>
             <p>{line}</p>
           </div>
-          {active ? (
-            <div className="pt-hero-cards">
-              <StreakCard stats={stats} />
-              <GoalCard stats={stats} userId={user?.id} />
-            </div>
-          ) : null}
+          <div className="pt-hero-cards">
+            <StreakCard stats={stats} />
+            <GoalCard stats={stats} userId={user?.id} />
+          </div>
         </div>
       </section>
 
       <div className="pt-body">
         <div className="wrap">
-          {isNew ? (
-            <>
-              <GettingStarted current={current} />
-              <PlanStrip />
-            </>
-          ) : (
-            <>
-              <ContinueCard current={current} finishedAll={finishedAll} />
+          {/* a new student: Getting started first, in place of Continue learning; then everything else */}
+          {isNew ? <GettingStarted current={current} /> : <ContinueCard current={current} finishedAll={finishedAll} />}
 
-              <StatTiles stats={stats} />
+          <StatTiles stats={stats} />
 
-              <div className="pt-columns">
-                <section className="pt-section">
-                  <div className="pt-section-head">
-                    <h2>{t('portal.dash.courses')}</h2>
-                    <Link to="/courses" className="pt-head-link">
-                      {t('portal.dash.allCourses')} <span className="arw" aria-hidden="true">&rarr;</span>
-                    </Link>
-                  </div>
-                  {ordered.length ? (
-                    <div className="pt-courses">
-                      {ordered.map((state, i) => (
-                        <CourseRow key={state.course.slug} state={state} index={i} />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="pt-empty">
-                      <p>{t('portal.dash.noCourses')}</p>
-                    </div>
-                  )}
-                  <PlanStrip />
-                </section>
-
-                <section className="pt-section">
-                  <div className="pt-section-head">
-                    <h2>{t('portal.dash.path')}</h2>
-                  </div>
-                  <LearningPath current={current || started[0] || null} />
-                </section>
+          <div className="pt-columns">
+            <section className="pt-section">
+              <div className="pt-section-head">
+                <h2>{t('portal.dash.courses')}</h2>
+                <Link to="/courses" className="pt-head-link">
+                  {t('portal.dash.allCourses')} <span className="arw" aria-hidden="true">&rarr;</span>
+                </Link>
               </div>
+              {ordered.length ? (
+                <div className="pt-courses">
+                  {ordered.map((state, i) => (
+                    <CourseRow key={state.course.slug} state={state} index={i} />
+                  ))}
+                </div>
+              ) : (
+                <div className="pt-empty">
+                  <p>{t('portal.dash.noCourses')}</p>
+                </div>
+              )}
+              <PlanStrip />
+            </section>
 
-              <Achievements stats={stats} />
-              <Certificates certificates={certificates} />
-            </>
-          )}
+            <section className="pt-section">
+              <div className="pt-section-head">
+                <h2>{t('portal.dash.path')}</h2>
+              </div>
+              <LearningPath current={current || started[0] || null} />
+            </section>
+          </div>
+
+          <Achievements stats={stats} />
+          <Certificates certificates={certificates} />
+          <AccountLink />
         </div>
       </div>
     </div>

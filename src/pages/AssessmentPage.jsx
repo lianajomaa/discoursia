@@ -17,6 +17,7 @@ import CourseContent from '../components/learn/CourseContent'
 import AssessmentQuiz from '../components/learn/AssessmentQuiz'
 import Celebration from '../components/learn/Celebration'
 import NotFoundPanel from '../components/learn/NotFoundPanel'
+import ComingSoon from '../components/learn/ComingSoon'
 import { useT } from '../i18n/index.jsx'
 
 function AssessmentPage() {
@@ -35,6 +36,14 @@ function AssessmentPage() {
   const count = questionCount(assessment)
   const best = getAssessment(course.slug)
   const open = getLessons(course).filter((l) => !isLessonComplete(course.slug, l.id))
+
+  // no questions yet: "Coming soon", with the way on (an open lesson, the certificate, or the course)
+  const soonAction =
+    open.length > 0
+      ? { label: t('learn.go.next', { step: open[0].title }), to: `/courses/${course.slug}/lessons/${open[0].id}` }
+      : course.hasCertificate
+        ? { label: t('learn.go.next', { step: t('learn.go.certificate') }), to: `/certificate/${course.slug}` }
+        : { label: t('learn.missing.backToCourse'), to: `/courses/${course.slug}` }
 
   const passed = () => {
     if (open.length === 0) setCelebrate(true)
@@ -77,6 +86,14 @@ function AssessmentPage() {
 
           {status === 'loading' ? (
             <div className="kc kc-note">{t('common.loading')}</div>
+          ) : count === 0 ? (
+            <ComingSoon
+              kicker={t('learn.finalAssessment')}
+              title={t('learn.soon.finalTitle')}
+              text={t('learn.soon.finalText')}
+              action={soonAction}
+              primary
+            />
           ) : !hasAccess(course.slug) ? (
             <LockedCourse course={course} what="final" />
           ) : (

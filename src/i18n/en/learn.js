@@ -244,4 +244,18 @@ export default {
 
   // VerifyPage
   'learn.verify.error': 'We could not reach Discoursia to check this certificate. Check your connection and try again.',
+
+  // "Coming soon": a part of a lesson that exists but is still being written
+  'learn.soon.short': 'Coming soon',
+  'learn.soon.checkTitle': 'Coming soon',
+  'learn.soon.checkText': 'The knowledge check for this lesson is being prepared. It will appear here soon.',
+  'learn.soon.exTitle': 'Coming soon',
+  'learn.soon.exText': 'The exercise for this lesson is being prepared. It will appear here soon.',
+  'learn.soon.resTitle': 'Coming soon',
+  'learn.soon.resText': 'The worksheet for this lesson is being prepared. It will appear here soon.',
+  'learn.soon.finalTitle': 'Coming soon',
+  'learn.soon.finalText': 'The final assessment for this course is being prepared. It will appear here soon.',
+  // the lesson's quiet links
+  'learn.lesson.markComplete': 'Mark complete',
+  'learn.lesson.outline': 'Course outline',
 }

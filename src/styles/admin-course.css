@@ -111,3 +111,57 @@
 .acs-correct-tag { font-size: 12px; font-weight: 600; color: var(--accent); }
 .acs-add-answer { align-self: flex-start; }
 .acs-edit-hint { font-size: 12.5px; color: var(--accent); }
+
+/* --- Where to add questions, exercises and files (part 5C) --- */
+
+/* an empty section: one line of help and one clear button */
+.acs-emptyadd {
+  border: 1px dashed #CBD2E1; background: var(--paper); padding: 18px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px;
+}
+.acs-emptyadd p { flex: 1 1 240px; min-width: 0; margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+
+/* three status tags under each lesson in "Modules and lessons" */
+.adm-rows .main > .acs-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 4px; }
+.acs-tag {
+  display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%;
+  padding: 3px 9px; border: 1px solid var(--line); background: var(--surface);
+  font-size: 12.5px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere;
+  transition: border-color 0.2s, color 0.2s;
+}
+.acs-tag-label { color: var(--text); font-weight: 500; }
+.acs-tag.is-ok { border-color: #CFE3D8; }
+.acs-tag.is-ok::before, .acs-tag.is-wait::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none; align-self: center;
+  margin-inline-end: 2px; background: #3C9A6B;
+}
+.acs-tag.is-wait { border-color: #EAD3A6; background: #FFF9EE; color: #8A5A12; }
+.acs-tag.is-wait::before { background: #D9A441; }
+.acs-tag:hover, .acs-tag:focus-visible { border-color: var(--accent); color: var(--accent); }
+.acs-tag:hover .acs-tag-label { color: var(--accent); }
+
+/* lesson sections reached by #knowledge-check, #exercise, #files */
+.acs-anchor { scroll-margin-block-start: 90px; transition: box-shadow 0.6s var(--ease), border-color 0.6s; }
+.acs-anchor.is-target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.acs-waiting { margin-block-end: 4px; }
+.acs-kc-settings { margin-block-start: 22px; }
+
+/* Archive: quieter than the main actions */
+.acs-quiet { background: var(--paper); }
+.adm-textlink.acs-quiet-link { color: var(--muted); }
+.adm-textlink.acs-quiet-link:hover { color: var(--danger); }
+
+@media (prefers-reduced-motion: reduce) {
+  .acs-anchor, .acs-tag { transition: none; }
+}
+
+/* quick lesson switches in "Modules and lessons": quiet, on their own line */
+.adm-rows .main > .acs-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-block-start: 2px; }
+.acs-quick-btn {
+  background: none; border: 0; padding: 2px 0; font: inherit; font-size: 12.5px; color: var(--muted);
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; cursor: pointer;
+}
+.acs-quick-btn:hover, .acs-quick-btn:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
+.acs-quick-btn:disabled { opacity: 0.5; cursor: default; }
+.acs-quick .acs-saved { min-height: 0; font-size: 12.5px; }

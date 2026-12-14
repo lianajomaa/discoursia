@@ -10,7 +10,7 @@ import { coursePrefix, must, nextKey, swapOrder } from '../../lib/admin'
 import { arabicMissing, hasAr } from '../../lib/adminCourse'
 import { useT } from '../../i18n/index.jsx'
 import BilingualField, { MissingMark } from './BilingualField'
-import { Empty, MoveButtons, useAdmin, useSave } from './AdminUI'
+import { Empty, EmptyAdd, MoveButtons, useAdmin, useSave } from './AdminUI'
 
 const MAX_MB = 50
 
@@ -63,8 +63,13 @@ function FileButton({ label, busy, onFile }) {
   )
 }
 
-function ResourceManager({ course, lessonId = null, resources, allKeys, onChange, single = false }) {
+/**
+ * With addHelp, an empty list shows one line of help and an "Add a file"
+ * button; the form opens when it is pressed.
+ */
+function ResourceManager({ course, lessonId = null, resources, allKeys, onChange, single = false, addHelp = '' }) {
   const { t } = useT()
+  const [formOpen, setFormOpen] = useState(false)
   const { confirm, notify } = useAdmin()
   const [run, busy] = useSave()
   // checked before uploading, so the message is ours and plain
@@ -116,9 +121,13 @@ function ResourceManager({ course, lessonId = null, resources, allKeys, onChange
       setTitle('')
       setTitleAr('')
       setFile(null)
+      setFormOpen(false)
       if (fileInput.current) fileInput.current.value = ''
     }
   }
+
+  // an empty list with help: the button first, the form once it is pressed
+  const showButton = Boolean(addHelp) && list.length === 0 && !formOpen
 
   const replaceFile = (resource) => async (newFile) => {
     if (!sizeOk(newFile)) return
@@ -191,7 +200,9 @@ function ResourceManager({ course, lessonId = null, resources, allKeys, onChange
 
   return (
     <div className="adm-resources">
-      {list.length === 0 ? (
+      {showButton ? (
+        <EmptyAdd help={addHelp} label={t('ac.res.addFile')} onAdd={() => setFormOpen(true)} />
+      ) : list.length === 0 ? (
         <Empty>{t('ac.res.empty')}</Empty>
       ) : (
         <ul className="adm-rows is-plain">
@@ -252,7 +263,7 @@ function ResourceManager({ course, lessonId = null, resources, allKeys, onChange
         </ul>
       )}
 
-      {!single || list.length === 0 ? (
+      {!showButton && (!single || list.length === 0) ? (
         <form className="adm-form adm-inline-form" onSubmit={add}>
           <BilingualField
             label={t('ac.res.new')}
@@ -289,6 +300,11 @@ function ResourceManager({ course, lessonId = null, resources, allKeys, onChange
             <button type="submit" className="btn btn--solid btn--sm" disabled={busy || !title.trim()}>
               {busy ? t('ac.saving') : t('ac.res.add')}
             </button>
+            {formOpen && list.length === 0 ? (
+              <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setFormOpen(false)}>
+                {t('common.cancel')}
+              </button>
+            ) : null}
           </div>
         </form>
       ) : null}

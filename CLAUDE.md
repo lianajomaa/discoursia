@@ -50,6 +50,8 @@ experience, 3 admin analytics, 4 Arabic, 5 simpler journey and admin,
 calm motion, phone width) apply to every part.
 
 ## Simplicity rules (part 5)
+- Never remove or hide an existing feature or section without asking first.
+  Simplifying means clearer order and wording, not fewer features.
 - One obvious main (solid) button per screen; everything else is quiet.
 - Plain words; every screen says what to do next; no dead ends.
 - Same names everywhere: Lesson, Knowledge check, Exercise, Final

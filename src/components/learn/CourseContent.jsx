@@ -9,15 +9,19 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Award, Check, ChevronRight, ListOrdered, Lock, X } from 'lucide-react'
 import { useProgress } from '../../context/ProgressContext'
-import { questionCount } from '../../lib/courseHelpers'
+import { finalParts, lessonParts } from '../../lib/lessonTools'
 import { useT } from '../../i18n/index.jsx'
 
-/** Dictionary keys of the tags a lesson shows. */
+/**
+ * Dictionary keys of the tags a lesson shows: every part it has, even one
+ * still being written (the lesson page then shows "Coming soon").
+ */
 function lessonTags(lesson) {
+  const parts = lessonParts(lesson)
   const tags = []
-  if (lesson.quiz && questionCount(lesson.quiz) > 0) tags.push('learn.tag.check')
-  if (lesson.exercise) tags.push('learn.tag.exercise')
-  if (lesson.resource) tags.push('learn.tag.worksheet')
+  if (parts.check) tags.push('learn.tag.check')
+  if (parts.exercise) tags.push('learn.tag.exercise')
+  if (parts.resource) tags.push('learn.tag.worksheet')
   return tags
 }
 
@@ -25,7 +29,9 @@ function ContentList({ course, currentLessonId, current, onNavigate }) {
   const { isLessonComplete, getAssessment, getCertificate, getCourseProgress, hasAccess } = useProgress()
   const { t } = useT()
   const open = hasAccess(course.slug)
-  const final = course.finalAssessment && questionCount(course.finalAssessment) > 0 ? course.finalAssessment : null
+  // the final assessment is always listed when the course has one; without questions it reads "Coming soon"
+  const finalState = finalParts(course)
+  const final = finalState.listed ? course.finalAssessment : null
   const passed = Boolean(getAssessment(course.slug)?.passed)
   const certificate = getCertificate(course.slug)
   const progress = getCourseProgress(course)
@@ -96,7 +102,13 @@ function ContentList({ course, currentLessonId, current, onNavigate }) {
               </span>
               <span>
                 <strong>{t('learn.finalAssessment')}</strong>
-                <span>{passed ? t('learn.result.passed') : t('learn.cc.passMark', { n: final.passingScore })}</span>
+                <span>
+                  {passed
+                    ? t('learn.result.passed')
+                    : finalState.ready
+                      ? t('learn.cc.passMark', { n: final.passingScore })
+                      : t('learn.soon.short')}
+                </span>
               </span>
               <ChevronRight size={16} aria-hidden="true" />
             </Link>

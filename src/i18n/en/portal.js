@@ -428,4 +428,9 @@ export default {
   'portal.acct.security': 'Sign-in',
   'portal.acct.passwordText': 'We will email you a link to choose a new password.',
   'portal.acct.password': 'Change password',
+
+  // My learning: the learning path and the link to the Account page
+  'portal.path.soon': 'Coming soon',
+  'portal.dash.accountText': '{details}: your name on certificates, your track and your language are on your Account page.',
+  'portal.dash.accountLink': 'Your account',
 }

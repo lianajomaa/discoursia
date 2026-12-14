@@ -451,4 +451,9 @@ export default {
   'portal.acct.security': 'تسجيل الدخول',
   'portal.acct.passwordText': 'سنرسل إليك رابطًا عبر البريد الإلكتروني لاختيار كلمة مرور جديدة.',
   'portal.acct.password': 'تغيير كلمة المرور',
+
+  // تعلّمي: مسار التعلّم ورابط صفحة الحساب
+  'portal.path.soon': 'قريبًا',
+  'portal.dash.accountText': '{details}: اسمك على الشهادات ومسارك ولغتك موجودة في صفحة حسابك.',
+  'portal.dash.accountLink': 'حسابك',
 }

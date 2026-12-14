@@ -59,15 +59,49 @@ export function stepAfterLesson(course, lessonId, progress) {
 }
 
 /**
+ * What a lesson HAS, from the catalogue. A part counts as soon as it exists
+ * (a quiz row for the lesson, an exercise row, a resource row), even before
+ * its content is written; `…Ready` says whether there is content yet, so a
+ * page shows "Coming soon" instead of hiding the part.
+ */
+export function lessonParts(lesson) {
+  return {
+    check: Boolean(lesson?.quiz),
+    checkReady: Boolean(lesson?.quiz && questionCount(lesson.quiz) > 0),
+    exercise: Boolean(lesson?.exercise),
+    resource: Boolean(lesson?.resource),
+    resourceReady: Boolean(lesson?.resource?.file),
+  }
+}
+
+/** The course has a final assessment (listed) and it has questions (ready). */
+export function finalParts(course) {
+  return {
+    listed: Boolean(course?.finalAssessment),
+    ready: Boolean(course?.finalAssessment && questionCount(course.finalAssessment) > 0),
+  }
+}
+
+/** An exercise brief that loaded with neither situation nor task: still being written. */
+export function exerciseIsEmpty(brief) {
+  return (
+    brief?.status === 'ready' && !String(brief.data?.scenario || '').trim() && !String(brief.data?.task || '').trim()
+  )
+}
+
+/**
  * The next step from inside a lesson: its knowledge check (until it has
  * been taken once), then its exercise (until it is submitted), then on.
+ * A check or exercise still being written ("Coming soon") is passed by,
+ * so the button never leads into an empty page.
  * skipCheck: the student is in the knowledge check already.
+ * exerciseEmpty: the exercise brief loaded and is still empty.
  */
-export function lessonForward(course, lesson, progress, { skipCheck = false } = {}) {
+export function lessonForward(course, lesson, progress, { skipCheck = false, exerciseEmpty = false } = {}) {
   if (!skipCheck && lesson.quiz && questionCount(lesson.quiz) > 0 && !progress.getQuizScore(course.slug, lesson.quiz.id)) {
     return { kind: 'check' }
   }
-  if (lesson.exercise && !progress.getExercise(course.slug, lesson.exercise.id)) {
+  if (lesson.exercise && !exerciseEmpty && !progress.getExercise(course.slug, lesson.exercise.id)) {
     return { kind: 'exercise', to: `/courses/${course.slug}/lessons/${lesson.id}/exercise` }
   }
   return stepAfterLesson(course, lesson.id, progress)

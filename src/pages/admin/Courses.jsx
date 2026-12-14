@@ -1,7 +1,9 @@
 /**
  * COURSES  —  /admin/courses
- * Every course, in the order the site shows them. Add a course (only a
- * title: the web address is made from it), reorder, show or hide.
+ * Every course, in the order the site shows them. Add a course (a name;
+ * who it is for and the web address are optional, the address is made from
+ * the name), reorder, show or hide, archive (asks first) or take it out of
+ * the archive.
  *
  * From the admin Home buttons:
  *   ?new=course  opens "Add a course", then goes to the new course's step 1
@@ -12,11 +14,11 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
-import { must, swapOrder, useAdminQuery } from '../../lib/admin'
+import { must, slugify, swapOrder, useAdminQuery } from '../../lib/admin'
 import { uniqueSlug } from '../../lib/adminCourse'
 import { useCatalog } from '../../context/CatalogContext'
 import { useT } from '../../i18n/index.jsx'
-import { AdminPage, Card, Empty, MoveButtons, Query, TextInput, useAdmin, useSave } from '../../components/admin/AdminUI'
+import { AdminPage, Card, Empty, MoveButtons, Query, Select, TextInput, useAdmin, useSave } from '../../components/admin/AdminUI'
 
 async function loadCourses() {
   const [courses, lessons] = await Promise.all([
@@ -50,6 +52,11 @@ function NewCourse({ list, onCancel }) {
   const catalog = useCatalog()
   const [run, busy] = useSave()
   const [title, setTitle] = useState('')
+  const [audience, setAudience] = useState('students')
+  // the web address is made from the name unless the admin types their own
+  const [address, setAddress] = useState('')
+  const base = slugify(address) || title
+  const preview = title.trim() ? uniqueSlug(base, list.map((c) => c.slug)) : ''
 
   const create = async (event) => {
     event.preventDefault()
@@ -59,10 +66,10 @@ function NewCourse({ list, onCancel }) {
       const sortOrder = Math.max(0, ...list.map((c) => c.sort_order ?? 0)) + 1
       // another admin may take the same address at the same moment: try the next one
       for (let attempt = 0; attempt < 4 && !created; attempt += 1) {
-        const slug = uniqueSlug(title, taken)
+        const slug = uniqueSlug(base, taken)
         const { data, error } = await supabase
           .from('courses')
-          .insert({ title: title.trim(), slug, audience: 'students', status: 'draft', sort_order: sortOrder })
+          .insert({ title: title.trim(), slug, audience, status: 'draft', sort_order: sortOrder })
           .select('id')
           .single()
         if (error?.code === '23505') taken.push(slug)
@@ -88,6 +95,25 @@ function NewCourse({ list, onCancel }) {
           required
           maxLength={200}
           autoFocus
+        />
+        <Select
+          label={t('ac.f.audience')}
+          value={audience}
+          onChange={setAudience}
+          options={[
+            { value: 'students', label: t('ac.audience.students') },
+            { value: 'professionals', label: t('ac.audience.professionals') },
+          ]}
+        />
+        <TextInput
+          label={t('ac.new.address')}
+          optional
+          dir="ltr"
+          value={address}
+          onChange={(v) => setAddress(v.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+/, ''))}
+          maxLength={72}
+          placeholder={title.trim() ? slugify(title) : ''}
+          hint={preview ? t('ac.new.addressHint', { path: `discoursia.ai/courses/${preview}` }) : t('ac.new.addressEmpty')}
         />
         <div className="adm-form-actions">
           <button type="submit" className="btn btn--solid btn--sm" disabled={busy || !title.trim()}>
@@ -168,6 +194,28 @@ function Courses() {
     }
   }
 
+  // Archive asks first and says what students keep; taking it out of the
+  // archive only makes it a hidden course again (nothing to ask).
+  const setArchived = async (course, on) => {
+    if (on) {
+      const ok = await confirm({
+        title: t('ac.archive.title', { title: course.title }),
+        body: t('ac.archive.body'),
+        action: t('ac.archive.action'),
+      })
+      if (!ok) return
+    }
+    const status = on ? 'archived' : 'draft'
+    const done = await run(
+      async () => must(await supabase.from('courses').update({ status }).eq('id', course.id).select('id').single()),
+      on ? t('ac.archive.done') : t('ac.archive.undone')
+    )
+    if (done) {
+      query.setData((list) => list.map((c) => (c.id === course.id ? { ...c, status } : c)))
+      catalog.reload()
+    }
+  }
+
   const move = async (list, index, direction) => {
     const a = list[index]
     const b = list[index + direction]
@@ -225,7 +273,10 @@ function Courses() {
                         </Link>
                         <span>
                           {course.audience === 'students' ? t('ac.audience.students') : t('ac.audience.professionals')} ·{' '}
-                          {t('ac.list.lessons', { count: course.lessons.all })}
+                          {t('ac.list.lessonsVisible', { count: course.lessons.all, visible: course.lessons.visible })}
+                        </span>
+                        <span className="acs-address" dir="ltr">
+                          discoursia.ai/courses/{course.slug}
                         </span>
                         <VisibleLabel status={course.status} />
                       </span>
@@ -242,6 +293,15 @@ function Courses() {
                         <Link to={`/admin/courses/${course.id}`} className="adm-textlink">
                           {t('ac.edit')}
                         </Link>
+                        {course.status === 'archived' ? (
+                          <button type="button" className="adm-textlink acs-quiet-link" disabled={busy} onClick={() => setArchived(course, false)}>
+                            {t('ac.archive.restore')}
+                          </button>
+                        ) : (
+                          <button type="button" className="adm-textlink acs-quiet-link" disabled={busy} onClick={() => setArchived(course, true)}>
+                            {t('ac.archive.short')}
+                          </button>
+                        )}
                       </span>
                     </li>
                   ))}

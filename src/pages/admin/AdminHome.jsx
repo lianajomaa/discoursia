@@ -3,6 +3,8 @@
  *
  * 1. "What would you like to do?": four large buttons for the usual jobs.
  * 2. "Needs your attention": new messages, lessons with no content yet,
+ *    knowledge checks with no questions, exercises with no task written,
+ *    files listed but not uploaded, final assessments with no questions,
  *    missing Arabic, and courses students cannot see yet. Read straight from
  *    the tables (admins can read them all); each part that fails to load is
  *    simply left out, so this never blocks the page.
@@ -18,10 +20,14 @@ import {
   CircleCheck,
   Eye,
   FilePlus2,
+  FileUp,
   FolderPlus,
+  GraduationCap,
   Languages,
+  ListChecks,
   Mail,
   MessageSquare,
+  PenLine,
   PlayCircle,
   RefreshCw,
   UserCheck,
@@ -113,14 +119,27 @@ const blank = (v) => !String(v ?? '').trim()
 
 /** Every part is optional: one that fails to load is left out. */
 async function loadAttention() {
-  const [messages, courses, modules, lessons, content] = await Promise.all([
+  const [messages, courses, modules, lessons, content, quizzes, questions, exercises, resources] = await Promise.all([
     supabase.from('contact_messages').select('id', { count: 'exact', head: true }).eq('status', 'new'),
     supabase.from('courses').select('*').order('sort_order'),
     supabase.from('modules').select('*'),
     supabase.from('lessons').select('*'),
     supabase.from('lesson_content').select('*'),
+    supabase.from('quizzes').select('id, course_id, lesson_id, kind'),
+    supabase.from('quiz_questions').select('quiz_id'),
+    supabase.from('exercises').select('id, lesson_id, task'),
+    supabase.from('resources').select('id, course_id, lesson_id, title, file_path, position'),
   ])
-  const out = { newMessages: messages.error ? null : messages.count ?? 0, empty: [], arabic: [], hidden: [] }
+  const out = {
+    newMessages: messages.error ? null : messages.count ?? 0,
+    empty: [],
+    arabic: [],
+    hidden: [],
+    noQuestions: [],
+    noTask: [],
+    noFile: [],
+    finalEmpty: [],
+  }
   if (courses.error) return out
 
   const liveCourses = courses.data.filter((c) => c.status !== 'archived')
@@ -162,7 +181,61 @@ async function loadAttention() {
       }))
       .filter((row) => row.courseMissing || row.lessons > 0)
   }
+
+  const withCourse = (l) => ({ ...l, courseTitle: courseById.get(l.course_id)?.title || '' })
+  const lessonById = new Map(allLessons.map((l) => [l.id, l]))
+
+  // knowledge checks with no questions yet, and final assessments with none
+  if (!quizzes.error && !questions.error) {
+    const asked = new Set(questions.data.map((q) => q.quiz_id))
+    const empties = quizzes.data.filter((q) => !asked.has(q.id) && courseById.has(q.course_id))
+    out.noQuestions = allLessons
+      .filter((l) => empties.some((q) => q.kind === 'knowledge_check' && q.lesson_id === l.id))
+      .map(withCourse)
+    out.finalEmpty = liveCourses.filter((c) => empties.some((q) => q.kind === 'final_assessment' && q.course_id === c.id))
+  }
+
+  // exercises whose task is not written yet
+  if (!exercises.error) {
+    const waiting = new Set(exercises.data.filter((e) => blank(e.task)).map((e) => e.lesson_id))
+    out.noTask = allLessons.filter((l) => waiting.has(l.id)).map(withCourse)
+  }
+
+  // files listed for students but not uploaded yet (students see "Coming soon")
+  if (!resources.error) {
+    out.noFile = resources.data
+      .filter((r) => blank(r.file_path) && courseById.has(r.course_id) && (!r.lesson_id || lessonById.has(r.lesson_id)))
+      .sort((a, b) => courseOrder.get(a.course_id) - courseOrder.get(b.course_id) || (a.position ?? 0) - (b.position ?? 0))
+      .map((r) => ({
+        ...r,
+        courseTitle: courseById.get(r.course_id)?.title || '',
+        lessonTitle: r.lesson_id ? lessonById.get(r.lesson_id)?.title || '' : '',
+      }))
+  }
   return out
+}
+
+/** One "Needs your attention" line with a short list of links and "and N more". */
+function AttentionGroup({ Icon, text, rows, show = 3 }) {
+  const { t, num } = useT()
+  return (
+    <li className="is-group">
+      <Icon size={16} aria-hidden="true" />
+      <div>
+        <p>{text}</p>
+        <ul>
+          {rows.slice(0, show).map((row) => (
+            <li key={row.key}>
+              <Link to={row.to}>
+                {row.title} {row.sub ? <span className="adm-attn-sub">· {row.sub}</span> : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {rows.length > show ? <p className="adm-attn-more">{t('admin.home.attn.more', { n: num(rows.length - show) })}</p> : null}
+      </div>
+    </li>
+  )
 }
 
 function Attention() {
@@ -173,8 +246,10 @@ function Attention() {
   // if even this fails, the rest of the page still works
   if (query.status === 'error' || !query.data) return null
 
-  const { newMessages, empty, arabic, hidden } = query.data
+  const { newMessages, empty, arabic, hidden, noQuestions, noTask, noFile, finalEmpty } = query.data
   const items = []
+  const lessonRows = (list, anchor) =>
+    list.map((l) => ({ key: l.id, to: `/admin/courses/${l.course_id}/lessons/${l.id}#${anchor}`, title: l.title, sub: l.courseTitle }))
 
   if (newMessages > 0) {
     items.push(
@@ -202,6 +277,51 @@ function Attention() {
           {empty.length > SHOW ? <p className="adm-attn-more">{t('admin.home.attn.more', { n: num(empty.length - SHOW) })}</p> : null}
         </div>
       </li>
+    )
+  }
+  if (noQuestions.length > 0) {
+    items.push(
+      <AttentionGroup
+        key="noQuestions"
+        Icon={ListChecks}
+        text={t('admin.home.attn.noQuestions', { count: noQuestions.length, n: num(noQuestions.length) })}
+        rows={lessonRows(noQuestions, 'knowledge-check')}
+      />
+    )
+  }
+  if (noTask.length > 0) {
+    items.push(
+      <AttentionGroup
+        key="noTask"
+        Icon={PenLine}
+        text={t('admin.home.attn.noTask', { count: noTask.length, n: num(noTask.length) })}
+        rows={lessonRows(noTask, 'exercise')}
+      />
+    )
+  }
+  if (noFile.length > 0) {
+    items.push(
+      <AttentionGroup
+        key="noFile"
+        Icon={FileUp}
+        text={t('admin.home.attn.noFile', { count: noFile.length, n: num(noFile.length) })}
+        rows={noFile.map((r) => ({
+          key: r.id,
+          to: r.lesson_id ? `/admin/courses/${r.course_id}/lessons/${r.lesson_id}#files` : `/admin/courses/${r.course_id}?step=2`,
+          title: r.title,
+          sub: r.lessonTitle ? `${r.lessonTitle} · ${r.courseTitle}` : t('admin.home.attn.courseFile', { course: r.courseTitle }),
+        }))}
+      />
+    )
+  }
+  if (finalEmpty.length > 0) {
+    items.push(
+      <AttentionGroup
+        key="finalEmpty"
+        Icon={GraduationCap}
+        text={t('admin.home.attn.finalEmpty', { count: finalEmpty.length, n: num(finalEmpty.length) })}
+        rows={finalEmpty.map((c) => ({ key: c.id, to: `/admin/courses/${c.id}/assessment`, title: c.title }))}
+      />
     )
   }
   for (const row of arabic) {

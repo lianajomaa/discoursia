@@ -41,3 +41,22 @@
 .b2b.lf-close:hover { transform: none; box-shadow: none; border-color: var(--line); }
 .b2b .lf-hint, .b2b .lf-error { margin-top: 0; font-size: 13px; line-height: 1.5; }
 .b2b .lf-error { color: var(--danger); }
+
+/* "Coming soon": a part of the lesson that exists but is still being written */
+.lf-soon { display: flex; flex-direction: column; align-items: flex-start; }
+.lf-soon-ic { display: inline-grid; place-items: center; width: 38px; height: 38px; margin-bottom: 12px;
+  border: 1px solid var(--line); border-radius: 50%; color: var(--accent); background: var(--tint); }
+.lf-soon p { margin-bottom: 18px; }
+.lf-soon .btn { max-width: 100%; white-space: normal; }
+.lf-soon-tag { color: var(--muted); font-style: italic; }
+
+/* quiet links beside the lesson's main button (Mark complete, the outline) */
+.lf-mark { font-size: 13px; }
+.lf-foot-quiet { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-inline-start: auto; }
+@media (max-width: 559px) { .lf-foot-quiet { margin-inline-start: 0; } }
+
+/* My learning: the quiet link to the Account page */
+.pt-account { margin-top: clamp(28px, 4vw, 44px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px 20px; padding: 18px 22px; border: 1px solid var(--line); background: var(--surface); }
+.pt-account p { font-size: 14px; color: var(--muted); line-height: 1.55; min-width: 0; }
+.pt-account strong { color: var(--navy-deep); font-weight: 600; }

@@ -85,6 +85,8 @@ const LENGTHS = [
   { id: '3m', months: 3 },
   { id: '1y', months: 12 },
   { id: 'date', months: null },
+  // as before part 5: access with no end date (until an admin ends it)
+  { id: 'none', months: null },
 ]
 
 /** The name used in sentences: the first name, else the email. */
@@ -104,9 +106,10 @@ function GiveAccess({ data, userId, live, name, planName, onDone, onCancel }) {
   const today = dayString(new Date())
   useUnsavedWarning(true, t('admin.student.access.leaveBody'))
 
-  const endDay = length === 'date' ? picked : monthsFromToday(LENGTHS.find((l) => l.id === length).months)
-  const dateOk = Boolean(endDay) && endDay >= today
-  const endLabel = dateOk ? date(endOfDay(endDay), 'long') : ''
+  const noEnd = length === 'none'
+  const endDay = noEnd ? null : length === 'date' ? picked : monthsFromToday(LENGTHS.find((l) => l.id === length).months)
+  const dateOk = noEnd || (Boolean(endDay) && endDay >= today)
+  const endLabel = !noEnd && dateOk ? date(endOfDay(endDay), 'long') : ''
 
   const give = async () => {
     const done = await run(
@@ -115,10 +118,12 @@ function GiveAccess({ data, userId, live, name, planName, onDone, onCancel }) {
           await supabase.rpc('admin_grant_plan', {
             p_user_id: userId,
             p_plan_id: planId,
-            p_ends_at: endOfDay(endDay),
+            p_ends_at: noEnd ? null : endOfDay(endDay),
           })
         ),
-      t('admin.student.access.givenOk', { name, plan: planName(planId), date: endLabel })
+      noEnd
+        ? t('admin.student.access.givenOkNoEnd', { name, plan: planName(planId) })
+        : t('admin.student.access.givenOk', { name, plan: planName(planId), date: endLabel })
     )
     if (done) onDone()
   }
@@ -173,6 +178,8 @@ function GiveAccess({ data, userId, live, name, planName, onDone, onCancel }) {
                 <strong>{t(`admin.student.access.len.${l.id}`)}</strong>
                 {l.months ? (
                   <small>{t('admin.student.access.until', { date: date(endOfDay(monthsFromToday(l.months)), 'long') })}</small>
+                ) : l.id === 'none' ? (
+                  <small>{t('admin.student.access.noneHint')}</small>
                 ) : null}
               </span>
             </label>
@@ -187,7 +194,11 @@ function GiveAccess({ data, userId, live, name, planName, onDone, onCancel }) {
 
       {step === 3 ? (
         <div className="adm-give-confirm">
-          <p className="adm-give-sentence">{t('admin.student.access.sentence', { name, plan: planName(planId), date: endLabel })}</p>
+          <p className="adm-give-sentence">
+            {noEnd
+              ? t('admin.student.access.sentenceNoEnd', { name, plan: planName(planId) })
+              : t('admin.student.access.sentence', { name, plan: planName(planId), date: endLabel })}
+          </p>
           {live ? (
             <p className="adm-muted">{t('admin.student.access.replaces', { name, plan: planName(live.plan_id) })}</p>
           ) : null}

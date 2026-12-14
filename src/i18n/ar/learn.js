@@ -270,4 +270,18 @@ export default {
 
   // VerifyPage
   'learn.verify.error': 'تعذّر الوصول إلى Discoursia.ai للتحقق من هذه الشهادة. تحقّق من اتصالك وحاول مرة أخرى.',
+
+  // "قريبًا": جزء من الدرس موجود لكنه قيد الإعداد
+  'learn.soon.short': 'قريبًا',
+  'learn.soon.checkTitle': 'قريبًا',
+  'learn.soon.checkText': 'الاختبار القصير لهذا الدرس قيد الإعداد، وسيظهر هنا قريبًا.',
+  'learn.soon.exTitle': 'قريبًا',
+  'learn.soon.exText': 'التمرين الخاص بهذا الدرس قيد الإعداد، وسيظهر هنا قريبًا.',
+  'learn.soon.resTitle': 'قريبًا',
+  'learn.soon.resText': 'ورقة العمل الخاصة بهذا الدرس قيد الإعداد، وستظهر هنا قريبًا.',
+  'learn.soon.finalTitle': 'قريبًا',
+  'learn.soon.finalText': 'التقييم النهائي لهذه الدورة قيد الإعداد، وسيظهر هنا قريبًا.',
+  // روابط الدرس الهادئة
+  'learn.lesson.markComplete': 'تحديد كمكتمل',
+  'learn.lesson.outline': 'محتوى الدورة',
 }

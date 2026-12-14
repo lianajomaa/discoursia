@@ -11,7 +11,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check } from 'lucide-react'
 import { getLesson } from '../lib/courseHelpers'
 import { errorKey, useExercise, useExerciseSolution } from '../lib/learning'
-import { stepAfterLesson, stepLabel } from '../lib/lessonTools'
+import { exerciseIsEmpty, stepAfterLesson, stepLabel } from '../lib/lessonTools'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import LockedCourse from '../components/academy/LockedCourse'
@@ -20,6 +20,7 @@ import CourseContent from '../components/learn/CourseContent'
 import NotFoundPanel from '../components/learn/NotFoundPanel'
 import LoadError from '../components/learn/LoadError'
 import Celebration from '../components/learn/Celebration'
+import ComingSoon from '../components/learn/ComingSoon'
 import { useT } from '../i18n/index.jsx'
 
 function ExercisePage() {
@@ -58,6 +59,8 @@ function ExercisePage() {
   const lessonPath = `/courses/${course.slug}/lessons/${lesson.id}`
   // the one way forward after this exercise
   const step = stepAfterLesson(course, lesson.id, progress)
+  // the exercise exists but its brief is still being written: "Coming soon", and on
+  const comingSoon = exerciseIsEmpty(brief) && !submitted
   const dirty = draft !== null && draft.trim() !== (saved?.response || '')
 
   const submit = async (event) => {
@@ -111,7 +114,15 @@ function ExercisePage() {
             <LoadError error={brief.error} onRetry={brief.reload} fallback="learn.ex.loadError" />
           ) : null}
 
-          {brief.status === 'ready' ? (
+          {comingSoon ? (
+            <ComingSoon
+              kicker={t('learn.exTab.kicker')}
+              title={t('learn.soon.exTitle')}
+              text={t('learn.soon.exText')}
+            />
+          ) : null}
+
+          {brief.status === 'ready' && !comingSoon ? (
             <>
               <section className="ex-brief">
                 <div className="ex-block">
@@ -203,7 +214,7 @@ function ExercisePage() {
             </Link>
             {brief.status === 'ready' ? (
               // before the response is in, moving on is possible but quiet: Submit leads
-              <button type="button" className={`btn ${submitted ? 'btn--solid' : 'btn--ghost'} lf-next`} onClick={continueOn}>
+              <button type="button" className={`btn ${submitted || comingSoon ? 'btn--solid' : 'btn--ghost'} lf-next`} onClick={continueOn}>
                 <span>{stepLabel(step, t)}</span>
                 <span className="arw" aria-hidden="true">&rarr;</span>
               </button>

@@ -24,4 +24,13 @@ export default {
 
   // CourseCard
   'journey.card.done': 'Completed',
+
+  // CourseLanding: what the course includes
+  'journey.info.modules': 'Modules',
+  'journey.info.final': 'Final assessment',
+  'journey.info.soon': 'Coming soon',
+  'journey.final.soon': 'The questions are being prepared. They will appear here soon.',
+  // CourseLanding: the closing strip for a student who already has the course
+  'journey.buy.moreTitle': 'Looking for your next course?',
+  'journey.buy.moreText': 'See what each package opens, and the courses waiting for you.',
 }

@@ -204,9 +204,25 @@ export function Empty({ children }) {
   return <div className="adm-empty">{children}</div>
 }
 
-export function Card({ title, lead, actions, children, className = '' }) {
+/**
+ * An empty section that says what goes here and offers one clear button,
+ * e.g. "No questions yet ... [Add questions]".
+ */
+export function EmptyAdd({ help, label, onAdd, busy, disabled }) {
+  const { t } = useT()
   return (
-    <section className={`adm-card ${className}`}>
+    <div className="acs-emptyadd">
+      <p>{help}</p>
+      <button type="button" className="btn btn--solid btn--sm" onClick={onAdd} disabled={busy || disabled}>
+        {busy ? t('ac.creating') : label}
+      </button>
+    </div>
+  )
+}
+
+export function Card({ title, lead, actions, children, className = '', id }) {
+  return (
+    <section id={id} className={`adm-card ${className}`}>
       {title || actions ? (
         <div className="adm-card-head">
           <div>

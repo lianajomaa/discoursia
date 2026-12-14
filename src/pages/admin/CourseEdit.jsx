@@ -4,9 +4,14 @@
  * Three steps with a progress line:
  *   1 Course details        what the course page shows (one Save that stays in view)
  *   2 Modules and lessons   add, rename, reorder (each change saves at once),
- *                           the final assessment and the course files
- *   3 Publish               the "ready when..." checklist and the
- *                           "Visible to students" switch
+ *                           the final assessment and the course files. Each
+ *                           lesson shows three tags (Knowledge check,
+ *                           Exercise, Files) that link to that section,
+ *                           and quick "show/hide" and "free preview" links
+ *                           that save at once (hiding asks first).
+ *   3 Publish               the "ready when..." checklist, the
+ *                           "Visible to students" switch, and Archive
+ *                           (asks first; can be undone)
  * ?new=lesson on step 2 puts the cursor in the last module's "add a lesson" box.
  */
 
@@ -20,6 +25,7 @@ import {
   checklistComplete,
   courseChecklist,
   hasAr,
+  lessonParts,
   loadCourseOverview,
   orderedLessons,
   treeKeys,
@@ -236,6 +242,55 @@ function DetailsStep({ course, onSaved }) {
  * Step 2: modules and lessons
  * ------------------------------------------------------------------ */
 
+/**
+ * Three small tags under a lesson: Knowledge check, Exercise, Files. Each
+ * says what is there (or what is still waiting) and opens that section of
+ * the lesson editor.
+ */
+function LessonTags({ parts, url }) {
+  const { t, num } = useT()
+  const { quiz, exercise, files } = parts
+  const tags = [
+    {
+      id: 'knowledge-check',
+      label: t('ac.tag.kc'),
+      value: !quiz ? t('ac.tag.none') : quiz.count === 0 ? t('ac.tag.noQuestions') : t('ac.tag.questions', { count: quiz.count, n: num(quiz.count) }),
+      state: !quiz ? 'none' : quiz.count === 0 ? 'wait' : 'ok',
+    },
+    {
+      id: 'exercise',
+      label: t('ac.tag.exercise'),
+      value: !exercise ? t('ac.tag.none') : exercise.written ? t('ac.tag.written') : t('ac.tag.waiting'),
+      state: !exercise ? 'none' : exercise.written ? 'ok' : 'wait',
+    },
+    {
+      id: 'files',
+      label: t('ac.tag.files'),
+      value:
+        files.count === 0
+          ? t('ac.tag.none')
+          : files.waiting > 0
+            ? t('ac.tag.waitingFile')
+            : t('ac.tag.fileCount', { count: files.count, n: num(files.count) }),
+      state: files.count === 0 ? 'none' : files.waiting > 0 ? 'wait' : 'ok',
+    },
+  ]
+  return (
+    <span className="acs-tags">
+      {tags.map((tag) => (
+        <Link
+          key={tag.id}
+          to={`${url}#${tag.id}`}
+          className={`acs-tag is-${tag.state}`}
+          aria-label={t('ac.tag.open', { label: tag.label, value: tag.value })}
+        >
+          <span className="acs-tag-label">{tag.label}:</span> {tag.value}
+        </Link>
+      ))}
+    </span>
+  )
+}
+
 function Outline({ tree, setTree, focusNewLesson, onLessonAdded }) {
   const { t } = useT()
   const { confirm } = useAdmin()
@@ -338,6 +393,41 @@ function Outline({ tree, setTree, focusNewLesson, onLessonAdded }) {
     if (done) onLessonAdded?.(row)
   }
 
+  // quick switches in each lesson row (also on the lesson page); they save at once
+  const [savedLesson, setSavedLesson] = useState(null)
+  const setLessonFlag = async (lesson, change, okText) => {
+    setSavedLesson(null)
+    const done = await saved(okText)(async () => {
+      const row = must(await supabase.from('lessons').update(change).eq('id', lesson.id).select('*').single())
+      setTree((d) => ({ ...d, lessons: d.lessons.map((l) => (l.id === row.id ? row : l)) }))
+    })
+    if (done) setSavedLesson(lesson.id)
+  }
+  const toggleVisible = async (lesson) => {
+    const on = lesson.status !== 'published'
+    if (!on) {
+      const ok = await confirm({
+        title: t('ac.ls.hideTitle', { title: lesson.title }),
+        body: t('ac.ls.hideBody'),
+        action: t('ac.ls.hideAction'),
+      })
+      if (!ok) return
+    }
+    await setLessonFlag(lesson, { status: on ? 'published' : 'draft' }, on ? t('ac.ls.shown') : t('ac.ls.hidden'))
+  }
+  const togglePreview = async (lesson) => {
+    const on = !lesson.is_preview
+    if (!on) {
+      const ok = await confirm({
+        title: t('ac.ls.previewOffTitle'),
+        body: t('ac.ls.previewOffBody'),
+        action: t('ac.ls.previewOffAction'),
+      })
+      if (!ok) return
+    }
+    await setLessonFlag(lesson, { is_preview: on }, on ? t('ac.outline.previewOn') : t('ac.outline.previewOff'))
+  }
+
   const deleteLesson = async (lesson) => {
     const ok = await confirm({
       title: t('ac.lesson.deleteTitle', { title: lesson.title }),
@@ -363,8 +453,6 @@ function Outline({ tree, setTree, focusNewLesson, onLessonAdded }) {
     })
   }
 
-  const quizFor = (lessonId) => tree.quizzes.find((q) => q.lesson_id === lessonId)
-  const exerciseFor = (lessonId) => tree.exercises.find((e) => e.lesson_id === lessonId)
   const lessonNumber = new Map(orderedLessons(tree).map((l, i) => [l.id, i + 1]))
 
   return (
@@ -418,11 +506,11 @@ function Outline({ tree, setTree, focusNewLesson, onLessonAdded }) {
               <ul className="adm-rows is-plain adm-lessons">
                 {lessons.map((lesson, li) => {
                   const bits = [
+                    lesson.duration_minutes ? t('common.minutes', { count: lesson.duration_minutes }) : null,
                     tree.hasContent?.has(lesson.id) ? null : t('ac.outline.noContent'),
-                    quizFor(lesson.id) ? t('ac.outline.quiz') : null,
-                    exerciseFor(lesson.id) ? t('ac.outline.exercise') : null,
                     lesson.is_preview ? t('ac.freePreview') : null,
                   ].filter(Boolean)
+                  const lessonUrl = `/admin/courses/${course.id}/lessons/${lesson.id}`
                   return (
                     <li key={lesson.id}>
                       <MoveButtons
@@ -431,7 +519,7 @@ function Outline({ tree, setTree, focusNewLesson, onLessonAdded }) {
                         onDown={li < lessons.length - 1 && !busy ? () => moveRow('lessons', lessons, li, 1) : null}
                       />
                       <span className="main">
-                        <Link to={`/admin/courses/${course.id}/lessons/${lesson.id}`} className="adm-title-link">
+                        <Link to={lessonUrl} className="adm-title-link">
                           {lessonNumber.get(lesson.id)}. {lesson.title}
                         </Link>
                         <span>
@@ -445,9 +533,21 @@ function Outline({ tree, setTree, focusNewLesson, onLessonAdded }) {
                             </>
                           ) : null}
                         </span>
+                        <LessonTags parts={lessonParts(tree, lesson)} url={lessonUrl} />
+                        <span className="acs-quick">
+                          <button type="button" className="acs-quick-btn" disabled={busy} onClick={() => toggleVisible(lesson)}>
+                            {lesson.status === 'published' ? t('ac.quick.hide') : t('ac.quick.show')}
+                          </button>
+                          <button type="button" className="acs-quick-btn" disabled={busy} onClick={() => togglePreview(lesson)}>
+                            {lesson.is_preview ? t('ac.quick.previewOff') : t('ac.quick.previewOn')}
+                          </button>
+                          <span className="acs-saved" aria-live="polite">
+                            {savedLesson === lesson.id ? t('ac.savedShort') : ''}
+                          </span>
+                        </span>
                       </span>
                       <span className="meta adm-actions">
-                        <Link to={`/admin/courses/${course.id}/lessons/${lesson.id}`} className="adm-textlink">
+                        <Link to={lessonUrl} className="adm-textlink">
                           {t('ac.edit')}
                         </Link>
                         <button type="button" className="adm-textlink is-danger" disabled={busy} onClick={() => deleteLesson(lesson)}>
@@ -545,11 +645,11 @@ function Checklist({ tree, items }) {
     if (item.id === 'final') return `/admin/courses/${course.id}/assessment`
     return `/admin/courses/${course.id}?step=2`
   }
-  const lessonLinks = (lessons) => (
+  const lessonLinks = (lessons, anchor) => (
     <ul className="acs-missing">
       {lessons.slice(0, 12).map((l) => (
         <li key={l.id}>
-          <Link to={`/admin/courses/${course.id}/lessons/${l.id}`}>{l.title}</Link>
+          <Link to={`/admin/courses/${course.id}/lessons/${l.id}${anchor ? `#${anchor}` : ''}`}>{l.title}</Link>
         </li>
       ))}
       {lessons.length > 12 ? <li>{t('ac.check.andMore', { count: lessons.length - 12 })}</li> : null}
@@ -581,10 +681,15 @@ function Checklist({ tree, items }) {
                     <span>{t('ac.check.visibleMissing')}</span>
                     {lessonLinks(item.missing)}
                   </>
+                ) : item.anchor && item.missing?.length ? (
+                  <>
+                    <span>{t(`ac.check.${item.id}Missing`)}</span>
+                    {lessonLinks(item.missing, item.anchor)}
+                  </>
                 ) : item.id === 'final' && item.final ? (
                   <span>{t('ac.check.finalEmpty')}</span>
                 ) : null}
-                {item.id !== 'visible' || !item.missing?.length ? (
+                {!item.anchor && (item.id !== 'visible' || !item.missing?.length) ? (
                   <Link to={fixLink(item)} className="adm-textlink">
                     {t(`ac.check.fix.${item.id}`)}
                   </Link>
@@ -660,6 +765,25 @@ function PublishStep({ tree, setTree, items }) {
     }
   }
 
+  // archive: a quieter "put away" than hiding; it asks first and says what students keep
+  const setArchived = async (on) => {
+    if (on) {
+      const ok = await confirm({
+        title: t('ac.archive.title', { title: course.title }),
+        body: t('ac.archive.body'),
+        action: t('ac.archive.action'),
+      })
+      if (!ok) return
+    }
+    setNote('')
+    const status = on ? 'archived' : 'draft'
+    const done = await run(async () => {
+      const row = must(await supabase.from('courses').update({ status }).eq('id', course.id).select('*').single())
+      setTree((d) => ({ ...d, course: row }))
+    }, on ? t('ac.archive.done') : t('ac.archive.undone'))
+    if (done) catalog.reload()
+  }
+
   const showAllLessons = async () => {
     const ids = hiddenLessons.map((l) => l.id)
     const done = await run(async () => {
@@ -703,6 +827,20 @@ function PublishStep({ tree, setTree, items }) {
           <a className="btn btn--ghost btn--sm" href={`/courses/${course.slug}`} target="_blank" rel="noreferrer">
             {t('ac.previewStudent')} <ExternalLink size={14} aria-hidden="true" />
           </a>
+        </div>
+      </Card>
+
+      <Card title={t('ac.archive.card')} lead={course.status === 'archived' ? t('ac.archive.isArchived') : t('ac.archive.lead')} className="acs-quiet">
+        <div className="adm-form-actions">
+          {course.status === 'archived' ? (
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setArchived(false)} disabled={busy}>
+              {t('ac.archive.restore')}
+            </button>
+          ) : (
+            <button type="button" className="adm-textlink is-danger" onClick={() => setArchived(true)} disabled={busy}>
+              {t('ac.archive.action')}
+            </button>
+          )}
         </div>
       </Card>
     </>

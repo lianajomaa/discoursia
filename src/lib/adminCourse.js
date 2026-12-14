@@ -118,7 +118,8 @@ export function orderedLessons(tree) {
 }
 
 /**
- * "This course is ready when..." Each item: { id, done, missing: [lessons],
+ * "This course is ready when..." Each item: { id, done, missing: [lessons], anchor
+ * (the lesson section the missing lessons link to),
  * tip: true for advice that does not block }. Needs loadCourseOverview data.
  */
 export function courseChecklist(tree) {
@@ -134,8 +135,43 @@ export function courseChecklist(tree) {
     { id: 'visible', done: lessons.length > 0 && hidden.length === 0, missing: hidden },
     { id: 'final', done: Boolean(final && (tree.questionCount?.[final.id] || 0) > 0), final },
   ]
+  // advice that does not block: only shown when the course has such parts
+  const parts = lessons.map((l) => ({ lesson: l, ...lessonParts(tree, l) }))
+  const withQuiz = parts.filter((p) => p.quiz)
+  const withExercise = parts.filter((p) => p.exercise)
+  const withFiles = parts.filter((p) => p.files.count > 0)
+  if (withQuiz.length) {
+    const missing = withQuiz.filter((p) => p.quiz.count === 0).map((p) => p.lesson)
+    items.push({ id: 'kcQuestions', tip: true, done: missing.length === 0, missing, anchor: 'knowledge-check' })
+  }
+  if (withExercise.length) {
+    const missing = withExercise.filter((p) => !p.exercise.written).map((p) => p.lesson)
+    items.push({ id: 'exercises', tip: true, done: missing.length === 0, missing, anchor: 'exercise' })
+  }
+  if (withFiles.length) {
+    const missing = withFiles.filter((p) => p.files.waiting > 0).map((p) => p.lesson)
+    items.push({ id: 'files', tip: true, done: missing.length === 0, missing, anchor: 'files' })
+  }
   if (hasAr(course)) items.push({ id: 'arabic', tip: true, done: Boolean(String(course.title_ar || '').trim()) })
   return items
+}
+
+/**
+ * What one lesson has besides its video and text, for the status tags in
+ * the course outline: knowledge check (null = none; count = questions),
+ * exercise (null = none; written = the task is filled in) and files
+ * (count, and how many are listed but have no file uploaded yet).
+ * Needs loadCourseOverview data for the question counts.
+ */
+export function lessonParts(tree, lesson) {
+  const quiz = tree.quizzes.find((q) => q.kind === 'knowledge_check' && q.lesson_id === lesson.id)
+  const exercise = tree.exercises.find((e) => e.lesson_id === lesson.id)
+  const files = tree.resources.filter((r) => r.lesson_id === lesson.id)
+  return {
+    quiz: quiz ? { count: tree.questionCount?.[quiz.id] || 0 } : null,
+    exercise: exercise ? { written: Boolean(String(exercise.task || '').trim()) } : null,
+    files: { count: files.length, waiting: files.filter((r) => !String(r.file_path || '').trim()).length },
+  }
 }
 
 /** True when every item that blocks is done. */

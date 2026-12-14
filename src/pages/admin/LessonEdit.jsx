@@ -7,10 +7,13 @@
  *   learn, Knowledge check, Exercise, Files.
  * Text fields share one Save bar that stays in view; leaving with unsaved
  * changes asks first. Questions and files save on their own.
+ * Knowledge check, Exercise and Files have ids (#knowledge-check, #exercise,
+ * #files) so the course outline and Home can link straight to them; when
+ * empty, each shows one line of help and an "Add ..." button.
  */
 
-import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ExternalLink } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { linesToList, listToLines, must, nextKey, useAdminQuery } from '../../lib/admin'
@@ -24,6 +27,7 @@ import {
   AdminPage,
   Card,
   Empty,
+  EmptyAdd,
   Query,
   Select,
   StickySave,
@@ -102,6 +106,21 @@ function LessonBody({ data, setData, lesson }) {
   const { confirm, notify } = useAdmin()
   const [run, busy] = useSave()
   const [toggleNote, setToggleNote] = useState('')
+  const [newQuizId, setNewQuizId] = useState(null)
+  const { hash } = useLocation()
+
+  // links like ...#knowledge-check (from the course outline and Home) open at that section
+  useEffect(() => {
+    const id = hash.replace(/^#/, '')
+    if (!id) return undefined
+    const el = document.getElementById(id)
+    if (!el) return undefined
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+    el.classList.add('is-target')
+    const timer = window.setTimeout(() => el.classList.remove('is-target'), 1600)
+    return () => window.clearTimeout(timer)
+  }, [hash])
   const [baseline, setBaseline] = useState(() => startForm(data, lesson))
   const [form, setForm] = useState(baseline)
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
@@ -267,6 +286,7 @@ function LessonBody({ data, setData, lesson }) {
   }
 
   /* ---- knowledge check ---- */
+  // made from "Add questions": then the first question form opens straight away
   const createQuiz = () =>
     run(async () => {
       const row = must(
@@ -284,6 +304,7 @@ function LessonBody({ data, setData, lesson }) {
           .select('*')
           .single()
       )
+      setNewQuizId(row.id)
       changed((d) => ({ ...d, quizzes: [...d.quizzes, row] }))
     }, t('ac.kc.added'))
 
@@ -381,14 +402,16 @@ function LessonBody({ data, setData, lesson }) {
           <BilingualField {...bi('title')} label={t('ac.ls.name')} required maxLength={200} />
           <div className="adm-two">
             <TextInput label={t('ac.lesson.minutes')} type="number" min={0} max={600} value={form.duration_minutes} onChange={set('duration_minutes')} />
-            {modules.length > 1 ? (
-              <Select
-                label={t('ac.lesson.module')}
-                value={form.module_id}
-                onChange={set('module_id')}
-                options={modules.map((m, i) => ({ value: m.id, label: t('ac.lesson.moduleOption', { n: i + 1, title: m.title }) }))}
-              />
-            ) : null}
+            {/* always shown, as before; with one module there is nowhere to move it yet */}
+            <Select
+              label={t('ac.lesson.module')}
+              hint={modules.length > 1 ? undefined : t('ac.lesson.moduleOnly')}
+              value={form.module_id}
+              onChange={set('module_id')}
+              disabled={modules.length < 2}
+              options={modules.map((m, i) => ({ value: m.id, label: t('ac.lesson.moduleOption', { n: i + 1, title: m.title }) }))}
+            />
+
           </div>
           <div className="acs-switches">
             <Toggle
@@ -442,9 +465,20 @@ function LessonBody({ data, setData, lesson }) {
         </div>
       </Card>
 
-      <QuizSection title={t('ac.kc.title')} lead={t('ac.kc.lead')} addLabel={t('ac.kc.add')} quiz={quiz} onCreate={createQuiz} creating={busy}>
+      <QuizSection
+        id="knowledge-check"
+        title={t('ac.kc.title')}
+        lead={t('ac.kc.lead')}
+        addLabel={t('ac.q.addQuestions')}
+        addHelp={t('ac.kc.emptyHelp')}
+        quiz={quiz}
+        onCreate={createQuiz}
+        creating={busy}
+      >
         {quiz ? (
           <QuizEditor
+            key={quiz.id}
+            startAdding={quiz.id === newQuizId}
             quiz={quiz}
             onQuizChange={(row) => {
               if (row) changed((d) => ({ ...d, quizzes: d.quizzes.map((q) => (q.id === row.id ? row : q)) }))
@@ -455,9 +489,14 @@ function LessonBody({ data, setData, lesson }) {
         ) : null}
       </QuizSection>
 
-      <Card title={t('ac.exercise.title')} lead={t('ac.exercise.lead')}>
+      <Card id="exercise" className="acs-anchor" title={t('ac.exercise.title')} lead={t('ac.exercise.lead')}>
         {data.exercise && has(form, 'ex_title') ? (
           <div className="adm-form">
+            {!String(data.exercise.task || '').trim() ? (
+              <p className="notice adm-notice acs-waiting" role="status">
+                {t('ac.exercise.waitingNote')}
+              </p>
+            ) : null}
             <BilingualField
               value={form.ex_title}
               onChange={set('ex_title')}
@@ -479,19 +518,16 @@ function LessonBody({ data, setData, lesson }) {
             </div>
           </div>
         ) : (
-          <div className="adm-form-actions">
-            <button type="button" className="btn btn--solid btn--sm" onClick={createExercise} disabled={busy}>
-              {t('ac.exercise.add')}
-            </button>
-          </div>
+          <EmptyAdd help={t('ac.exercise.emptyHelp')} label={t('ac.exercise.add')} onAdd={createExercise} busy={busy} />
         )}
       </Card>
 
-      <Card title={t('ac.lesson.download')} lead={t('ac.lesson.downloadLead')}>
+      <Card id="files" className="acs-anchor" title={t('ac.lesson.download')} lead={t('ac.lesson.downloadLead')}>
         <ResourceManager
           course={course}
           lessonId={lesson.id}
           single
+          addHelp={t('ac.res.emptyHelpLesson')}
           resources={data.resources}
           allKeys={keys}
           onChange={(change) => changed((d) => ({ ...d, resources: change(d.resources) }))}

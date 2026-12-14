@@ -24,4 +24,13 @@ export default {
 
   // CourseCard
   'journey.card.done': 'مكتملة',
+
+  // CourseLanding: ما تتضمنه الدورة
+  'journey.info.modules': 'الوحدات',
+  'journey.info.final': 'التقييم النهائي',
+  'journey.info.soon': 'قريبًا',
+  'journey.final.soon': 'الأسئلة قيد الإعداد، وستظهر هنا قريبًا.',
+  // CourseLanding: الشريط الختامي لمن لديه الدورة
+  'journey.buy.moreTitle': 'هل تبحث عن دورتك التالية؟',
+  'journey.buy.moreText': 'اطّلع على ما تفتحه كل باقة، والدورات التي تنتظرك.',
 }
