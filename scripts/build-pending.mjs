@@ -18,6 +18,7 @@ const PENDING = [
   '004-admin-analytics.sql',
   '005-arabic.sql',
   '006-arabic-content.sql',
+  '007-contact-form.sql',
 ]
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'updates')
@@ -36,6 +37,7 @@ const out = `-- ================================================================
 --   004 admin analytics
 --   005 Arabic: profiles.language, Arabic columns, Arabic in functions
 --   006 Arabic course content (first draft; fills empty fields only)
+--   007 contact form (honeypot, sending limits) and the new contact email
 -- The last result is one row: every column should be true.
 -- =====================================================================
 
@@ -53,7 +55,9 @@ select
     and not has_function_privilege('anon', 'public.admin_analytics(text)', 'execute') as analytics_ready,
   has_column_privilege('authenticated', 'public.profiles', 'language', 'UPDATE')
     and not has_column_privilege('authenticated', 'public.profiles', 'role', 'UPDATE') as language_ready,
-  (select count(*) from public.courses where title_ar <> '') > 0 as arabic_content_ready;
+  (select count(*) from public.courses where title_ar <> '') > 0 as arabic_content_ready,
+  exists (select 1 from pg_proc where proname = 'send_contact_message')
+    and not has_any_column_privilege('anon', 'public.contact_messages', 'INSERT') as contact_form_ready;
 `
 writeFileSync(join(dir, 'run-all-pending.sql'), out)
 console.log('Wrote run-all-pending.sql')

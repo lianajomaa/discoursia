@@ -1,0 +1,43 @@
+/* نموذج التواصل (/contact) */
+export default {
+  'contact.s1.label': 'راسلنا',
+  'contact.s1.title': 'كل رسالة تصل إلى {em}.',
+  'contact.s1.titleEm': 'شخص حقيقي',
+  'contact.s1.lead': 'أرسل لنا رسالتك من هنا، وعادةً نردّ خلال يومَي عمل.',
+
+  'contact.form.title': 'أرسل لنا رسالة',
+  'contact.form.lead': 'أخبرنا باختصار بما تحتاج إليه، وسنردّ عليك عبر البريد الإلكتروني.',
+  'contact.form.topic': 'ما موضوع رسالتك؟',
+  'contact.topic.general': 'سؤال عام',
+  'contact.topic.organisations': 'للجامعات والمؤسسات',
+  'contact.topic.account': 'مساعدة في حسابي',
+  'contact.form.name': 'اسمك',
+  'contact.form.email': 'بريدك الإلكتروني',
+  'contact.form.message': 'رسالتك',
+  'contact.placeholder.general': 'اسألنا عن أي شيء يخص الدورات أو الباقات.',
+  'contact.placeholder.organisations': 'حدّثنا عن فريقك أو جامعتك وعدد المشاركين المتوقَّع.',
+  'contact.placeholder.account': 'أخبرنا بما حدث، وبالبريد الإلكتروني الذي سجّلت به.',
+  'contact.form.left_zero': 'لم يتبقَّ أي حرف',
+  'contact.form.left_one': 'تبقّى حرف واحد',
+  'contact.form.left_two': 'تبقّى حرفان',
+  'contact.form.left_few': 'تبقّت {count} أحرف',
+  'contact.form.left_many': 'تبقّى {count} حرفًا',
+  'contact.form.left_other': 'تبقّى {count} حرف',
+  'contact.form.send': 'إرسال الرسالة',
+  'contact.form.sending': 'جارٍ الإرسال…',
+  'contact.form.reply': 'نردّ عبر البريد الإلكتروني، عادةً خلال يومَي عمل.',
+
+  'contact.err.name': 'يُرجى كتابة اسمك.',
+  'contact.err.email': 'يُرجى كتابة بريد إلكتروني يمكننا الرد عليه، مثل name@example.com.',
+  'contact.err.message': 'يُرجى كتابة رسالتك.',
+  'contact.problem.tooMany': 'أرسلت عدة رسائل خلال وقت قصير. يُرجى الانتظار ساعة ثم المحاولة مجددًا، أو مراسلتنا على',
+  'contact.problem.offline': 'تعذّر الوصول إلى Discoursia. تحقّق من اتصالك وحاول مجددًا، أو راسلنا على',
+  'contact.problem.failed': 'تعذّر إرسال رسالتك الآن. يُرجى المحاولة بعد قليل، أو مراسلتنا على',
+
+  'contact.done.title': 'شكرًا لك يا {name}. رسالتك في الطريق إلينا.',
+  'contact.done.text': 'استلمنا رسالتك وسنردّ عليك عبر البريد الإلكتروني، عادةً خلال يومَي عمل.',
+  'contact.done.cta': 'تصفّح الدورات',
+  'contact.done.another': 'إرسال رسالة أخرى',
+
+  'contact.side.email': 'تفضّل البريد الإلكتروني؟',
+}

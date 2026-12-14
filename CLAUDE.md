@@ -44,9 +44,24 @@ React 19, Vite, React Router 7, Tailwind v4, Supabase (see Backend).
 - Checkout is a design only: inputs are disabled and it says so.
 
 ## Platform upgrade
-Approved design in docs/platform-upgrade.md, in three parts done one at a
-time: 1 student portal, 2 lesson experience, 3 admin analytics. Its rules
-(real data only, empty states, calm motion, phone width) apply to all three.
+Approved design in docs/platform-upgrade.md: 1 student portal, 2 lesson
+experience, 3 admin analytics, 4 Arabic, 5 simpler journey and admin,
+6 contact form, 7 final check. Its rules (real data only, empty states,
+calm motion, phone width) apply to every part.
+
+## Simplicity rules (part 5)
+- One obvious main (solid) button per screen; everything else is quiet.
+- Plain words; every screen says what to do next; no dead ends.
+- Same names everywhere: Lesson, Knowledge check, Exercise, Final
+  assessment, Certificate, My learning (Arabic: درس، اختبار قصير، تمرين،
+  التقييم النهائي، الشهادة، تعلّمي).
+- No error codes or raw messages on screen: students get learn./portal.
+  wording, the admin gets errorText() in src/lib/admin.js.
+- Admin: no technical words (slug, key, status, draft/published). Say
+  "Visible to students: Yes / No". Addresses and internal names are made
+  from the title (src/lib/adminCourse.js uniqueSlug, src/lib/admin.js).
+  Forms use StickySave + useUnsavedWarning (AdminUI.jsx); every delete,
+  hide or end-access asks first and says what happens to students.
 
 ## Backend
 Full plan in docs/backend-plan.md (five phases, one at a time).
@@ -115,17 +130,29 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   Arabic course draft: src/data/arabic.js -> node scripts/build-arabic.mjs ->
   update 006; review list in docs/arabic-review.md. profiles.language follows
   the student (a choice made in this browser wins and is saved).
+- Simpler journey (upgrade part 5): signed-in header is My learning,
+  Courses, language, account menu (+ Admin dashboard for admins); admins
+  land on /admin after sign-in. /account holds the student's details.
+  The course page's one main button and the lesson's "Next: …" button come
+  from src/lib/lessonTools.js (lessonForward, stepAfterLesson). Admin
+  sidebar: Home, Courses, Students (+ Certificates tab), Messages,
+  Settings (/admin/settings/plans|site|admins|payments), plus /admin/help.
+  Home quick actions use /admin/courses?new=course|lesson and
+  /admin/students?task=access. Course editor steps: ?step=1|2|3.
+- Contact form (upgrade part 6): Contact.jsx calls send_contact_message()
+  (update 007: honeypot, field checks, limits per email / connection /
+  whole site). Direct inserts into contact_messages are closed. Topics are
+  codes general | organisations | account (topicLabel in src/lib/admin.js).
+  /contact?topic=organisations preselects the topic.
+- Styles for parts 5 and 6 live in src/styles/*.css, imported at the top of
+  src/index.css.
 - Pending updates: node scripts/build-pending.mjs writes
   supabase/updates/run-all-pending.sql (edit its PENDING list once run).
 - Database changes after phase 1 go in supabase/updates/NNN-*.sql (run
   once in the SQL Editor) and are also folded into schema.sql.
 
 ## Still to do
-- The Contact page is an email link, not a form, so the admin Messages
-  inbox stays empty until a form is added (a public page change).
 - Terms and Privacy are placeholder drafts.
-- Contact page email should change to the new Discoursia address
-  (now editable in Admin > Site settings).
 - No link preview image for WhatsApp or LinkedIn.
 
 ## Working style

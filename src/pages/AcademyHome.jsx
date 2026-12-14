@@ -48,7 +48,7 @@ const disciplines = [
   { icon: Search, id: 'research', to: '/courses/academic-research-writing', ctaKey: 'site.home.disc.ctaCourse' },
   { icon: MessagesSquare, id: 'communication', to: '/professionals', ctaKey: 'site.home.disc.ctaProfessionals' },
   { icon: Globe, id: 'digital', to: '/about', ctaKey: 'site.home.disc.ctaApproach' },
-  { icon: Building2, id: 'corporate', to: '/contact', ctaKey: 'site.cta.talk' },
+  { icon: Building2, id: 'corporate', to: '/contact?topic=organisations', ctaKey: 'site.cta.talk' },
 ]
 
 const audiences = [

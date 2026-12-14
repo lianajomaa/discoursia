@@ -79,7 +79,7 @@ on conflict (id) do nothing;
 emit('-- Site settings (public: shown on the site)')
 const settings = [
   ['currency', currency],
-  ['contact_email', 'janamsaab15@gmail.com'],
+  ['contact_email', 'discoursiaai@gmail.com'],
   ['social_links', { linkedin: 'https://www.linkedin.com/in/jana-saab/' }],
   ['paths', paths],
   ['institutions', institutions],

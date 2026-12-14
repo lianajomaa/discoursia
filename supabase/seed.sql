@@ -56,7 +56,7 @@ values ('currency', '"KWD"'::jsonb, true)
 on conflict (key) do nothing;
 
 insert into public.site_settings (key, value, is_public)
-values ('contact_email', '"janamsaab15@gmail.com"'::jsonb, true)
+values ('contact_email', '"discoursiaai@gmail.com"'::jsonb, true)
 on conflict (key) do nothing;
 
 insert into public.site_settings (key, value, is_public)

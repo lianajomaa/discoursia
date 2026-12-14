@@ -1413,10 +1413,9 @@ create policy "public: read public settings" on public.site_settings
   for select to anon, authenticated
   using (is_public);
 
+-- contact_messages: no insert policy on purpose. Visitors send messages
+-- only through send_contact_message() (honeypot, checks, sending limits).
 drop policy if exists "public: send a message" on public.contact_messages;
-create policy "public: send a message" on public.contact_messages
-  for insert to anon, authenticated
-  with check (status = 'new');
 
 -- ---------------- protected lesson material ----------------
 
@@ -1972,6 +1971,87 @@ $$;
 
 -- END ADMIN ANALYTICS
 
+-- BEGIN CONTACT FORM
+-- Which connection sent a message, as a one-way fingerprint (never the
+-- address itself), so one sender can be slowed down.
+alter table public.contact_messages
+  add column if not exists sender_hash text not null default ''
+  check (char_length(sender_hash) <= 64);
+
+create index if not exists contact_messages_email_idx  on public.contact_messages (lower(email), created_at desc);
+create index if not exists contact_messages_sender_idx on public.contact_messages (sender_hash, created_at desc);
+create index if not exists contact_messages_recent_idx on public.contact_messages (created_at desc);
+
+-- The only way in for the Contact page. Returns 'sent'.
+create or replace function public.send_contact_message(
+  p_name    text,
+  p_email   text,
+  p_topic   text,
+  p_message text,
+  p_website text default ''
+)
+returns text
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_name    text := btrim(coalesce(p_name, ''));
+  v_email   text := lower(btrim(coalesce(p_email, '')));
+  v_topic   text := coalesce(nullif(btrim(p_topic), ''), 'general');
+  v_message text := btrim(coalesce(p_message, ''));
+  v_headers json;
+  v_ip      text := '';
+  v_sender  text := '';
+begin
+  -- honeypot: people never see this field, so only bots fill it in
+  if btrim(coalesce(p_website, '')) <> '' then
+    return 'sent';
+  end if;
+
+  if char_length(v_name) < 1 or char_length(v_name) > 120 then
+    raise exception 'invalid_name' using errcode = '22023';
+  end if;
+  if char_length(v_email) > 320 or v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+    raise exception 'invalid_email' using errcode = '22023';
+  end if;
+  if char_length(v_message) < 2 or char_length(v_message) > 5000 then
+    raise exception 'invalid_message' using errcode = '22023';
+  end if;
+  if v_topic not in ('general', 'organisations', 'account') then
+    v_topic := 'general';
+  end if;
+
+  -- the visitor's connection, as Supabase passes it on (absent in tests)
+  begin
+    v_headers := nullif(current_setting('request.headers', true), '')::json;
+    v_ip := btrim(split_part(coalesce(v_headers ->> 'x-forwarded-for', v_headers ->> 'x-real-ip', ''), ',', 1));
+  exception when others then
+    v_ip := '';
+  end;
+  if v_ip <> '' then
+    v_sender := md5('discoursia-contact:' || v_ip);
+  end if;
+
+  if (select count(*) from public.contact_messages
+      where lower(email) = v_email and created_at > now() - interval '1 hour') >= 3
+     or (select count(*) from public.contact_messages
+      where lower(email) = v_email and created_at > now() - interval '1 day') >= 6
+     or (v_sender <> '' and (select count(*) from public.contact_messages
+      where sender_hash = v_sender and created_at > now() - interval '1 hour') >= 5)
+     or (select count(*) from public.contact_messages
+      where created_at > now() - interval '1 hour') >= 60 then
+    raise exception 'too_many_messages' using errcode = '54000';
+  end if;
+
+  insert into public.contact_messages (name, email, topic, message, status, sender_hash)
+  values (v_name, v_email, v_topic, v_message, 'new', v_sender);
+  return 'sent';
+end;
+$$;
+-- END CONTACT FORM
+
 
 -- =====================================================================
 -- 5. PRIVILEGES
@@ -1989,7 +2069,6 @@ revoke all on all functions in schema public from public, anon, authenticated;
 grant select on public.courses, public.modules, public.lessons, public.resources,
                 public.quizzes, public.plans, public.site_settings
   to anon;
-grant insert (name, email, topic, message) on public.contact_messages to anon;
 
 -- signed in: read everything (RLS filters the rows)
 grant select on all tables in schema public to authenticated;
@@ -2002,7 +2081,6 @@ grant insert, update, delete on
   public.subscriptions, public.certificates
   to authenticated;
 grant delete on public.quiz_attempts, public.contact_messages to authenticated;
-grant insert (name, email, topic, message) on public.contact_messages to authenticated;
 grant update (status) on public.contact_messages to authenticated;
 
 -- signed in: the student's own records, column by column
@@ -2027,6 +2105,7 @@ grant execute on function public.can_read_quiz(uuid)           to anon, authenti
 grant execute on function public.can_read_resource_file(text)  to anon, authenticated;
 grant execute on function public.verify_certificate(text)      to anon, authenticated;
 grant execute on function public.catalog_extras()              to anon, authenticated;
+grant execute on function public.send_contact_message(text, text, text, text, text) to anon, authenticated;
 grant execute on function public.my_learning_stats()           to authenticated;
 grant execute on function public.admin_analytics(text)       to authenticated;
 grant execute on function public.record_lesson_view(uuid)      to authenticated;

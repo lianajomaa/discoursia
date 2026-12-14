@@ -28,7 +28,7 @@ const notes = [
   {
     icon: Building2,
     key: 'info.packages.note.teams',
-    to: '/contact',
+    to: '/contact?topic=organisations',
   },
 ]
 
@@ -65,7 +65,7 @@ function Packages() {
                 <h3>{institutions.title}</h3>
                 <p>{institutions.description}</p>
               </div>
-              <Link className="btn btn--solid" to="/contact">
+              <Link className="btn btn--solid" to="/contact?topic=organisations">
                 {institutions.cta}<span className="arw">&rarr;</span>
               </Link>
             </div>
