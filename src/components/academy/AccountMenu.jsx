@@ -1,7 +1,7 @@
 /**
  * ACCOUNT MENU — the header button for a signed-in person.
- * Opens a small panel: My learning, Account, Admin dashboard (admins only),
- * Sign out.
+ * Opens a small panel (part 9): Account, My plan, Certificates, Admin
+ * dashboard (admins only), Sign out. My learning is in the header itself.
  * Closes on outside click, Escape, or choosing an item.
  */
 
@@ -75,11 +75,14 @@ function AccountMenu() {
             <strong>{name}</strong>
             <span>{user?.email}</span>
           </div>
-          <Link role="menuitem" to="/dashboard" onClick={() => setOpen(false)}>
-            {t('site.nav.myLearning')}
-          </Link>
           <Link role="menuitem" to="/account" onClick={() => setOpen(false)}>
             {t('site.nav.account')}
+          </Link>
+          <Link role="menuitem" to="/account#plan" onClick={() => setOpen(false)}>
+            {t('flow.nav.myPlan')}
+          </Link>
+          <Link role="menuitem" to="/account#certificates" onClick={() => setOpen(false)}>
+            {t('flow.nav.certificates')}
           </Link>
           {isAdmin ? (
             <Link role="menuitem" to="/admin" onClick={() => setOpen(false)}>

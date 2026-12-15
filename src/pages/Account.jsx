@@ -1,22 +1,28 @@
 /**
  * ACCOUNT  —  /account  (from the account menu)
  *
- * The student's own details, in four calm panels:
+ * The student's own details, in calm panels (part 9 order):
  * 1 Your details: full name (printed on certificates), student or
  *   professional, and the email (read only). One Save button.
  * 2 Language: English or العربية. Applies at once and is kept on the
  *   profile, so it follows the student (before the language column exists
  *   it is kept in this browser only).
- * 3 Your plan: name and end date, with a link to Packages.
- * 4 Sign-in: change password (by email link) and sign out.
+ * 3 Your plan (#plan, "My plan" in the account menu): name and end date,
+ *   with a link to Packages.
+ * 4 Study plan (#study): days a week and goal (profiles.study_days and
+ *   study_goal, from the welcome quiz; part 11 builds real plans on it).
+ * 5 Certificates (#certificates, "Certificates" in the account menu): each
+ *   one links to its certificate page.
+ * 6 Sign-in: change password (by email link) and sign out.
  *
- * The database lets a student change only full_name, track, weekly_goal and
- * language on their own profile; role and email cannot be changed here.
+ * The database lets a student change only full_name, track, weekly_goal,
+ * language, study_goal and study_days on their own profile; role and email
+ * cannot be changed here.
  */
 
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Briefcase, GraduationCap } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { ArrowRight, Award, Briefcase, GraduationCap } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
@@ -166,7 +172,7 @@ function PlanPanel() {
   const planName = subscription ? getPlan(subscription.planId)?.name || subscription.planName : t('portal.plan.freeName')
 
   return (
-    <section className="acct-card" aria-labelledby="acct-plan">
+    <section className="acct-card" id="plan" aria-labelledby="acct-plan">
       <h2 id="acct-plan">{t('portal.acct.plan')}</h2>
       <dl className="facts acct-facts">
         <div>
@@ -188,6 +194,99 @@ function PlanPanel() {
       <Link className="pt-head-link acct-link" to="/packages">
         {t('portal.seePackages')} <span className="arw" aria-hidden="true">&rarr;</span>
       </Link>
+    </section>
+  )
+}
+
+/** Study plan: how many days a week, and the goal (from the welcome quiz). */
+function StudyPanel() {
+  const { user, profile, refreshProfile } = useAuth()
+  const { t } = useT()
+  const [status, setStatus] = useState('') // '' | 'saving' | 'saved' | 'error'
+
+  async function choose(field, value) {
+    setStatus('saving')
+    try {
+      await saveProfile(user.id, { [field]: value })
+      await refreshProfile()
+      setStatus('saved')
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  const days = [2, 3, 5].map((n) => ({
+    value: String(n),
+    title: t(`visitor.wq.days.${n}`),
+    text: t(`visitor.wq.days.${n}Sub`),
+  }))
+  const goals = ['research', 'ai', 'career'].map((goal) => ({
+    value: goal,
+    title: t(`visitor.wq.goal.${goal}`),
+    text: t(`visitor.wq.goal.${goal}Sub`),
+  }))
+
+  return (
+    <section className="acct-card" id="study" aria-labelledby="acct-study">
+      <h2 id="acct-study">{t('flow.acct.study')}</h2>
+      <p className="sub">{t('flow.acct.studyText')}</p>
+      <div className="auth-form">
+        <ChoiceCards
+          label={t('visitor.wq.days.q')}
+          name="acct-days"
+          value={profile?.study_days ? String(profile.study_days) : ''}
+          onChange={(value) => choose('study_days', Number(value))}
+          options={days}
+        />
+        <ChoiceCards
+          label={t('visitor.wq.goal.q')}
+          name="acct-goal"
+          value={profile?.study_goal || ''}
+          onChange={(value) => choose('study_goal', value)}
+          options={goals}
+        />
+        <span className={status === 'error' ? 'acct-err' : 'acct-ok'} role="status">
+          {status === 'saved' ? t('portal.acct.saved') : status === 'saving' ? t('portal.saving') : status === 'error' ? t('portal.acct.saveError') : ''}
+        </span>
+      </div>
+    </section>
+  )
+}
+
+/** Certificates: each one links to its own page; a calm line when there are none yet. */
+function CertificatesPanel() {
+  const { certificates } = useProgress()
+  const { getCourse } = useCatalog()
+  const { t, isAr, date } = useT()
+  return (
+    <section className="acct-card" id="certificates" aria-labelledby="acct-certs">
+      <h2 id="acct-certs">{t('portal.certs.h2')}</h2>
+      {certificates.length ? (
+        <ul className="fl-certs">
+          {certificates.map((certificate) => (
+            <li key={certificate.serial}>
+              <Link to={`/certificate/${certificate.courseSlug}`} className="fl-cert">
+                <Award size={18} aria-hidden="true" />
+                <span>
+                  <strong>{(isAr && getCourse(certificate.courseSlug)?.title) || certificate.courseTitle}</strong>
+                  <span>
+                    {t('portal.issued', { date: date(certificate.issuedAt, 'long') })}
+                    {certificate.revokedAt ? ` · ${t('portal.certs.withdrawn')}` : ''}
+                  </span>
+                </span>
+                <ArrowRight size={16} className="arw" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <p className="sub">{t('portal.certs.noneText')}</p>
+          <Link className="pt-head-link acct-link" to="/dashboard">
+            {t('portal.backMyLearning')} <span className="arw" aria-hidden="true">&rarr;</span>
+          </Link>
+        </>
+      )}
     </section>
   )
 }
@@ -220,15 +319,31 @@ function SignInPanel() {
 
 function Account() {
   const { t } = useT()
+  const { hash } = useLocation()
+  // "My plan" and "Certificates" in the account menu open their panel
+  useEffect(() => {
+    if (!hash) return undefined
+    const id = window.setTimeout(() => {
+      const target = document.getElementById(hash.slice(1))
+      if (!target) return
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    }, 60)
+    return () => window.clearTimeout(id)
+  }, [hash])
   return (
     <>
       <PageHead tight eyebrow={t('portal.auth.eyebrow')} title={t('portal.acct.title')} lead={t('portal.acct.lead')} />
       <section className="band band--paper acct-band">
         <div className="wrap acct-grid">
-          <DetailsPanel />
+          <div className="acct-main">
+            <DetailsPanel />
+            <StudyPanel />
+          </div>
           <div className="acct-side">
             <LanguagePanel />
             <PlanPanel />
+            <CertificatesPanel />
             <SignInPanel />
           </div>
         </div>

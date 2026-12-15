@@ -272,6 +272,8 @@ create table if not exists public.enrollments (
   course_id       uuid not null references public.courses (id),
   enrolled_at     timestamptz not null default now(),
   last_lesson_id  uuid,
+  -- the step of that lesson the student left (part 9): Continue reopens it
+  last_step       text check (last_step is null or last_step in ('watch', 'practice', 'check', 'apply')),
   full_access     boolean not null default false,
   completed_at    timestamptz,
   created_at      timestamptz not null default now(),
@@ -280,6 +282,9 @@ create table if not exists public.enrollments (
   foreign key (last_lesson_id, course_id) references public.lessons (id, course_id)
     on delete set null (last_lesson_id)
 );
+-- databases created before update 010
+alter table public.enrollments add column if not exists last_step text
+  check (last_step is null or last_step in ('watch', 'practice', 'check', 'apply'));
 
 create table if not exists public.lesson_progress (
   id            uuid primary key default gen_random_uuid(),
@@ -2176,8 +2181,8 @@ grant update (status) on public.contact_messages to authenticated;
 
 -- signed in: the student's own records, column by column
 grant update (full_name, phone, track, weekly_goal, language, study_goal, study_days) on public.profiles to authenticated;
-grant insert (user_id, course_id, last_lesson_id) on public.enrollments      to authenticated;
-grant update (last_lesson_id)                 on public.enrollments          to authenticated;
+grant insert (user_id, course_id, last_lesson_id, last_step) on public.enrollments to authenticated;
+grant update (last_lesson_id, last_step)      on public.enrollments          to authenticated;
 grant delete                                  on public.enrollments          to authenticated;
 grant insert (user_id, lesson_id)             on public.lesson_progress      to authenticated;
 grant delete                                  on public.lesson_progress      to authenticated;

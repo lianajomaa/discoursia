@@ -1,31 +1,36 @@
 /**
  * LESSON PAGE  —  /courses/:slug/lessons/:lessonId
- * Design: docs/platform-upgrade.md, part 2.
+ * Design: docs/platform-upgrade.md, parts 2 and 9.
  *
- * Slim navy bar · video stage · title · tabs (Overview, Knowledge check,
- * Exercise, Resources, My notes) · previous / ONE forward button "Next: …"
- * (with a quiet "Mark complete" beside the title) · Course content.
- * A lesson shows the tab of every part it has (lessonParts in
- * src/lib/lessonTools.js), even one still being written: that tab shows a
- * calm "Coming soon" card with the way on, never a blank or hidden tab.
- * The forward button leads into the knowledge check and the exercise
- * while they are still to do and have content, and marks the lesson
- * complete on the way.
+ * A guided sequence (part 9): slim navy bar · title · a step bar with the
+ * names of the home page strip — Watch (video and/or the written lesson),
+ * Practice (exercise or worksheet), Check (knowledge check), Apply (key
+ * takeaways) — skipping any step the lesson does not have. ONE Next button
+ * moves forward, Back goes to the previous step; the last step finishes the
+ * lesson and opens the lesson-complete (or module-complete) screen. Notes
+ * and files open in a side panel at every step. The step is in the address
+ * (?step=) and saved on the enrolment, so Continue reopens it anywhere.
+ * Old ?tab= links still work: they map to a step or open the panel.
  *
- * The outline comes from the catalogue; what is inside a lesson loads only
- * if the database allows it (a preview lesson, or a course the student's
- * plan has unlocked). Otherwise the "paid plan" screen is shown.
+ * A part still being written shows a calm "Coming soon" card with the way
+ * on, never a blank or hidden step. The outline comes from the catalogue;
+ * what is inside a lesson loads only if the database allows it (a preview
+ * lesson, or a course the student's plan has unlocked). Otherwise the
+ * "paid plan" screen is shown.
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, FileText, PlayCircle } from 'lucide-react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, Check, FileText, NotebookPen, PlayCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import { getLesson, getLessonNeighbours, videoEmbedUrl } from '../lib/courseHelpers'
 import { useExercise, useLessonContent } from '../lib/learning'
-import { exerciseIsEmpty, lessonForward, lessonParts, leavesFreeLesson, recordLessonView, stepLabel } from '../lib/lessonTools'
+import {
+  exerciseIsEmpty, lessonEnding, lessonParts, lessonSteps, nearestStep, recordLessonView, stepFromTab, stepLabel,
+} from '../lib/lessonTools'
+import { useLessonEnd } from '../lib/useLessonEnd'
 import LockedCourse from '../components/academy/LockedCourse'
 import ResourceLink from '../components/academy/ResourceLink'
 import LearnBar from '../components/learn/LearnBar'
@@ -33,9 +38,7 @@ import CourseContent from '../components/learn/CourseContent'
 import VideoStage from '../components/learn/VideoStage'
 import LessonText from '../components/learn/LessonText'
 import KnowledgeCheck from '../components/learn/KnowledgeCheck'
-import NotesPanel from '../components/learn/NotesPanel'
-import Celebration from '../components/learn/Celebration'
-import SaveProgress from '../components/learn/SaveProgress'
+import LessonPanel from '../components/learn/LessonPanel'
 import NotFoundPanel from '../components/learn/NotFoundPanel'
 import LoadError from '../components/learn/LoadError'
 import ComingSoon from '../components/learn/ComingSoon'
@@ -47,62 +50,53 @@ function listInWords(items, lang) {
   return new Intl.ListFormat(lang === 'ar' ? 'ar' : 'en-GB', { type: 'conjunction' }).format(items)
 }
 
-/* ---------- tabs ---------- */
+/* ---------- the step bar ---------- */
 
-function Tabs({ tabs, active, onChange }) {
-  const { t, isAr } = useT()
-  const refs = useRef({})
-  const move = (event, index) => {
-    // right to left: the next tab is to the left
-    const forward = isAr ? 'ArrowLeft' : 'ArrowRight'
-    const back = isAr ? 'ArrowRight' : 'ArrowLeft'
-    const step = event.key === forward ? 1 : event.key === back ? -1 : 0
-    const to = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : index + step
-    if (!step && event.key !== 'Home' && event.key !== 'End') return
-    event.preventDefault()
-    const tab = tabs[(to + tabs.length) % tabs.length]
-    onChange(tab.id)
-    refs.current[tab.id]?.focus()
-  }
+function StepBar({ steps, active, done, onChange }) {
+  const { t } = useT()
+  const at = steps.indexOf(active)
   return (
-    <div className="ltabs" role="tablist" aria-label={t('learn.tabs.label')}>
-      {tabs.map((tab, i) => (
-        <button
-          key={tab.id}
-          ref={(node) => {
-            refs.current[tab.id] = node
-          }}
-          type="button"
-          role="tab"
-          id={`tab-${tab.id}`}
-          aria-selected={active === tab.id}
-          aria-controls={`panel-${tab.id}`}
-          tabIndex={active === tab.id ? 0 : -1}
-          className={active === tab.id ? 'is-on' : ''}
-          onClick={() => onChange(tab.id)}
-          onKeyDown={(e) => move(e, i)}
-        >
-          {tab.label}
-          {tab.done ? <Check size={13} strokeWidth={3} aria-label={t('learn.state.done')} /> : null}
-        </button>
-      ))}
-    </div>
+    <nav className="lsteps" aria-label={t('flow.steps.label')}>
+      <ol>
+        {steps.map((step, i) => {
+          const state = step === active ? 'is-on' : done[step] ? 'is-done' : i < at ? 'is-past' : ''
+          return (
+            <li key={step} className={state}>
+              <button type="button" onClick={() => onChange(step)} aria-current={step === active ? 'step' : undefined}>
+                <span className="lsteps-n" aria-hidden="true">
+                  {done[step] && step !== active ? <Check size={13} strokeWidth={3} /> : i + 1}
+                </span>
+                <span className="lsteps-t">{t(`site.home.step.${step}`)}</span>
+                {done[step] ? <span className="sr-only"> ({t('learn.state.done')})</span> : null}
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
   )
 }
 
-function Overview({ lesson }) {
+/* ---------- the steps ---------- */
+
+/** Watch: the video, then the introduction, what you will learn and the written lesson. */
+function WatchStep({ lesson, noVideo }) {
   const { t } = useT()
-  const empty = !lesson.objectives.length && !lesson.intro && !lesson.body && !lesson.takeaways.length
-  if (empty) {
-    return (
-      <div className="pt-empty">
-        <p>{t('learn.overview.empty')}</p>
-      </div>
-    )
-  }
-  // Introduction, what you will learn, the written lesson, key takeaways
+  const empty = !lesson.objectives.length && !lesson.intro && !lesson.body
   return (
     <div className="lov">
+      {noVideo ? null : <VideoStage key={lesson.id} lesson={lesson} />}
+      {noVideo ? (
+        <p className="lp-novideo">
+          <PlayCircle size={15} aria-hidden="true" />
+          {lesson.body ? t('learn.video.soonWritten') : t('learn.video.soon')}
+        </p>
+      ) : null}
+      {empty ? (
+        <div className="pt-empty">
+          <p>{t('learn.overview.empty')}</p>
+        </div>
+      ) : null}
       {lesson.intro ? <p className="lov-intro">{lesson.intro}</p> : null}
       {lesson.objectives.length ? (
         <section className="lov-goals">
@@ -123,16 +117,47 @@ function Overview({ lesson }) {
           <LessonText text={lesson.body} />
         </section>
       ) : null}
-      {lesson.takeaways.length ? (
-        <section className="lov-take">
-          <h2>{t('learn.overview.takeaways')}</h2>
-          <ul>
-            {lesson.takeaways.map((takeaway) => (
-              <li key={takeaway}>
-                <Check size={15} strokeWidth={2.5} aria-hidden="true" />
-                {takeaway}
-              </li>
-            ))}
+    </div>
+  )
+}
+
+/** Practice: the exercise (on its own page) and the worksheet. */
+function PracticeStep({ course, lesson, exerciseEmpty }) {
+  const { getExercise } = useProgress()
+  const { t, date } = useT()
+  const saved = lesson.exercise ? getExercise(course.slug, lesson.exercise.id) : null
+  return (
+    <div className="lov">
+      {lesson.exercise ? (
+        exerciseEmpty && !saved ? (
+          <ComingSoon kicker={t('learn.exTab.kicker')} title={lesson.exercise.title || t('learn.soon.exTitle')} text={t('learn.soon.exText')} />
+        ) : (
+          <div className="lcard">
+            <span className="pt-k">{t('learn.exTab.kicker')}</span>
+            <h2>{lesson.exercise.title}</h2>
+            <p>{saved ? t('learn.exTab.submitted', { date: date(saved.submittedAt, 'long') }) : t('learn.exTab.intro')}</p>
+            <Link to={`/courses/${course.slug}/lessons/${lesson.id}/exercise`} className="btn btn--ghost">
+              {saved ? t('learn.exTab.review') : t('learn.exTab.start')}
+              <span className="arw">&rarr;</span>
+            </Link>
+          </div>
+        )
+      ) : null}
+      {lesson.resource ? (
+        <section className="lp-worksheet" aria-labelledby="lp-worksheet-h">
+          <h2 id="lp-worksheet-h">{t('learn.lesson.includeWorksheet')}</h2>
+          {lesson.resource.file ? null : <p className="lp-panel-empty">{t('learn.soon.resText')}</p>}
+          <ul className="lres">
+            <li>
+              <span className="lres-ic" aria-hidden="true">
+                <FileText size={18} />
+              </span>
+              <span className="lres-text">
+                <strong>{lesson.resource.title}</strong>
+                <span>{lesson.resource.type}</span>
+              </span>
+              <ResourceLink resource={lesson.resource} className="btn btn--ghost" noteClassName="res-note" />
+            </li>
           </ul>
         </section>
       ) : null}
@@ -140,64 +165,24 @@ function Overview({ lesson }) {
   )
 }
 
-function ExerciseTab({ course, lesson, empty, onward }) {
-  const { getExercise } = useProgress()
-  const { t, date } = useT()
-  const saved = getExercise(course.slug, lesson.exercise.id)
-  if (empty && !saved) {
-    return (
-      <ComingSoon
-        kicker={t('learn.exTab.kicker')}
-        title={lesson.exercise.title || t('learn.soon.exTitle')}
-        text={t('learn.soon.exText')}
-        action={onward}
-      />
-    )
-  }
-  return (
-    <div className="lcard">
-      <span className="pt-k">{t('learn.exTab.kicker')}</span>
-      <h2>{lesson.exercise.title}</h2>
-      <p>
-        {saved
-          ? t('learn.exTab.submitted', { date: date(saved.submittedAt, 'long') })
-          : t('learn.exTab.intro')}
-      </p>
-      <Link to={`/courses/${course.slug}/lessons/${lesson.id}/exercise`} className="btn btn--ghost">
-        {saved ? t('learn.exTab.review') : t('learn.exTab.start')}
-        <span className="arw">&rarr;</span>
-      </Link>
-    </div>
-  )
-}
-
-function ResourcesTab({ resources, onward }) {
+/** Apply: the key takeaways, to use straight away. */
+function ApplyStep({ lesson }) {
   const { t } = useT()
-  if (resources.every((resource) => !resource.file)) {
-    return (
-      <ComingSoon
-        kicker={t('learn.tab.resources')}
-        title={resources[0]?.title || t('learn.soon.resTitle')}
-        text={t('learn.soon.resText')}
-        action={onward}
-      />
-    )
-  }
   return (
-    <ul className="lres">
-      {resources.map((resource) => (
-        <li key={resource.id}>
-          <span className="lres-ic" aria-hidden="true">
-            <FileText size={18} />
-          </span>
-          <span className="lres-text">
-            <strong>{resource.title}</strong>
-            <span>{resource.type}</span>
-          </span>
-          <ResourceLink resource={resource} className="btn btn--ghost" noteClassName="res-note" />
-        </li>
-      ))}
-    </ul>
+    <div className="lov">
+      <section className="lov-take">
+        <h2>{t('learn.overview.takeaways')}</h2>
+        <p className="lp-apply-lead">{t('flow.apply.lead')}</p>
+        <ul>
+          {lesson.takeaways.map((takeaway) => (
+            <li key={takeaway}>
+              <Check size={15} strokeWidth={2.5} aria-hidden="true" />
+              {takeaway}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   )
 }
 
@@ -205,7 +190,6 @@ function ResourcesTab({ resources, onward }) {
 
 function LessonPage() {
   const { slug, lessonId } = useParams()
-  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const { user } = useAuth()
   const { t, lang } = useT()
@@ -219,22 +203,35 @@ function LessonPage() {
   // the exercise brief, only to know whether it is still being written
   const exerciseBrief = useExercise(content.status === 'ready' ? found?.exercise?.dbId : null)
   const { visitLesson, completeLesson, uncompleteLesson, isLessonComplete, getQuizScore, getExercise } = progress
-  const [celebrate, setCelebrate] = useState(false)
   // a visitor (signed out) in the free lesson: its end offers "Save your progress"
   const visitor = !user
-  const [saving, setSaving] = useState(false)
+  // finishing the lesson: the lesson-, module- or course-complete screen (or Save your progress)
+  const lessonEnd = useLessonEnd(course, found)
+  // notes and files: an old ?tab=notes or ?tab=resources link opens the panel
+  const [panel, setPanel] = useState(() => stepFromTab(params.get('tab')).panel)
+  const [panelTab, setPanelTab] = useState(() => stepFromTab(params.get('tab')).panel || 'notes')
+  const stepTop = useRef(null)
 
   const opened = content.status === 'ready'
+  const steps = lesson ? lessonSteps(lesson) : ['watch']
+  const asked = params.get('step') || stepFromTab(params.get('tab')).step
+  const active = nearestStep(steps, asked)
+
   const courseSlug = course?.slug
   const key = lesson?.id
   const dbId = lesson?.dbId
 
-  // the resume point and the "most opened lessons" count, once per opened lesson
+  // the "most opened lessons" count, once per opened lesson
+  useEffect(() => {
+    if (!opened || !dbId) return
+    recordLessonView(dbId, Boolean(user))
+  }, [opened, dbId, user])
+
+  // the resume point: this lesson AND the step the student is on (part 9)
   useEffect(() => {
     if (!opened || !courseSlug || !key) return
-    visitLesson(courseSlug, key)
-    recordLessonView(dbId, Boolean(user))
-  }, [opened, courseSlug, key, dbId, visitLesson, user])
+    visitLesson(courseSlug, key, active)
+  }, [opened, courseSlug, key, active, visitLesson])
 
   if (!course || !lesson) {
     return (
@@ -247,27 +244,9 @@ function LessonPage() {
     )
   }
 
-  // Every part this lesson has gets its tab, written or not (My notes always).
   const parts = lessonParts(lesson)
   const exerciseEmpty = exerciseIsEmpty(exerciseBrief)
-  const tabs = []
-  if (opened) {
-    tabs.push({ id: 'overview', label: t('learn.tab.overview') })
-    if (parts.check) {
-      tabs.push({ id: 'check', label: t('learn.tab.check'), done: Boolean(getQuizScore(course.slug, lesson.quiz.id)?.passed) })
-    }
-    if (parts.exercise) {
-      tabs.push({ id: 'exercise', label: t('learn.tab.exercise'), done: Boolean(getExercise(course.slug, lesson.exercise.id)) })
-    }
-    if (parts.resource) tabs.push({ id: 'resources', label: t('learn.tab.resources') })
-    tabs.push({ id: 'notes', label: t('learn.tab.notes') })
-  }
-
-  const asked = params.get('tab')
-  const active = tabs.some((tab) => tab.id === asked) ? asked : 'overview'
-  const setTab = (id) => setParams(id === 'overview' ? {} : { tab: id }, { replace: true })
-
-  const { previous, next, index, total } = getLessonNeighbours(course, lesson.id)
+  const { previous, index, total } = getLessonNeighbours(course, lesson.id)
   const complete = isLessonComplete(course.slug, lesson.id)
   const locked = content.status === 'locked'
   const moduleIndex = course.modules.findIndex((m) => m.id === lesson.moduleId)
@@ -279,41 +258,35 @@ function LessonPage() {
   if (parts.exercise) includes.push(t('learn.lesson.includeExercise'))
   if (parts.resource) includes.push(t('learn.lesson.includeWorksheet'))
 
-  // The one way forward. In the Knowledge check tab it goes past the check.
-  const inCheck = active === 'check'
-  // A check or exercise still being written is passed by (it shows "Coming soon").
-  const step = lessonForward(course, lesson, progress, { skipCheck: inCheck, exerciseEmpty })
-  const afterCheck = lessonForward(course, lesson, progress, { skipCheck: true, exerciseEmpty })
-  // from inside the exercise tab, "on" means past the exercise
-  const afterExercise = lessonForward(course, lesson, progress, { skipCheck: true, exerciseEmpty: true })
+  // which steps are behind the student
+  const done = {
+    watch: complete || steps.indexOf(active) > 0,
+    practice: Boolean((lesson.exercise && getExercise(course.slug, lesson.exercise.id)) || (complete && !lesson.exercise)),
+    check: Boolean(lesson.quiz && getQuizScore(course.slug, lesson.quiz.id)),
+    apply: complete,
+  }
 
-  // the button's words: a visitor's way out of the free lesson is "Save your progress"
-  const label = (target) => (visitor && leavesFreeLesson(target) ? t('visitor.save.next') : stepLabel(target, t))
+  const at = steps.indexOf(active)
+  const nextStep = steps[at + 1] || null
+  const prevStep = at > 0 ? steps[at - 1] : null
+  // what finishing the lesson leads to (this lesson counted as done)
+  const end = lessonEnding(course, lesson.id, progress)
+  const stepName = (step) => t(`site.home.step.${step}`)
+  const forwardLabel = nextStep ? t('learn.go.next', { step: stepName(nextStep) }) : lessonEnd.label
 
-  const go = (target) => {
-    // the lesson counts as done once the student moves on from it
-    if (opened && !complete) completeLesson(course.slug, lesson.id)
-    if (visitor && leavesFreeLesson(target)) {
-      setSaving(true)
-      return
-    }
-    if (target.kind === 'check') {
-      setTab('check')
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      window.requestAnimationFrame(() =>
-        document.getElementById('lesson-tabs')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-      )
-      return
-    }
-    if (target.kind === 'certificate' && target.earned) {
-      navigate(target.to)
-      return
-    }
-    if (target.kind === 'certificate' || target.kind === 'done') {
-      setCelebrate(true)
-      return
-    }
-    navigate(target.to)
+  const setStep = (step) => {
+    setParams(step === 'watch' ? {} : { step }, { replace: false })
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    window.requestAnimationFrame(() => stepTop.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }))
+  }
+
+  const forward = () => (nextStep ? setStep(nextStep) : lessonEnd.finish())
+  // in the Knowledge check, the check's own buttons lead; the footer one stays quiet
+  const checkLeads = active === 'check' && parts.checkReady
+
+  const openPanel = (tab) => {
+    setPanelTab(tab)
+    setPanel(tab)
   }
 
   return (
@@ -321,7 +294,7 @@ function LessonPage() {
       <LearnBar course={course} />
       <div className="lp">
         <main className="lp-main" id="lesson-main">
-          {noVideo ? null : (
+          {opened ? null : (
             <VideoStage key={lesson.id} lesson={lesson} locked={locked} loading={content.status === 'loading'} />
           )}
 
@@ -340,19 +313,13 @@ function LessonPage() {
                   </button>
                 </span>
               ) : opened ? (
-                // marking done without moving on (the forward button also marks it)
+                // marking done without going through every step (Finish also marks it)
                 <button type="button" className="link-btn lf-mark" onClick={() => completeLesson(course.slug, lesson.id)}>
                   {t('learn.lesson.markComplete')}
                 </button>
               ) : null}
             </p>
             {visitor && opened ? <p className="vz-free">{t('visitor.lesson.free')}</p> : null}
-            {noVideo ? (
-              <p className="lp-novideo">
-                <PlayCircle size={15} aria-hidden="true" />
-                {lesson.body ? t('learn.video.soonWritten') : t('learn.video.soon')}
-              </p>
-            ) : null}
           </div>
 
           {progress.status === 'error' ? (
@@ -367,53 +334,46 @@ function LessonPage() {
 
           {opened ? (
             <>
-              <div id="lesson-tabs" className="lf-anchor">
-                <Tabs tabs={tabs} active={active} onChange={setTab} />
+              <div className="lsteps-row lf-anchor" ref={stepTop}>
+                <StepBar steps={steps} active={active} done={done} onChange={setStep} />
+                <button type="button" className="lp-panel-open" onClick={() => openPanel(panelTab)} aria-haspopup="dialog">
+                  <NotebookPen size={16} aria-hidden="true" />
+                  <span>{t('flow.panel.open')}</span>
+                </button>
               </div>
-              <div
-                className="lpanel"
-                role="tabpanel"
-                id={`panel-${active}`}
-                aria-labelledby={`tab-${active}`}
-                tabIndex={0}
-                key={active}
-              >
-                {active === 'overview' ? <Overview lesson={lesson} /> : null}
-                {active === 'notes' ? <NotesPanel course={course} lesson={lesson} userId={user?.id} /> : null}
+              <div className="lpanel lstep" key={active}>
+                <p className="lstep-k">
+                  {t('flow.steps.of', { n: at + 1, total: steps.length })} · {stepName(active)}
+                </p>
+                {active === 'watch' ? <WatchStep lesson={lesson} noVideo={noVideo} /> : null}
+                {active === 'practice' ? <PracticeStep course={course} lesson={lesson} exerciseEmpty={exerciseEmpty} /> : null}
                 {active === 'check' && !parts.checkReady ? (
-                  <ComingSoon
-                    kicker={t('learn.tab.check')}
-                    title={t('learn.soon.checkTitle')}
-                    text={t('learn.soon.checkText')}
-                    action={{ label: label(afterCheck), onClick: () => go(afterCheck) }}
-                  />
+                  <ComingSoon kicker={t('learn.tab.check')} title={t('learn.soon.checkTitle')} text={t('learn.soon.checkText')} />
                 ) : null}
                 {active === 'check' && parts.checkReady ? (
                   <KnowledgeCheck
                     key={lesson.quiz.dbId}
                     course={course}
                     quiz={lesson.quiz}
-                    continueLabel={label(afterCheck)}
-                    onContinue={() => go(afterCheck)}
+                    continueLabel={forwardLabel}
+                    onContinue={forward}
                   />
                 ) : null}
-                {active === 'exercise' ? (
-                  <ExerciseTab
-                    course={course}
-                    lesson={lesson}
-                    empty={exerciseEmpty}
-                    onward={{ label: label(afterExercise), onClick: () => go(afterExercise) }}
-                  />
-                ) : null}
-                {active === 'resources' ? (
-                  <ResourcesTab resources={[lesson.resource]} onward={{ label: label(step), onClick: () => go(step) }} />
-                ) : null}
+                {active === 'apply' ? <ApplyStep lesson={lesson} /> : null}
               </div>
             </>
           ) : null}
 
           <nav className="lp-foot" aria-label={t('learn.lesson.nav')}>
-            {previous ? (
+            {opened && prevStep ? (
+              <button type="button" className="btn btn--ghost lp-prev" onClick={() => setStep(prevStep)}>
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>
+                  <small>{t('common.back')}</small>
+                  {stepName(prevStep)}
+                </span>
+              </button>
+            ) : previous ? (
               <Link to={`/courses/${course.slug}/lessons/${previous.id}`} className="btn btn--ghost lp-prev">
                 <ArrowLeft size={16} aria-hidden="true" />
                 <span>
@@ -422,12 +382,17 @@ function LessonPage() {
                 </span>
               </Link>
             ) : (
-              <span />
+              <Link to={`/courses/${course.slug}`} className="btn btn--ghost lp-prev">
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>
+                  <small>{t('common.back')}</small>
+                  {t('flow.end.map')}
+                </span>
+              </Link>
             )}
             {opened ? (
-              // in the Knowledge check the check's own buttons lead; this one stays quiet
-              <button type="button" className={`btn ${inCheck && parts.checkReady ? 'btn--ghost' : 'btn--solid'} lf-next`} onClick={() => go(step)}>
-                <span>{label(step)}</span>
+              <button type="button" className={`btn ${checkLeads ? 'btn--ghost' : 'btn--solid'} lf-next`} onClick={forward}>
+                <span>{forwardLabel}</span>
                 <span className="arw" aria-hidden="true">&rarr;</span>
               </button>
             ) : content.status === 'loading' ? (
@@ -435,19 +400,15 @@ function LessonPage() {
                 {t('common.loading')}
               </button>
             ) : (
-              // locked or not loaded: the screen above has the main button; these stay quiet
+              // locked or not loaded: the screen above has the main button; this one stays quiet
               <span className="lf-foot-quiet">
-                {next ? (
-                  <Link to={`/courses/${course.slug}/lessons/${next.id}`} className="btn btn--ghost lf-next">
-                    <span>{t('learn.go.next', { step: next.title })}</span>
-                    <span className="arw" aria-hidden="true">&rarr;</span>
-                  </Link>
-                ) : (
-                  <Link to={`/courses/${course.slug}`} className="btn btn--ghost lf-next">
-                    <span>{t('learn.lesson.outline')}</span>
-                    <span className="arw" aria-hidden="true">&rarr;</span>
-                  </Link>
-                )}
+                <Link
+                  to={end.after.kind === 'lesson' ? end.after.to : `/courses/${course.slug}`}
+                  className="btn btn--ghost lf-next"
+                >
+                  <span>{end.after.kind === 'lesson' ? stepLabel(end.after, t) : t('learn.lesson.outline')}</span>
+                  <span className="arw" aria-hidden="true">&rarr;</span>
+                </Link>
               </span>
             )}
           </nav>
@@ -455,8 +416,18 @@ function LessonPage() {
 
         <CourseContent course={course} currentLessonId={lesson.id} />
       </div>
-      {celebrate ? <Celebration course={course} onClose={() => setCelebrate(false)} /> : null}
-      {saving ? <SaveProgress course={course} onClose={() => setSaving(false)} /> : null}
+      {opened ? (
+        <LessonPanel
+          open={Boolean(panel)}
+          tab={panelTab}
+          onTab={setPanelTab}
+          onClose={() => setPanel(null)}
+          course={course}
+          lesson={lesson}
+          userId={user?.id}
+        />
+      ) : null}
+      {lessonEnd.screens}
     </>
   )
 }

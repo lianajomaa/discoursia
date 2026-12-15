@@ -10,10 +10,9 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check } from 'lucide-react'
 import { getLesson } from '../lib/courseHelpers'
-import { errorKey, useExercise, useExerciseSolution } from '../lib/learning'
-import { exerciseIsEmpty, leavesFreeLesson, stepAfterLesson, stepLabel } from '../lib/lessonTools'
-import { useAuth } from '../context/AuthContext'
-import SaveProgress from '../components/learn/SaveProgress'
+import { errorKey, useExercise, useExerciseSolution, useLessonContent } from '../lib/learning'
+import { exerciseIsEmpty, lessonSteps, lessonUrl } from '../lib/lessonTools'
+import { useLessonEnd } from '../lib/useLessonEnd'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import LockedCourse from '../components/academy/LockedCourse'
@@ -21,7 +20,6 @@ import LearnBar from '../components/learn/LearnBar'
 import CourseContent from '../components/learn/CourseContent'
 import NotFoundPanel from '../components/learn/NotFoundPanel'
 import LoadError from '../components/learn/LoadError'
-import Celebration from '../components/learn/Celebration'
 import LessonText from '../components/learn/LessonText'
 import ComingSoon from '../components/learn/ComingSoon'
 import { useT } from '../i18n/index.jsx'
@@ -35,8 +33,7 @@ function ExercisePage() {
   const lesson = course ? getLesson(course, lessonId) : null
   const outline = lesson?.exercise || null
 
-  const progress = useProgress()
-  const { saveExercise, getExercise, completeLesson } = progress
+  const { saveExercise, getExercise } = useProgress()
   const brief = useExercise(outline?.dbId)
   const saved = outline && course ? getExercise(course.slug, outline.id) : null
   const solution = useExerciseSolution(outline?.dbId, saved?.submittedAt)
@@ -46,10 +43,9 @@ function ExercisePage() {
   const submitted = Boolean(saved)
   const [busy, setBusy] = useState(false)
   const [saveError, setSaveError] = useState('')
-  const [celebrate, setCelebrate] = useState(false)
-  // a visitor (signed out) in the free lesson: moving on offers "Save your progress"
-  const { user } = useAuth()
-  const [saving, setSaving] = useState(false)
+  // the lesson's steps (part 9): after Practice comes Check or Apply, else the end of the lesson
+  const content = useLessonContent(lesson?.dbId)
+  const lessonEnd = useLessonEnd(course, lesson)
 
   if (!course || !lesson || !outline) {
     return (
@@ -62,9 +58,11 @@ function ExercisePage() {
     )
   }
 
-  const lessonPath = `/courses/${course.slug}/lessons/${lesson.id}`
-  // the one way forward after this exercise
-  const step = stepAfterLesson(course, lesson.id, progress)
+  // back to the lesson's Practice step, where this exercise lives
+  const lessonPath = lessonUrl(course, lesson, 'practice')
+  // the one way forward after this exercise: the lesson's next step, or finishing the lesson
+  const steps = lessonSteps(content.data ? { ...lesson, ...content.data } : lesson)
+  const afterPractice = steps[steps.indexOf('practice') + 1] || null
   // the exercise exists but its brief is still being written: "Coming soon", and on
   const comingSoon = exerciseIsEmpty(brief) && !submitted
   const dirty = draft !== null && draft.trim() !== (saved?.response || '')
@@ -83,17 +81,13 @@ function ExercisePage() {
     setDraft(null)
   }
 
-  const visitorEnd = !user && leavesFreeLesson(step)
   const continueOn = () => {
-    completeLesson(course.slug, lesson.id)
-    if (visitorEnd) {
-      setSaving(true)
-      return
-    }
-    if (step.kind === 'certificate' && !step.earned) setCelebrate(true)
-    else if (step.kind === 'done') setCelebrate(true)
-    else navigate(step.to)
+    if (afterPractice) navigate(lessonUrl(course, lesson, afterPractice))
+    else lessonEnd.finish()
   }
+  const continueLabel = afterPractice
+    ? t('learn.go.next', { step: t(`site.home.step.${afterPractice}`) })
+    : lessonEnd.label
 
   const modelAnswer = solution.data?.modelAnswer || ''
   const considerations = solution.data?.keyConsiderations || []
@@ -226,7 +220,7 @@ function ExercisePage() {
             {brief.status === 'ready' ? (
               // before the response is in, moving on is possible but quiet: Submit leads
               <button type="button" className={`btn ${submitted || comingSoon ? 'btn--solid' : 'btn--ghost'} lf-next`} onClick={continueOn}>
-                <span>{visitorEnd ? t('visitor.save.next') : stepLabel(step, t)}</span>
+                <span>{continueLabel}</span>
                 <span className="arw" aria-hidden="true">&rarr;</span>
               </button>
             ) : null}
@@ -234,8 +228,7 @@ function ExercisePage() {
         </main>
         <CourseContent course={course} currentLessonId={lesson.id} />
       </div>
-      {celebrate ? <Celebration course={course} onClose={() => setCelebrate(false)} /> : null}
-      {saving ? <SaveProgress course={course} onClose={() => setSaving(false)} /> : null}
+      {lessonEnd.screens}
     </>
   )
 }

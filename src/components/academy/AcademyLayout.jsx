@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { ChevronDown } from 'lucide-react'
+import { BookOpen, ChevronDown, GraduationCap, Home, LifeBuoy } from 'lucide-react'
 
 import { useAuth } from '../../context/AuthContext'
 import { useProgress } from '../../context/ProgressContext'
@@ -89,12 +89,48 @@ function NavDrop({ link }) {
   )
 }
 
-// Signed in: a short header (Home first). The other pages live in the footer.
+// Signed in (part 9): Home, Courses, My learning, Help. The other pages
+// live in the footer; on phones the same four sit in a bottom bar.
 const memberLinks = [
-  { nameKey: 'site.nav.home', path: '/', end: true },
-  { nameKey: 'site.nav.courses', path: '/courses' },
-  { nameKey: 'site.nav.myLearning', path: '/dashboard' },
+  { nameKey: 'site.nav.home', path: '/', end: true, icon: Home },
+  { nameKey: 'site.nav.courses', path: '/courses', icon: BookOpen },
+  { nameKey: 'site.nav.myLearning', path: '/dashboard', icon: GraduationCap },
+  { nameKey: 'flow.nav.help', path: '/help', icon: LifeBuoy },
 ]
+
+// the account menu's items, repeated in the phone menu
+const accountLinks = [
+  { nameKey: 'site.nav.account', path: '/account' },
+  { nameKey: 'flow.nav.myPlan', path: '/account#plan' },
+  { nameKey: 'flow.nav.certificates', path: '/account#certificates' },
+]
+
+/**
+ * PHONE BAR (part 9) — Home, Courses, My learning, Help at the bottom of
+ * the screen on phones, for signed-in students. It sets --phone-bar-h on
+ * the root (CSS, src/styles/flow.css) so the page leaves room for it and
+ * the "Add to your home screen" hint sits above it. Lessons, exercises and
+ * the final assessment use their own layout (LearnLayout) with the slim
+ * bar's way back and their own Back / Next buttons, so it is not shown there.
+ */
+function PhoneBar() {
+  const { t } = useT()
+  return (
+    <nav className="phbar" aria-label={t('flow.nav.phone')}>
+      {memberLinks.map((link) => (
+        <NavLink
+          key={link.path}
+          to={link.path}
+          end={link.end}
+          className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+        >
+          <link.icon size={20} aria-hidden="true" />
+          <span>{t(link.nameKey)}</span>
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
 
 // The footer carries every page, for everyone.
 const footerColumns = [
@@ -254,10 +290,12 @@ function SiteLayout() {
                       <span className="chev">&rarr;</span>
                     </Link>
                   ))}
-                  <Link className="m-link" to="/account">
-                    {t('site.nav.account')}
-                    <span className="chev">&rarr;</span>
-                  </Link>
+                  {accountLinks.map((link) => (
+                    <Link key={link.path} className="m-link m-sub" to={link.path}>
+                      {t(link.nameKey)}
+                      <span className="chev">&rarr;</span>
+                    </Link>
+                  ))}
                   <button type="button" className="m-link" onClick={onMobileSignOut}>
                     {t('site.nav.signOut')}
                   </button>
@@ -302,6 +340,8 @@ function SiteLayout() {
       <main>
         <Outlet />
       </main>
+
+      {user ? <PhoneBar /> : null}
 
       {syncError ? (
         <div className="toast" role="alert">

@@ -174,7 +174,18 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   study_days. "Meet your instructor" (Instructor.jsx) is edited in Site
   settings (setting "instructor"); the course page has a visitor order
   (CourseVisitor.jsx: included, certificate preview, questions and answers).
-- Styles for parts 5, 6 and 8 live in src/styles/*.css, imported at the top
+- After sign-in (upgrade part 9): signed-in header = Home, Courses, My
+  learning, Help (/help = Help.jsx; part 10 adds messages) + account menu
+  (Account, My plan = /account#plan, Certificates = /account#certificates);
+  phones get a bottom bar (.phbar in AcademyLayout, sets --phone-bar-h; not
+  on LearnLayout pages, which have their own back and Next). A lesson is a
+  step sequence watch | practice | check | apply (?step=, old ?tab= mapped by
+  stepFromTab) with Notes and files in LessonPanel; the step is saved in
+  enrollments.last_step (update 010) and Continue reopens it (lessonUrl,
+  resumeTarget in lessonTools). Finishing a lesson goes through useLessonEnd
+  (lesson / module / course screens in Celebration.jsx). Course page for
+  students = CourseMap.jsx; NextCourse.jsx suggests the next course.
+- Styles for parts 5, 6, 8 and 9 live in src/styles/*.css, imported at the top
   of src/index.css.
 - Pending updates: node scripts/build-pending.mjs writes
   supabase/updates/run-all-pending.sql (edit its PENDING list once run).

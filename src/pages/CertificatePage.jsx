@@ -15,6 +15,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import NextCourse from '../components/academy/NextCourse'
 import { Award, Download, Share2 } from 'lucide-react'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
@@ -247,6 +248,8 @@ function CertificatePage() {
                 </Link>
               </div>
               <p className="cert-note">{t('portal.cert.note')}</p>
+              {/* every ending leads somewhere: the next course (part 9) */}
+              <NextCourse exceptSlug={course.slug} />
             </>
           ) : (
             <div className="cert-actions is-center">

@@ -109,6 +109,126 @@ export function lessonForward(course, lesson, progress, { skipCheck = false, exe
   return stepAfterLesson(course, lesson.id, progress)
 }
 
+/* ---------------------------------------------------------------------------
+ * THE GUIDED LESSON (part 9)
+ * A lesson is a sequence of steps named like the home page strip:
+ *   watch (video and/or written lesson) · practice (exercise or worksheet)
+ *   · check (knowledge check) · apply (key takeaways)
+ * A step the lesson does not have is skipped. The step a student is on is
+ * kept in enrollments.last_step, so Continue reopens it on any device.
+ * ------------------------------------------------------------------------- */
+
+export const LESSON_STEPS = ['watch', 'practice', 'check', 'apply']
+
+/** The steps this lesson has, in order (Watch always). */
+export function lessonSteps(lesson) {
+  const parts = lessonParts(lesson)
+  const steps = ['watch']
+  if (parts.exercise || parts.resource) steps.push('practice')
+  if (parts.check) steps.push('check')
+  if (lesson?.takeaways?.length) steps.push('apply')
+  return steps
+}
+
+/**
+ * The step to open for an asked step: itself when the lesson has it, else
+ * the nearest step before it (a saved "apply" in a lesson whose takeaways
+ * were removed opens its last step), else Watch.
+ */
+export function nearestStep(steps, asked) {
+  if (steps.includes(asked)) return asked
+  const at = LESSON_STEPS.indexOf(asked)
+  if (at < 0) return 'watch'
+  return [...steps].reverse().find((step) => LESSON_STEPS.indexOf(step) <= at) || 'watch'
+}
+
+/**
+ * Old lesson links used tabs (?tab=overview|check|exercise|resources|notes).
+ * Each maps to a step; notes and files now open in the side panel.
+ */
+export function stepFromTab(tab) {
+  return (
+    {
+      overview: { step: 'watch', panel: null },
+      check: { step: 'check', panel: null },
+      exercise: { step: 'practice', panel: null },
+      resources: { step: null, panel: 'files' },
+      notes: { step: null, panel: 'notes' },
+    }[tab] || { step: null, panel: null }
+  )
+}
+
+/** The address of a lesson, opened on a given step (Watch needs no parameter). */
+export function lessonUrl(course, lesson, step = null) {
+  const base = `/courses/${course.slug}/lessons/${lesson.id}`
+  return step && step !== 'watch' && LESSON_STEPS.includes(step) ? `${base}?step=${step}` : base
+}
+
+/** A saved step, if this lesson can open on it (Apply depends on loaded takeaways, so it is allowed). */
+export function resumeStepFor(lesson, step) {
+  return step && lessonSteps(lesson).concat('apply').includes(step) ? step : null
+}
+
+/**
+ * Where "Continue" goes in a course: the lesson left and its exact step
+ * while it is not finished, else the next open lesson, else the final
+ * assessment or the certificate. { kind, to, lesson?, step? } or null.
+ */
+export function resumeTarget(course, progress) {
+  const lessons = getLessons(course)
+  const p = progress.getCourseProgress(course)
+  const done = (l) => progress.isLessonComplete(course.slug, l.id)
+  const last = p.resumeLesson
+  if (last && !done(last)) {
+    const step = resumeStepFor(last, p.resumeStep)
+    return { kind: 'lesson', lesson: last, step, to: lessonUrl(course, last, step) }
+  }
+  const lastIndex = last ? lessons.findIndex((l) => l.id === last.id) : -1
+  const open = lessons.slice(lastIndex + 1).find((l) => !done(l)) || lessons.find((l) => !done(l))
+  if (open) return { kind: 'lesson', lesson: open, step: null, to: lessonUrl(course, open) }
+  const final = course.finalAssessment && questionCount(course.finalAssessment) > 0
+  if (final && !progress.getAssessment(course.slug)?.passed) return { kind: 'final', to: `/courses/${course.slug}/assessment` }
+  if (course.hasCertificate) return { kind: 'certificate', to: `/certificate/${course.slug}` }
+  return null
+}
+
+/**
+ * What finishing a lesson leads to, counting this lesson as done:
+ * { screen: 'lesson' | 'module' | 'course', after, module }.
+ * 'module' when this lesson completes its module; 'course' at the end.
+ */
+export function lessonEnding(course, lessonId, progress) {
+  const after = stepAfterLesson(course, lessonId, progress)
+  const module = course.modules.find((m) => m.lessons.some((l) => l.id === lessonId)) || null
+  const moduleDone = Boolean(
+    module && module.lessons.every((l) => l.id === lessonId || progress.isLessonComplete(course.slug, l.id))
+  )
+  const screen = after.kind === 'certificate' || after.kind === 'done' ? 'course' : moduleDone ? 'module' : 'lesson'
+  return { screen, after, module }
+}
+
+/**
+ * A course to suggest next: one the student has not started, matching
+ * their goal and track when possible. null when every course is started.
+ */
+export function suggestCourse(courses, progress, profile, exceptSlug = null) {
+  const open = (courses || []).filter(
+    (c) =>
+      c.slug !== exceptSlug &&
+      !progress.isEnrolled(c.slug) &&
+      !progress.getCertificate(c.slug) &&
+      progress.getCourseProgress(c).completed === 0
+  )
+  if (!open.length) return null
+  const role = profile?.track === 'professional' ? 'professional' : 'student'
+  const goal = profile?.study_goal || null
+  const pick = goal === 'research' ? 'academic-research-writing' : goal === 'ai' ? 'prompt-engineering' : null
+  const audience = role === 'professional' ? 'professionals' : 'students'
+  return (
+    (pick && open.find((c) => c.slug === pick)) || open.find((c) => c.audience === audience) || open[0]
+  )
+}
+
 /**
  * True when a step leaves the lesson for another lesson or the end of the
  * course. For a visitor (part 8) that is the end of the free lesson, where

@@ -29,7 +29,7 @@ import {
 } from 'lucide-react'
 import { getCourseStats, getLessons, getPreviewLesson, questionCount } from '../lib/courseHelpers'
 import { isNetworkError } from '../lib/learning'
-import { finalParts, lessonParts } from '../lib/lessonTools'
+import { finalParts, lessonParts, lessonUrl as stepUrl, resumeStepFor } from '../lib/lessonTools'
 import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
@@ -37,6 +37,7 @@ import ResourceLink from '../components/academy/ResourceLink'
 import HowItWorks from '../components/academy/HowItWorks'
 import Instructor from '../components/academy/Instructor'
 import { CourseFaq, CourseIncluded } from '../components/academy/CourseVisitor'
+import CourseMap from '../components/academy/CourseMap'
 import { useT } from '../i18n/index.jsx'
 
 /* Small labels for what a lesson contains: every part it has, written yet or not. */
@@ -161,7 +162,16 @@ function mainAction({ course, user, progressApi, progress, t }) {
     const resume = progress.resumeLesson && !isLessonComplete(course.slug, progress.resumeLesson.id) ? progress.resumeLesson : null
     const lesson = resume || progress.nextLesson
     if (lesson) {
-      return { kind: 'continue', label: t('journey.cta.continue'), to: lessonUrl(lesson), hint: t('learn.go.next', { step: lesson.title }) }
+      // the exact step left in that lesson (part 9)
+      const step = resume ? resumeStepFor(resume, progress.resumeStep) : null
+      return {
+        kind: 'continue',
+        label: t('journey.cta.continue'),
+        to: stepUrl(course, lesson, step),
+        hint: step
+          ? t('flow.map.resume', { step: t(`site.home.step.${step}`), title: lesson.title })
+          : t('learn.go.next', { step: lesson.title }),
+      }
     }
     const final = course.finalAssessment && questionCount(course.finalAssessment) > 0
     if (final && !getAssessment(course.slug)?.passed) {
@@ -664,10 +674,26 @@ function CourseLanding() {
     )
   }
 
+  /* COURSE MAP (part 9): a signed-in student's path through the course, with every step and its state */
+  const mapSection = (
+    <section className="cm-band bg-slate-50 px-8 md:px-12" aria-labelledby="cm-h">
+      <div className="mx-auto max-w-5xl">
+        <h2 id="cm-h" className="font-serif text-3xl font-medium tracking-tight text-navy md:text-4xl">
+          {t('flow.map.h2')}
+        </h2>
+        <p className="mt-3 text-sm text-navy/70 md:text-base">
+          {t('site.count.modules', { count: stats.modules })} · {t('site.count.lessons', { count: stats.lessons })} · {course.duration}
+        </p>
+        <CourseMap course={course} />
+      </div>
+    </section>
+  )
+
+  // Signed in (part 9): the course map first, then every section as before
   return (
     <>
       {headerSection}
-      {structureSection}
+      {mapSection}
       {filesSection}
       {learnSection}
       {certificateSection}

@@ -41,7 +41,7 @@ export async function saveWeeklyGoal(userId, goal) {
 
 // The profile columns a student may change themselves (the database allows
 // exactly these; role and email are never sent from here).
-const OWN_FIELDS = ['full_name', 'track', 'weekly_goal', 'language']
+const OWN_FIELDS = ['full_name', 'track', 'weekly_goal', 'language', 'study_goal', 'study_days']
 
 /**
  * Saves the student's own details. If the language column does not exist

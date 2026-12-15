@@ -8,7 +8,7 @@ import { Navigate, useParams } from 'react-router-dom'
 
 function QuizPage() {
   const { slug, lessonId } = useParams()
-  return <Navigate to={`/courses/${slug}/lessons/${lessonId}?tab=check`} replace />
+  return <Navigate to={`/courses/${slug}/lessons/${lessonId}?step=check`} replace />
 }
 
 export default QuizPage

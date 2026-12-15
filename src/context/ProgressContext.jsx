@@ -34,7 +34,7 @@ import {
 const ProgressContext = createContext(null)
 
 const EMPTY = {
-  enrollments: new Map(), // course id   -> { enrolledAt, lastLessonId, fullAccess, completedAt }
+  enrollments: new Map(), // course id   -> { enrolledAt, lastLessonId, lastStep, fullAccess, completedAt, updatedAt }
   lessons: new Map(), //     lesson id   -> completedAt
   attempts: new Map(), //    quiz id     -> best { score, total, percentage, passed, answeredAt }
   submissions: new Map(), // exercise id -> { response, submittedAt }
@@ -69,14 +69,26 @@ function isCurrent(subscription) {
   )
 }
 
+// enrollments.last_step arrives with update 010; until it is run the step
+// is simply not kept (the lesson is, as before).
+const ENROLLMENT_COLUMNS = 'course_id, enrolled_at, last_lesson_id, full_access, completed_at, updated_at'
+const isMissingStep = (error) => /last_step/i.test(String(error?.message || ''))
+
+async function loadEnrollments(userId) {
+  const withStep = await supabase
+    .from('enrollments')
+    .select(`${ENROLLMENT_COLUMNS}, last_step`)
+    .eq('user_id', userId)
+  if (!withStep.error || !isMissingStep(withStep.error)) return { ...withStep, stepColumn: !withStep.error }
+  const plain = await supabase.from('enrollments').select(ENROLLMENT_COLUMNS).eq('user_id', userId)
+  return { ...plain, stepColumn: false }
+}
+
 async function loadProgress(userId) {
   // Always ask for this user's rows: an admin is allowed to read everyone's,
   // and their own portal must not fill up with other students' progress.
   const results = await Promise.all([
-    supabase
-      .from('enrollments')
-      .select('course_id, enrolled_at, last_lesson_id, full_access, completed_at')
-      .eq('user_id', userId),
+    loadEnrollments(userId),
     supabase.from('lesson_progress').select('lesson_id, completed_at').eq('user_id', userId),
     supabase
       .from('quiz_attempts')
@@ -104,14 +116,17 @@ async function loadProgress(userId) {
 
   const s = subs[0]
   return {
+    stepColumn: results[0].stepColumn,
     enrollments: new Map(
       enr.map((e) => [
         e.course_id,
         {
           enrolledAt: e.enrolled_at,
           lastLessonId: e.last_lesson_id,
+          lastStep: e.last_step || null,
           fullAccess: e.full_access,
           completedAt: e.completed_at,
+          updatedAt: e.updated_at || e.enrolled_at,
         },
       ])
     ),
@@ -254,9 +269,15 @@ export function ProgressProvider({ children }) {
 
   /* ---------------- enrolment and resume point ---------------- */
 
-  /** Make sure an enrolment exists, optionally moving the resume point. */
+  /**
+   * Make sure an enrolment exists, optionally moving the resume point: the
+   * lesson and (part 9) the step of it the student is on. A step of
+   * undefined keeps the saved step for the same lesson, and clears it when
+   * the lesson changes.
+   */
+  const stepColumn = useRef(true)
   const touchEnrollment = useCallback(
-    async (course, lessonDbId) => {
+    async (course, lessonDbId, step) => {
       if (!course) return
       if (!userId) {
         // a visitor: only the free lesson's resume point, in the browser
@@ -264,30 +285,40 @@ export function ProgressProvider({ children }) {
         return
       }
       const existing = data.enrollments.get(course.id)
-      if (existing && (!lessonDbId || existing.lastLessonId === lessonDbId)) return
+      const sameLesson = existing && (!lessonDbId || existing.lastLessonId === lessonDbId)
+      if (sameLesson && (step === undefined || existing.lastStep === step)) return
+      const nextStep = step !== undefined ? step : sameLesson ? existing?.lastStep || null : null
 
       const before = data.enrollments
+      const now = new Date().toISOString()
       update((d) => {
         const enrollments = new Map(d.enrollments)
         const current = enrollments.get(course.id)
         enrollments.set(course.id, {
-          enrolledAt: current?.enrolledAt || new Date().toISOString(),
+          enrolledAt: current?.enrolledAt || now,
           fullAccess: current?.fullAccess || false,
           completedAt: current?.completedAt || null,
           lastLessonId: lessonDbId || current?.lastLessonId || null,
+          lastStep: nextStep,
+          updatedAt: now,
         })
         return { enrollments }
       })
 
-      const result = existing
-        ? await supabase
-            .from('enrollments')
-            .update({ last_lesson_id: lessonDbId })
-            .eq('user_id', userId)
-            .eq('course_id', course.id)
-        : await supabase
-            .from('enrollments')
-            .insert({ user_id: userId, course_id: course.id, last_lesson_id: lessonDbId || null })
+      const write = (withStep) => {
+        const fields = { last_lesson_id: lessonDbId || existing?.lastLessonId || null }
+        if (withStep) fields.last_step = nextStep
+        return existing
+          ? supabase.from('enrollments').update(fields).eq('user_id', userId).eq('course_id', course.id)
+          : supabase.from('enrollments').insert({ user_id: userId, course_id: course.id, ...fields })
+      }
+      const withStep = stepColumn.current && data.stepColumn !== false
+      let result = await write(withStep)
+      if (result.error && withStep && isMissingStep(result.error)) {
+        // update 010 not run yet: keep the lesson, leave the step out
+        stepColumn.current = false
+        result = await write(false)
+      }
 
       // 23505 = already enrolled (another tab got there first): fine.
       if (result.error && result.error.code !== '23505') {
@@ -295,7 +326,7 @@ export function ProgressProvider({ children }) {
         fail(result.error)
       }
     },
-    [userId, data.enrollments, update, fail]
+    [userId, data.enrollments, data.stepColumn, update, fail]
   )
 
   const enroll = useCallback((slug) => touchEnrollment(getCourse(slug)), [touchEnrollment, getCourse])
@@ -308,10 +339,11 @@ export function ProgressProvider({ children }) {
     [getCourse, data.enrollments]
   )
 
+  /** The student opened a lesson (on a step: watch, practice, check or apply). */
   const visitLesson = useCallback(
-    (slug, key) => {
+    (slug, key, step) => {
       const { course, lesson } = findLesson(slug, key)
-      if (lesson) touchEnrollment(course, lesson.dbId)
+      if (lesson) touchEnrollment(course, lesson.dbId, step)
     },
     [findLesson, touchEnrollment]
   )
@@ -538,7 +570,7 @@ export function ProgressProvider({ children }) {
   const getCourseProgress = useCallback(
     (course) => {
       if (!course) {
-        return { percent: 0, completed: 0, total: 0, nextLesson: null, resumeLesson: null, isComplete: false }
+        return { percent: 0, completed: 0, total: 0, nextLesson: null, resumeLesson: null, resumeStep: null, lastActiveAt: null, isComplete: false }
       }
       const lessons = getLessons(course)
       const items = getCompletableItems(course)
@@ -552,10 +584,18 @@ export function ProgressProvider({ children }) {
       const total = items.length
       const percent = total > 0 ? Math.round((completed / total) * 100) : 0
       const nextLesson = lessons.find((l) => !data.lessons.has(l.dbId)) || null
-      const lastId = data.enrollments.get(course.id)?.lastLessonId
-      const resumeLesson = lessons.find((l) => l.dbId === lastId) || nextLesson || lessons[0] || null
+      const enrollment = data.enrollments.get(course.id)
+      const lastId = enrollment?.lastLessonId
+      const lastLesson = lessons.find((l) => l.dbId === lastId) || null
+      const resumeLesson = lastLesson || nextLesson || lessons[0] || null
+      // the step of the lesson left (part 9), only for that very lesson
+      const resumeStep = lastLesson ? enrollment?.lastStep || null : null
+      const lastActiveAt = enrollment?.updatedAt || enrollment?.enrolledAt || null
 
-      return { percent, completed, total, nextLesson, resumeLesson, isComplete: total > 0 && completed === total }
+      return {
+        percent, completed, total, nextLesson, resumeLesson, resumeStep, lastActiveAt,
+        isComplete: total > 0 && completed === total,
+      }
     },
     [data.attempts, data.lessons, data.enrollments]
   )
@@ -603,7 +643,9 @@ export function ProgressProvider({ children }) {
         enrollments.set(course.id, {
           enrolledAt: current?.enrolledAt || new Date().toISOString(),
           lastLessonId: current?.lastLessonId || null,
+          lastStep: current?.lastStep || null,
           completedAt: current?.completedAt || null,
+          updatedAt: new Date().toISOString(),
           fullAccess: true,
         })
         return { enrollments }

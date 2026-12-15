@@ -1,11 +1,17 @@
 /**
  * STUDENT PORTAL  —  /dashboard  ("My learning")
- * Design: docs/platform-upgrade.md, part 1.
+ * Design: docs/platform-upgrade.md, parts 1 and 9.
  *
- * 1 Navy banner (streak and weekly goal once there is activity)
- * 2 Continue learning: the first thing and the only solid button
- * 3 Four numbers   4 My courses + learning path   5 Achievements
- * 6 Certificates   (then a quiet link to Your details on /account)
+ * Order (part 9):
+ * 1 Navy banner: hello and one line
+ * 2 Today: today's goal, what is next and ONE Continue button that reopens
+ *   the exact step left (enrollments.last_step), the only solid button
+ * 3 This week: study plan (profiles.study_days until part 11), streak with
+ *   the week's days, weekly goal; the group milestone slot (part 12) shows
+ *   nothing until groups exist
+ * 4 My courses + learning path (and the plan strip)   5 A suggested next course
+ * 6 Achievements and certificates: four numbers, badges, certificates
+ *   (then a quiet link to Your details on /account)
  * A brand-new student sees the Getting started card FIRST (three steps, the
  * one solid button) in place of Continue learning; every other section
  * still follows, with its empty state. Name, track and language are on the
@@ -22,6 +28,7 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  CalendarDays,
   Check,
   CircleCheck,
   Clock,
@@ -35,6 +42,8 @@ import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import { getLessons, questionCount } from '../lib/courseHelpers'
 import { ACHIEVEMENTS, hasActivity, saveWeeklyGoal, splitMinutes, useLearningStats } from '../lib/portal'
+import { lessonUrl, resumeStepFor } from '../lib/lessonTools'
+import NextCourse from '../components/academy/NextCourse'
 import CountUp from '../components/academy/CountUp'
 import Reveal from '../components/academy/Reveal'
 import { ProgressBar, ProgressRing } from '../components/academy/Progress'
@@ -84,9 +93,12 @@ function useCourseStates() {
     let target
     if (lesson) {
       const moduleIndex = course.modules.findIndex((m) => m.lessons.some((l) => l.id === lesson.id))
+      // the exact step left in that lesson (part 9), only for the lesson left
+      const step = last && lesson.id === last.id ? resumeStepFor(lesson, progress.resumeStep) : null
       target = {
         kind: 'lesson',
-        to: `/courses/${course.slug}/lessons/${lesson.id}`,
+        step,
+        to: lessonUrl(course, lesson, step),
         title: lesson.title,
         place: t('portal.place', { m: moduleIndex + 1, l: lessons.findIndex((l) => l.id === lesson.id) + 1 }),
         minutes: lesson.durationMinutes,
@@ -244,7 +256,7 @@ function GoalCard({ stats, userId }) {
             value={goal ? (Math.min(doneThisWeek, goal) / goal) * 100 : 0}
             size={62}
             stroke={5}
-            tone="dark"
+            tone="light"
             label={t('portal.goal.ring', { done: doneThisWeek, count: goal })}
           >
             {stats.data ? `${doneThisWeek}/${goal}` : '–'}
@@ -271,13 +283,31 @@ function GoalCard({ stats, userId }) {
  * 2. Continue learning
  * ------------------------------------------------------------------ */
 
-function ContinueCard({ current, finishedAll }) {
+/** Today's goal (part 9, until part 11's study plans): one step a day. */
+function TodayGoal({ stats, target }) {
+  const { t } = useT()
+  const today = stats.data?.week?.find((day) => day.today)
+  const text = today?.active
+    ? t('flow.today.met')
+    : target?.step
+      ? t('flow.today.goalStep', { step: t(`site.home.step.${target.step}`) })
+      : t('flow.today.goal')
+  return (
+    <p className={`fl-today-goal${today?.active ? ' is-met' : ''}`}>
+      {today?.active ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <Flame size={14} aria-hidden="true" />}
+      <span>{text}</span>
+    </p>
+  )
+}
+
+function ContinueCard({ current, finishedAll, stats }) {
   const { t } = useT()
   if (!current) {
     return (
-      <Reveal className="pt-continue is-empty">
+      <Reveal className="pt-continue is-empty fl-today">
         <div className="pt-continue-main">
-          <span className="pt-k">{finishedAll ? t('portal.cont.caughtUp') : t('portal.cont.start')}</span>
+          <span className="pt-k">{t('flow.today.k')}</span>
+          <p className="fl-today-sub">{finishedAll ? t('portal.cont.caughtUp') : t('portal.cont.start')}</p>
           <h2>{finishedAll ? t('portal.cont.finishedTitle') : t('portal.cont.pickTitle')}</h2>
           <p className="pt-continue-meta">
             {finishedAll ? t('portal.cont.finishedText') : t('portal.cont.pickText')}
@@ -305,13 +335,16 @@ function ContinueCard({ current, finishedAll }) {
   }[target.kind]
 
   return (
-    <Reveal className="pt-continue">
+    <Reveal className="pt-continue fl-today">
       <div className="pt-continue-main">
-        <span className="pt-k">{t('portal.cont.k')}</span>
+        <span className="pt-k">{t('flow.today.k')}</span>
+        <TodayGoal stats={stats} target={target} />
+        <p className="fl-today-sub">{t('portal.cont.k')}</p>
         <h2>{target.title}</h2>
         <p className="pt-continue-meta">
           <strong>{course.title}</strong>
           <span>{target.place}</span>
+          {target.step ? <span>{t('flow.today.step', { step: t(`site.home.step.${target.step}`) })}</span> : null}
           {target.minutes ? <span>{t('common.minutes', { count: target.minutes })}</span> : null}
         </p>
         <div className="pt-continue-bar">
@@ -645,7 +678,7 @@ function Certificates({ certificates }) {
  * Getting started: a brand-new student's first screen
  * ------------------------------------------------------------------ */
 
-function GettingStarted({ current }) {
+function GettingStarted({ current, stats }) {
   const { t } = useT()
   // step 1 until a course is chosen; then step 2, the first lesson
   const here = current ? 2 : 1
@@ -659,9 +692,11 @@ function GettingStarted({ current }) {
     : { to: '/courses', label: t('portal.start.choose') }
 
   return (
-    <Reveal className="pt-start">
+    <Reveal className="pt-start fl-today">
       <div className="pt-start-head">
-        <span className="pt-k">{t('portal.start.k')}</span>
+        <span className="pt-k">{t('flow.today.k')}</span>
+        <TodayGoal stats={stats} target={current?.target} />
+        <p className="fl-today-sub">{t('portal.start.k')}</p>
         <h2>{t('portal.start.h2')}</h2>
       </div>
       <ol className="pt-start-steps">
@@ -688,6 +723,64 @@ function GettingStarted({ current }) {
         </Link>
       </div>
     </Reveal>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * This week (part 9): study plan, streak, weekly goal, group milestone
+ * ------------------------------------------------------------------ */
+
+/** The study plan from the welcome quiz (days a week); part 11 replaces it with real plans. */
+function StudyPlanCard({ stats }) {
+  const { profile } = useAuth()
+  const { t } = useT()
+  const days = profile?.study_days || null
+  const active = (stats.data?.week || []).filter((day) => day.active).length
+  return (
+    <div className="pt-glass fl-plan">
+      <span className="pt-glass-k">
+        <CalendarDays size={14} aria-hidden="true" /> {t('flow.week.plan')}
+      </span>
+      {days ? (
+        <>
+          <p className="pt-glass-v">
+            {stats.data ? active : '–'}
+            <span className="unit">{t('flow.week.ofDays', { count: days })}</span>
+          </p>
+          <p className="pt-goal-text fl-plan-text">{t('flow.week.planText', { count: days })}</p>
+        </>
+      ) : (
+        <p className="pt-goal-text fl-plan-text">{t('flow.week.noPlan')}</p>
+      )}
+      <Link className="pt-glass-link" to="/account#study">
+        {days ? t('flow.week.change') : t('flow.week.set')}
+      </Link>
+    </div>
+  )
+}
+
+/**
+ * The group's milestone for this week. Groups arrive with part 12; until a
+ * student is in a group this shows nothing at all (no empty box).
+ */
+function GroupMilestone() {
+  return null
+}
+
+function ThisWeek({ stats, userId }) {
+  const { t } = useT()
+  return (
+    <section className="pt-section fl-week" aria-labelledby="fl-week-h">
+      <div className="pt-section-head">
+        <h2 id="fl-week-h">{t('flow.week.h2')}</h2>
+      </div>
+      <div className="fl-week-grid">
+        <StudyPlanCard stats={stats} />
+        <StreakCard stats={stats} />
+        <GoalCard stats={stats} userId={userId} />
+      </div>
+      <GroupMilestone />
+    </section>
   )
 }
 
@@ -721,8 +814,12 @@ function Dashboard() {
   const firstName = (profile?.full_name || '').trim().split(/\s+/)[0]
   const started = states.filter((s) => s.started)
   // the course to continue: started and unfinished, furthest along; else one waiting for its certificate
+  // the course worked on most recently (part 9: Continue reopens where they left), then the furthest along
+  const when = (s) => new Date(s.progress.lastActiveAt || 0).getTime()
   const current =
-    [...started].filter((s) => !s.progress.isComplete).sort((a, b) => b.progress.percent - a.progress.percent)[0] ||
+    [...started]
+      .filter((s) => !s.progress.isComplete)
+      .sort((a, b) => when(b) - when(a) || b.progress.percent - a.progress.percent)[0] ||
     started.find((s) => s.progress.isComplete && s.course.hasCertificate && !s.certificate) ||
     null
   const finishedAll = !current && started.length > 0
@@ -770,19 +867,19 @@ function Dashboard() {
             <h1>{hello}</h1>
             <p>{line}</p>
           </div>
-          <div className="pt-hero-cards">
-            <StreakCard stats={stats} />
-            <GoalCard stats={stats} userId={user?.id} />
-          </div>
         </div>
       </section>
 
       <div className="pt-body">
         <div className="wrap">
-          {/* a new student: Getting started first, in place of Continue learning; then everything else */}
-          {isNew ? <GettingStarted current={current} /> : <ContinueCard current={current} finishedAll={finishedAll} />}
+          {/* Today: a new student gets Getting started, everyone else Continue; the one solid button */}
+          {isNew ? (
+            <GettingStarted current={current} stats={stats} />
+          ) : (
+            <ContinueCard current={current} finishedAll={finishedAll} stats={stats} />
+          )}
 
-          <StatTiles stats={stats} />
+          <ThisWeek stats={stats} userId={user?.id} />
 
           <div className="pt-columns">
             <section className="pt-section">
@@ -814,8 +911,14 @@ function Dashboard() {
             </section>
           </div>
 
-          <Achievements stats={stats} />
-          <Certificates certificates={certificates} />
+          <NextCourse />
+
+          {/* Achievements and certificates: the numbers, the badges, the certificates */}
+          <div className="fl-earned">
+            <StatTiles stats={stats} />
+            <Achievements stats={stats} />
+            <Certificates certificates={certificates} />
+          </div>
           <AccountLink />
         </div>
       </div>

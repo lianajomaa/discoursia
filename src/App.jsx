@@ -20,6 +20,7 @@ import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
 import WelcomeQuiz from './pages/WelcomeQuiz'
+import Help from './pages/Help'
 
 import RequireAuth from './components/auth/RequireAuth'
 import SignIn from './pages/auth/SignIn'
@@ -136,6 +137,8 @@ function App() {
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        {/* short answers and a way to the team (part 9; part 10 adds messages) */}
+        <Route path="/help" element={<Help />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
 

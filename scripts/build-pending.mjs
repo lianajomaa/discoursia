@@ -21,6 +21,7 @@ const PENDING = [
   '007-contact-form.sql',
   '008-course-content.sql',
   '009-visitor-preview.sql',
+  '010-journey.sql',
 ]
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'updates')
@@ -45,6 +46,7 @@ const out = `-- ================================================================
 --       fields only, never replaces what is already written)
 --   009 visitor preview: the free first lesson opens without an account,
 --       preview-only answer checks that save nothing, study goal and days
+--   010 journey: enrollments.last_step, so Continue reopens the exact step
 -- The last result is one row: every column should be true.
 -- =====================================================================
 
@@ -92,7 +94,14 @@ select
     and has_column_privilege('authenticated', 'public.profiles', 'study_days', 'UPDATE')
     and exists (select 1 from pg_policies where schemaname = 'public'
                 and tablename = 'lesson_content' and policyname = 'visitor: read preview content')
-    as visitor_preview_ready;
+    as visitor_preview_ready,
+  exists (select 1 from information_schema.columns
+          where table_schema = 'public' and table_name = 'enrollments' and column_name = 'last_step')
+    and exists (select 1 from pg_constraint where conname = 'enrollments_last_step_check')
+    and has_column_privilege('authenticated', 'public.enrollments', 'last_step', 'UPDATE')
+    and not has_column_privilege('authenticated', 'public.enrollments', 'full_access', 'UPDATE')
+    and not has_column_privilege('anon', 'public.enrollments', 'last_step', 'UPDATE')
+    as journey_ready;
 `
 writeFileSync(join(dir, 'run-all-pending.sql'), out)
 console.log('Wrote run-all-pending.sql')
