@@ -23,44 +23,44 @@ alter table public.lesson_content
 -- Academic Research & Writing Fundamentals
 -- ---------------------------------------------------------------------
 
-update public.courses set subtitle = 'Plan, research and write university work with structure, honesty and confidence.'
- where slug = 'academic-research-writing' and subtitle = '';
+update public.courses set subtitle = $c$Plan, research and write university work with structure, honesty and confidence.$c$
+ where slug = $c$academic-research-writing$c$ and subtitle = '';
 
-update public.courses set subtitle_ar = 'خطّط لعملك الجامعي وابحث واكتب بتنظيم وأمانة وثقة.'
- where slug = 'academic-research-writing' and subtitle_ar = '';
+update public.courses set subtitle_ar = $c$خطّط لعملك الجامعي وابحث واكتب بتنظيم وأمانة وثقة.$c$
+ where slug = $c$academic-research-writing$c$ and subtitle_ar = '';
 
-update public.courses set long_description = 'This course takes you through a full research project, one clear step at a time. You will choose and narrow a topic, write a strong research question, pick a suitable approach, find and judge sources, and turn your reading into notes you can actually use.
+update public.courses set long_description = $c$This course takes you through a full research project, one clear step at a time. You will choose and narrow a topic, write a strong research question, pick a suitable approach, find and judge sources, and turn your reading into notes you can actually use.
 
-You will then learn to paraphrase and combine sources, build an argument, structure your writing and cite honestly. One student example runs through every lesson, so you can see how each skill feeds the next. By the end, you will have a method you can repeat for any assignment.'
- where slug = 'academic-research-writing' and long_description = '';
+You will then learn to paraphrase and combine sources, build an argument, structure your writing and cite honestly. One student example runs through every lesson, so you can see how each skill feeds the next. By the end, you will have a method you can repeat for any assignment.$c$
+ where slug = $c$academic-research-writing$c$ and long_description = '';
 
-update public.courses set long_description_ar = 'ترافقك هذه الدورة في مشروع بحثي كامل، خطوةً واضحة بعد أخرى. ستختار موضوعًا وتضيّق نطاقه، وتصوغ سؤالًا بحثيًا قويًا، وتختار المنهج المناسب، وتجد المصادر وتقيّمها، وتحوّل قراءتك إلى ملاحظات تستفيد منها فعلًا.
+update public.courses set long_description_ar = $c$ترافقك هذه الدورة في مشروع بحثي كامل، خطوةً واضحة بعد أخرى. ستختار موضوعًا وتضيّق نطاقه، وتصوغ سؤالًا بحثيًا قويًا، وتختار المنهج المناسب، وتجد المصادر وتقيّمها، وتحوّل قراءتك إلى ملاحظات تستفيد منها فعلًا.
 
-ثم تتعلّم إعادة صياغة المصادر والتأليف بينها، وبناء الحجّة، وتنظيم كتابتك، والتوثيق بأمانة. يرافقك مثال طالبة واحدة في كل الدروس، فترى كيف تمهّد كل مهارة للتي تليها. وفي النهاية، تملك طريقة عمل تكرّرها في أي واجب.'
- where slug = 'academic-research-writing' and long_description_ar = '';
+ثم تتعلّم إعادة صياغة المصادر والتأليف بينها، وبناء الحجّة، وتنظيم كتابتك، والتوثيق بأمانة. يرافقك مثال طالبة واحدة في كل الدروس، فترى كيف تمهّد كل مهارة للتي تليها. وفي النهاية، تملك طريقة عمل تكرّرها في أي واجب.$c$
+ where slug = $c$academic-research-writing$c$ and long_description_ar = '';
 
 -- arw-l1 Developing and Narrowing a Research Topic
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Every research project starts with a topic, and most problems later on start there too. A topic that is too wide leaves you lost in reading; one that is too small leaves you with nothing to say.
+update public.lesson_content set intro = $c$Every research project starts with a topic, and most problems later on start there too. A topic that is too wide leaves you lost in reading; one that is too small leaves you with nothing to say.
 
-In this lesson you will learn how to move from a general interest to a focused topic you can handle in the time and space you have. You will also meet Noura, a student whose project runs through the whole course.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') and intro = '';
+In this lesson you will learn how to move from a general interest to a focused topic you can handle in the time and space you have. You will also meet Noura, a student whose project runs through the whole course.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'يبدأ كل مشروع بحثي بموضوع، ومعظم المشكلات اللاحقة تبدأ من هناك أيضًا. فالموضوع الواسع جدًا يُضيعك بين القراءات، والضيّق جدًا لا يترك لك ما تقوله.
+update public.lesson_content set intro_ar = $c$يبدأ كل مشروع بحثي بموضوع، ومعظم المشكلات اللاحقة تبدأ من هناك أيضًا. فالموضوع الواسع جدًا يُضيعك بين القراءات، والضيّق جدًا لا يترك لك ما تقوله.
 
-ستتعلّم في هذا الدرس كيف تنتقل من اهتمام عام إلى موضوع مركّز يناسب الوقت والمساحة المتاحين لك. وستتعرّف إلى نورة، الطالبة التي يرافقنا مشروعها طوال الدورة.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') and intro_ar = '';
+ستتعلّم في هذا الدرس كيف تنتقل من اهتمام عام إلى موضوع مركّز يناسب الوقت والمساحة المتاحين لك. وستتعرّف إلى نورة، الطالبة التي يرافقنا مشروعها طوال الدورة.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Turn a general interest into a possible research topic","Narrow a topic by place, group, time and angle","Test whether a topic fits your assignment and resources"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Turn a general interest into a possible research topic","Narrow a topic by place, group, time and angle","Test whether a topic fits your assignment and resources"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["تحويل اهتمام عام إلى موضوع بحثي ممكن","تضييق الموضوع بحسب المكان والفئة والزمن والزاوية","التحقق من ملاءمة الموضوع للواجب وللموارد المتاحة"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["تحويل اهتمام عام إلى موضوع بحثي ممكن","تضييق الموضوع بحسب المكان والفئة والزمن والزاوية","التحقق من ملاءمة الموضوع للواجب وللموارد المتاحة"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## Why your topic matters
+update public.lesson_content set body = $c$## Why your topic matters
 
 Your topic decides what you read, what you collect and what you can argue. A clear, focused topic saves you weeks of unfocused reading. It also makes your writing sharper, because every paragraph has something specific to serve.
 
@@ -89,7 +89,7 @@ Each limit cuts the amount of material you need to cover and points you towards 
 > Broad area: energy use in the Gulf.
 > Add a place: electricity use in Kuwait.
 > Add a setting and season: household air-conditioning use in Kuwait during the summer.
-> Add a group and angle: how university students in Kuwait describe their families'' air-conditioning habits in summer.
+> Add a group and angle: how university students in Kuwait describe their families' air-conditioning habits in summer.
 > Her final topic is narrow enough for a semester project and close to her own experience, yet it still connects to a wider issue.
 
 ## Common mistake to avoid
@@ -108,10 +108,10 @@ Before you settle, check your topic against a few simple questions:
 - Do you have a way to get the information you need?
 - Does it still interest you enough to work on for weeks?
 
-If the answer to any of these is no, adjust one limit and test again. Narrowing is normal and often takes a few rounds.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') and body = '';
+If the answer to any of these is no, adjust one limit and test again. Narrowing is normal and often takes a few rounds.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) and body = '';
 
-update public.lesson_content set body_ar = '## لماذا يهمّ اختيار الموضوع
+update public.lesson_content set body_ar = $c$## لماذا يهمّ اختيار الموضوع
 
 موضوعك يحدّد ما تقرؤه، وما تجمعه من معلومات، وما يمكنك أن تحتجّ له. والموضوع الواضح المركّز يوفّر عليك أسابيع من القراءة المشتّتة، ويجعل كتابتك أدقّ، لأن لكل فقرة هدفًا محددًا تخدمه.
 
@@ -159,35 +159,35 @@ update public.lesson_content set body_ar = '## لماذا يهمّ اختيار 
 - هل لديك طريقة للحصول على المعلومات التي تحتاجها؟
 - هل ما زال يثير اهتمامك بما يكفي لتعمل عليه أسابيع؟
 
-إن كانت الإجابة عن أيّ منها "لا"، فعدّل حدًّا واحدًا واختبر من جديد. التضييق أمر طبيعي، وكثيرًا ما يحتاج إلى أكثر من محاولة.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') and body_ar = '';
+إن كانت الإجابة عن أيّ منها "لا"، فعدّل حدًّا واحدًا واختبر من جديد. التضييق أمر طبيعي، وكثيرًا ما يحتاج إلى أكثر من محاولة.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["A broad interest becomes a topic when you add clear limits","Narrow by place, group, time and angle, one step at a time","Too broad and too narrow are both problems","Test your topic against the brief, the time you have and the sources available"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["A broad interest becomes a topic when you add clear limits","Narrow by place, group, time and angle, one step at a time","Too broad and too narrow are both problems","Test your topic against the brief, the time you have and the sources available"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["يصبح الاهتمام العام موضوعًا حين تضيف إليه حدودًا واضحة","ضيّق بحسب المكان والفئة والزمن والزاوية، خطوة بعد خطوة","الموضوع الواسع جدًا والضيّق جدًا كلاهما مشكلة","اختبر موضوعك في ضوء تعليمات الواجب والوقت المتاح والمصادر المتوافرة"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["يصبح الاهتمام العام موضوعًا حين تضيف إليه حدودًا واضحة","ضيّق بحسب المكان والفئة والزمن والزاوية، خطوة بعد خطوة","الموضوع الواسع جدًا والضيّق جدًا كلاهما مشكلة","اختبر موضوعك في ضوء تعليمات الواجب والوقت المتاح والمصادر المتوافرة"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) and takeaways_ar = '[]'::jsonb;
 
 -- arw-q0 Knowledge Check: created if missing
 insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
-select (select id from public.courses where slug = 'academic-research-writing'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1'), 'knowledge_check', 'arw-q0', 'Knowledge Check', 'اختبار قصير', '', 70
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') is not null
+select (select id from public.courses where slug = $c$academic-research-writing$c$), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$), 'knowledge_check', $c$arw-q0$c$, $c$Knowledge Check$c$, $c$اختبار قصير$c$, '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) is not null
 on conflict do nothing;
 
-update public.quizzes set title_ar = 'اختبار قصير'
- where key = 'arw-q0' and course_id = (select id from public.courses where slug = 'academic-research-writing') and title_ar = '';
+update public.quizzes set title_ar = $c$اختبار قصير$c$
+ where key = $c$arw-q0$c$ and course_id = (select id from public.courses where slug = $c$academic-research-writing$c$) and title_ar = '';
 
 -- arw-q0: 4 questions, only while it has none
 with target as (
   select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
-   where c.slug = 'academic-research-writing' and qz.key = 'arw-q0'
+   where c.slug = $c$academic-research-writing$c$ and qz.key = $c$arw-q0$c$
      and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
 ), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
   values
-    (1, 'Which of these is the best-narrowed topic for a short semester project?', '["Social media and its effects on society","How parents in Kuwait describe the rules they set for their teenagers'' social media use","The role of technology in education around the world","The full history of the internet from its beginnings to today"]'::jsonb, 'أيّ هذه الموضوعات هو الأفضل تضييقًا لمشروع قصير خلال فصل دراسي واحد؟', '["وسائل التواصل الاجتماعي وآثارها في المجتمع","كيف يصف الآباء في الكويت القواعد التي يضعونها لاستخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي","دور التكنولوجيا في التعليم حول العالم","التاريخ الكامل للإنترنت منذ بداياته حتى اليوم"]'::jsonb, 1, 'It names a place, a group and an angle, so it can be covered well in a short project. The others are broad areas that would leave you summarising a huge field.', 'يحدّد هذا الموضوع مكانًا وفئة وزاوية، فيمكن تغطيته جيدًا في مشروع قصير. أما الخيارات الأخرى فهي مجالات واسعة ستجعلك تلخّص حقلًا ضخمًا.'),
-    (2, 'The lesson suggests adding limits one at a time to narrow a broad area. Which four limits are they?', '["Length, font, citation style and deadline","Title, abstract, method and conclusion","Sources, quotes, statistics and figures","Place, group, time and angle"]'::jsonb, 'يقترح الدرس إضافة حدود واحدًا تلو الآخر لتضييق مجال واسع. ما هذه الحدود الأربعة؟', '["الطول ونوع الخط وأسلوب التوثيق والموعد النهائي","العنوان والملخص والمنهج والخاتمة","المصادر والاقتباسات والإحصاءات والأرقام","المكان والفئة والزمن والزاوية"]'::jsonb, 3, 'Asking where, who, when and which angle cuts the material you need to cover and points you towards a clearer question.', 'السؤال عن المكان والفئة والزمن والزاوية يقلّل المادة التي عليك تغطيتها ويقودك إلى سؤال أوضح.'),
-    (3, 'A student cannot find any related sources for her topic, even through her university library. What is the best next step?', '["Widen one of her limits slightly and search again","Keep the topic and rely on her personal opinion","Narrow the topic further so there is less to read","Go back to a very broad area such as ''energy''"]'::jsonb, 'لم تجد طالبة أي مصادر مرتبطة بموضوعها، حتى عبر مكتبة جامعتها. ما أفضل خطوة تالية؟', '["أن توسّع أحد حدود موضوعها قليلًا ثم تبحث من جديد","أن تُبقي الموضوع كما هو وتعتمد على رأيها الشخصي","أن تضيّق الموضوع أكثر حتى تقلّ القراءة المطلوبة","أن تعود إلى مجال واسع جدًا مثل «الطاقة»"]'::jsonb, 0, 'A topic so narrow that nothing related has been written is a problem too. Widening one limit a little usually brings related sources back without losing focus.', 'الموضوع الضيّق إلى حدّ ألا يُكتب عنه شيء مشكلة أيضًا. وتوسيع أحد الحدود قليلًا يعيد عادةً المصادر المرتبطة دون أن يفقد الموضوع تركيزه.'),
-    (4, 'Why is ''Climate change in the Gulf'' a poor topic for a short assignment?', '["It is too narrow, so almost nothing has been written about it.","It has no connection to any subject taught at university.","It is so large that you would summarise a field instead of saying something of your own.","It can only be researched with expensive equipment."]'::jsonb, 'لماذا يُعدّ «التغيّر المناخي في الخليج» موضوعًا غير مناسب لواجب قصير؟', '["لأنه ضيّق جدًا ولم يُكتب عنه شيء تقريبًا.","لأنه لا يرتبط بأي مادة تُدرَّس في الجامعة.","لأنه واسع إلى حد أنك ستلخّص حقلًا كاملًا بدل أن تقول شيئًا خاصًا بك.","لأنه لا يمكن بحثه إلا بأجهزة باهظة الثمن."]'::jsonb, 2, 'The topic sounds important but is far too big for a short piece. Without clear limits you end up repeating what others have said rather than building your own point.', 'يبدو الموضوع مهمًا لكنه أكبر بكثير من واجب قصير. ومن دون حدود واضحة ستكرّر ما قاله غيرك بدل أن تبني فكرتك الخاصة.')
+    (1, $c$Which of these is the best-narrowed topic for a short semester project?$c$, $c$["Social media and its effects on society","How parents in Kuwait describe the rules they set for their teenagers' social media use","The role of technology in education around the world","The full history of the internet from its beginnings to today"]$c$::jsonb, $c$أيّ هذه الموضوعات هو الأفضل تضييقًا لمشروع قصير خلال فصل دراسي واحد؟$c$, $c$["وسائل التواصل الاجتماعي وآثارها في المجتمع","كيف يصف الآباء في الكويت القواعد التي يضعونها لاستخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي","دور التكنولوجيا في التعليم حول العالم","التاريخ الكامل للإنترنت منذ بداياته حتى اليوم"]$c$::jsonb, 1, $c$It names a place, a group and an angle, so it can be covered well in a short project. The others are broad areas that would leave you summarising a huge field.$c$, $c$يحدّد هذا الموضوع مكانًا وفئة وزاوية، فيمكن تغطيته جيدًا في مشروع قصير. أما الخيارات الأخرى فهي مجالات واسعة ستجعلك تلخّص حقلًا ضخمًا.$c$),
+    (2, $c$The lesson suggests adding limits one at a time to narrow a broad area. Which four limits are they?$c$, $c$["Length, font, citation style and deadline","Title, abstract, method and conclusion","Sources, quotes, statistics and figures","Place, group, time and angle"]$c$::jsonb, $c$يقترح الدرس إضافة حدود واحدًا تلو الآخر لتضييق مجال واسع. ما هذه الحدود الأربعة؟$c$, $c$["الطول ونوع الخط وأسلوب التوثيق والموعد النهائي","العنوان والملخص والمنهج والخاتمة","المصادر والاقتباسات والإحصاءات والأرقام","المكان والفئة والزمن والزاوية"]$c$::jsonb, 3, $c$Asking where, who, when and which angle cuts the material you need to cover and points you towards a clearer question.$c$, $c$السؤال عن المكان والفئة والزمن والزاوية يقلّل المادة التي عليك تغطيتها ويقودك إلى سؤال أوضح.$c$),
+    (3, $c$A student cannot find any related sources for her topic, even through her university library. What is the best next step?$c$, $c$["Widen one of her limits slightly and search again","Keep the topic and rely on her personal opinion","Narrow the topic further so there is less to read","Go back to a very broad area such as 'energy'"]$c$::jsonb, $c$لم تجد طالبة أي مصادر مرتبطة بموضوعها، حتى عبر مكتبة جامعتها. ما أفضل خطوة تالية؟$c$, $c$["أن توسّع أحد حدود موضوعها قليلًا ثم تبحث من جديد","أن تُبقي الموضوع كما هو وتعتمد على رأيها الشخصي","أن تضيّق الموضوع أكثر حتى تقلّ القراءة المطلوبة","أن تعود إلى مجال واسع جدًا مثل «الطاقة»"]$c$::jsonb, 0, $c$A topic so narrow that nothing related has been written is a problem too. Widening one limit a little usually brings related sources back without losing focus.$c$, $c$الموضوع الضيّق إلى حدّ ألا يُكتب عنه شيء مشكلة أيضًا. وتوسيع أحد الحدود قليلًا يعيد عادةً المصادر المرتبطة دون أن يفقد الموضوع تركيزه.$c$),
+    (4, $c$Why is 'Climate change in the Gulf' a poor topic for a short assignment?$c$, $c$["It is too narrow, so almost nothing has been written about it.","It has no connection to any subject taught at university.","It is so large that you would summarise a field instead of saying something of your own.","It can only be researched with expensive equipment."]$c$::jsonb, $c$لماذا يُعدّ «التغيّر المناخي في الخليج» موضوعًا غير مناسب لواجب قصير؟$c$, $c$["لأنه ضيّق جدًا ولم يُكتب عنه شيء تقريبًا.","لأنه لا يرتبط بأي مادة تُدرَّس في الجامعة.","لأنه واسع إلى حد أنك ستلخّص حقلًا كاملًا بدل أن تقول شيئًا خاصًا بك.","لأنه لا يمكن بحثه إلا بأجهزة باهظة الثمن."]$c$::jsonb, 2, $c$The topic sounds important but is far too big for a short piece. Without clear limits you end up repeating what others have said rather than building your own point.$c$, $c$يبدو الموضوع مهمًا لكنه أكبر بكثير من واجب قصير. ومن دون حدود واضحة ستكرّر ما قاله غيرك بدل أن تبني فكرتك الخاصة.$c$)
 ), added as (
   insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
   select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s
@@ -198,42 +198,42 @@ select a.id, s.correct, s.explanation, s.explanation_ar from added a join src s 
 
 -- arw-e0 Narrow Your Own Topic: created if missing
 insert into public.exercises (lesson_id, key, title, title_ar)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1'), 'arw-e0', 'Narrow Your Own Topic', 'ضيّق موضوعك بنفسك'
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$), $c$arw-e0$c$, $c$Narrow Your Own Topic$c$, $c$ضيّق موضوعك بنفسك$c$
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l1$c$) is not null
 on conflict do nothing;
 
-update public.exercises set title_ar = 'ضيّق موضوعك بنفسك'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and title_ar = '';
+update public.exercises set title_ar = $c$ضيّق موضوعك بنفسك$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e0$c$) and title_ar = '';
 
-update public.exercises set scenario = 'You are a first-year student at a university in Kuwait. Your course asks for a 1,500-word research project on a social issue, due in eight weeks. You have chosen a broad area that interests you: social media and families.
+update public.exercises set scenario = $c$You are a first-year student at a university in Kuwait. Your course asks for a 1,500-word research project on a social issue, due in eight weeks. You have chosen a broad area that interests you: social media and families.
 
-Right now it is an area, not a topic. You need to narrow it before you start reading.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and scenario = '';
+Right now it is an area, not a topic. You need to narrow it before you start reading.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e0$c$) and scenario = '';
 
-update public.exercises set scenario_ar = 'أنت طالب في السنة الأولى بإحدى الجامعات في الكويت. مطلوب منك مشروع بحثي من 1,500 كلمة عن قضية اجتماعية، موعد تسليمه بعد ثمانية أسابيع. وقد اخترت مجالًا واسعًا يثير اهتمامك: وسائل التواصل الاجتماعي والأسرة.
+update public.exercises set scenario_ar = $c$أنت طالب في السنة الأولى بإحدى الجامعات في الكويت. مطلوب منك مشروع بحثي من 1,500 كلمة عن قضية اجتماعية، موعد تسليمه بعد ثمانية أسابيع. وقد اخترت مجالًا واسعًا يثير اهتمامك: وسائل التواصل الاجتماعي والأسرة.
 
-هذا الآن مجال وليس موضوعًا، وعليك تضييقه قبل أن تبدأ القراءة.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and scenario_ar = '';
+هذا الآن مجال وليس موضوعًا، وعليك تضييقه قبل أن تبدأ القراءة.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e0$c$) and scenario_ar = '';
 
-update public.exercises set task = 'Narrow ''social media and families'' into a workable topic (100 to 200 words). Add one limit at a time (a place, a group, a time and an angle) and write the topic after each step. Then test your final topic against the brief, the word count and deadline, the sources available, how you will get information, and your own interest. End with one or two sentences on why it fits the assignment.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and task = '';
+update public.exercises set task = $c$Narrow 'social media and families' into a workable topic (100 to 200 words). Add one limit at a time (a place, a group, a time and an angle) and write the topic after each step. Then test your final topic against the brief, the word count and deadline, the sources available, how you will get information, and your own interest. End with one or two sentences on why it fits the assignment.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e0$c$) and task = '';
 
-update public.exercises set task_ar = 'ضيّق مجال «وسائل التواصل الاجتماعي والأسرة» إلى موضوع قابل للتنفيذ (من 100 إلى 200 كلمة). أضف حدًا واحدًا في كل مرة (المكان، ثم الفئة، ثم الزمن، ثم الزاوية)، واكتب الموضوع بعد كل خطوة. ثم اختبر موضوعك النهائي مقابل المطلوب في الواجب، وعدد الكلمات والموعد النهائي، والمصادر المتاحة، وطريقة حصولك على المعلومات، ومدى اهتمامك به. واختم بجملة أو جملتين توضّح فيهما لماذا يناسب الموضوع الواجب.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and task_ar = '';
+update public.exercises set task_ar = $c$ضيّق مجال «وسائل التواصل الاجتماعي والأسرة» إلى موضوع قابل للتنفيذ (من 100 إلى 200 كلمة). أضف حدًا واحدًا في كل مرة (المكان، ثم الفئة، ثم الزمن، ثم الزاوية)، واكتب الموضوع بعد كل خطوة. ثم اختبر موضوعك النهائي مقابل المطلوب في الواجب، وعدد الكلمات والموعد النهائي، والمصادر المتاحة، وطريقة حصولك على المعلومات، ومدى اهتمامك به. واختم بجملة أو جملتين توضّح فيهما لماذا يناسب الموضوع الواجب.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e0$c$) and task_ar = '';
 
 insert into public.exercise_solutions (exercise_id)
-select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') is not null
+select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e0$c$) where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e0$c$) is not null
 on conflict (exercise_id) do nothing;
 
-update public.exercise_solutions set model_answer = 'Broad area: social media and families.
+update public.exercise_solutions set model_answer = $c$Broad area: social media and families.
 
 Add a place: social media and families in Kuwait.
 
-Add a group: how parents in Kuwait manage their teenagers'' social media use.
+Add a group: how parents in Kuwait manage their teenagers' social media use.
 
-Add a time: how parents in Kuwait manage their teenagers'' social media use during the summer holidays.
+Add a time: how parents in Kuwait manage their teenagers' social media use during the summer holidays.
 
-Add an angle: how parents in Kuwait describe the rules they set for their teenagers'' social media use during the summer holidays.
+Add an angle: how parents in Kuwait describe the rules they set for their teenagers' social media use during the summer holidays.
 
 Testing the topic:
 - The brief: it is a social issue, as the assignment asks.
@@ -242,10 +242,10 @@ Testing the topic:
 - Information: I could talk to a small number of parents I can reach, with their permission.
 - Interest: I see this in my own family every summer, so it will hold my attention.
 
-Why it fits: the topic is small enough to cover properly in the time I have, but it still connects to the wider question of how families live with social media. If I cannot find related sources, I will widen the time limit to the whole year.'
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and model_answer = '';
+Why it fits: the topic is small enough to cover properly in the time I have, but it still connects to the wider question of how families live with social media. If I cannot find related sources, I will widen the time limit to the whole year.$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e0$c$) and model_answer = '';
 
-update public.exercise_solutions set model_answer_ar = 'المجال الواسع: وسائل التواصل الاجتماعي والأسرة.
+update public.exercise_solutions set model_answer_ar = $c$المجال الواسع: وسائل التواصل الاجتماعي والأسرة.
 
 إضافة المكان: وسائل التواصل الاجتماعي والأسرة في الكويت.
 
@@ -262,37 +262,37 @@ update public.exercise_solutions set model_answer_ar = 'المجال الواس�
 - المعلومات: يمكنني التحدث مع عدد قليل من الآباء الذين أستطيع الوصول إليهم، بعد موافقتهم.
 - الاهتمام: أرى هذا في أسرتي كل صيف، لذا سيبقى الموضوع مثيرًا لاهتمامي.
 
-لماذا يناسب الواجب: الموضوع صغير بما يكفي لتغطيته جيدًا في الوقت المتاح، لكنه ما زال مرتبطًا بالسؤال الأوسع عن حياة الأسر مع وسائل التواصل الاجتماعي. وإن لم أجد مصادر مرتبطة، سأوسّع حدّ الزمن ليشمل السنة كلها.'
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and model_answer_ar = '';
+لماذا يناسب الواجب: الموضوع صغير بما يكفي لتغطيته جيدًا في الوقت المتاح، لكنه ما زال مرتبطًا بالسؤال الأوسع عن حياة الأسر مع وسائل التواصل الاجتماعي. وإن لم أجد مصادر مرتبطة، سأوسّع حدّ الزمن ليشمل السنة كلها.$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e0$c$) and model_answer_ar = '';
 
-update public.exercise_solutions set key_considerations = '["Starts from the broad area and adds one limit at a time.","Each step makes the topic clearly smaller: place, group, time, angle.","The final topic is specific but still linked to a wider issue.","Checks the topic against the brief, the word count and the deadline.","Thinks about sources and information, and knows which limit to widen if needed.","Gives a short, honest reason why the topic is manageable."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and key_considerations = '[]'::jsonb;
+update public.exercise_solutions set key_considerations = $c$["Starts from the broad area and adds one limit at a time.","Each step makes the topic clearly smaller: place, group, time, angle.","The final topic is specific but still linked to a wider issue.","Checks the topic against the brief, the word count and the deadline.","Thinks about sources and information, and knows which limit to widen if needed.","Gives a short, honest reason why the topic is manageable."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e0$c$) and key_considerations = '[]'::jsonb;
 
-update public.exercise_solutions set key_considerations_ar = '["يبدأ من المجال الواسع ويضيف حدًا واحدًا في كل مرة.","كل خطوة تصغّر الموضوع بوضوح: المكان، الفئة، الزمن، الزاوية.","الموضوع النهائي محدّد لكنه ما زال مرتبطًا بقضية أوسع.","يختبر الموضوع مقابل المطلوب في الواجب وعدد الكلمات والموعد النهائي.","يفكّر في المصادر والمعلومات، ويعرف أيّ حدّ يوسّعه عند الحاجة.","يقدّم سببًا قصيرًا وصادقًا يوضّح أن الموضوع قابل للتنفيذ."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and key_considerations_ar = '[]'::jsonb;
+update public.exercise_solutions set key_considerations_ar = $c$["يبدأ من المجال الواسع ويضيف حدًا واحدًا في كل مرة.","كل خطوة تصغّر الموضوع بوضوح: المكان، الفئة، الزمن، الزاوية.","الموضوع النهائي محدّد لكنه ما زال مرتبطًا بقضية أوسع.","يختبر الموضوع مقابل المطلوب في الواجب وعدد الكلمات والموعد النهائي.","يفكّر في المصادر والمعلومات، ويعرف أيّ حدّ يوسّعه عند الحاجة.","يقدّم سببًا قصيرًا وصادقًا يوضّح أن الموضوع قابل للتنفيذ."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e0$c$) and key_considerations_ar = '[]'::jsonb;
 
 -- arw-l2 Formulating Research Questions
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'A topic tells you what area you are working in. A research question tells you exactly what you are trying to find out.
+update public.lesson_content set intro = $c$A topic tells you what area you are working in. A research question tells you exactly what you are trying to find out.
 
-In this lesson you will turn a narrowed topic into a clear, focused question. You will learn the difference between open and closed questions, and a set of simple checks that show whether a question is ready to guide your research.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') and intro = '';
+In this lesson you will turn a narrowed topic into a clear, focused question. You will learn the difference between open and closed questions, and a set of simple checks that show whether a question is ready to guide your research.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'الموضوع يخبرك بالمجال الذي تعمل فيه، أما سؤال البحث فيخبرك بالضبط بما تحاول أن تكتشفه.
+update public.lesson_content set intro_ar = $c$الموضوع يخبرك بالمجال الذي تعمل فيه، أما سؤال البحث فيخبرك بالضبط بما تحاول أن تكتشفه.
 
-ستحوّل في هذا الدرس موضوعًا ضيّقته إلى سؤال واضح ومركّز. ستتعلّم الفرق بين الأسئلة المفتوحة والمغلقة، ومجموعة من الفحوص البسيطة التي تبيّن لك إن كان سؤالك جاهزًا لتوجيه بحثك.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') and intro_ar = '';
+ستحوّل في هذا الدرس موضوعًا ضيّقته إلى سؤال واضح ومركّز. ستتعلّم الفرق بين الأسئلة المفتوحة والمغلقة، ومجموعة من الفحوص البسيطة التي تبيّن لك إن كان سؤالك جاهزًا لتوجيه بحثك.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Explain the difference between a topic and a research question","Tell open questions from closed ones","Recognise questions that are too broad or too narrow","Check a question for focus, feasibility and value"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Explain the difference between a topic and a research question","Tell open questions from closed ones","Recognise questions that are too broad or too narrow","Check a question for focus, feasibility and value"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["توضيح الفرق بين الموضوع وسؤال البحث","التمييز بين الأسئلة المفتوحة والمغلقة","التعرّف إلى الأسئلة الواسعة جدًا أو الضيّقة جدًا","فحص السؤال من حيث التركيز وإمكانية التنفيذ والقيمة"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["توضيح الفرق بين الموضوع وسؤال البحث","التمييز بين الأسئلة المفتوحة والمغلقة","التعرّف إلى الأسئلة الواسعة جدًا أو الضيّقة جدًا","فحص السؤال من حيث التركيز وإمكانية التنفيذ والقيمة"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## From topic to question
+update public.lesson_content set body = $c$## From topic to question
 
 A topic is a subject. A research question is a specific problem you will investigate within that subject. The question decides which sources are relevant, what information you collect and what your final answer must address.
 
@@ -302,13 +302,13 @@ A useful way to start is to write several questions about your topic using words
 
 A closed question can be answered with yes, no or a single fact. "Do families in Kuwait use air conditioning in summer?" is closed, and the answer is obvious. It leaves nothing to investigate or argue.
 
-An open question needs explanation, analysis and evidence. "How do university students describe their families'' air-conditioning habits?" is open. It invites you to gather information, look for patterns and interpret them. Research questions should almost always be open.
+An open question needs explanation, analysis and evidence. "How do university students describe their families' air-conditioning habits?" is open. It invites you to gather information, look for patterns and interpret them. Research questions should almost always be open.
 
 ## Too broad and too narrow
 
 A question that is too broad cannot be answered properly in one project. "How can the Gulf reduce its energy use?" would need a team of experts and years of work.
 
-A question that is too narrow can be answered too quickly, or has too little to say. "What temperature does Noura''s family set the air conditioner to?" is a single fact, not a research problem.
+A question that is too narrow can be answered too quickly, or has too little to say. "What temperature does Noura's family set the air conditioner to?" is a single fact, not a research problem.
 
 A good question sits between the two: specific enough to answer within your limits, but rich enough to need real analysis.
 
@@ -326,19 +326,19 @@ Before you commit, test your question against these checks:
 ## Worked example
 
 > Noura drafts three questions for her topic.
-> First draft: "Do students'' families use a lot of air conditioning?" This is closed and vague: what counts as a lot?
+> First draft: "Do students' families use a lot of air conditioning?" This is closed and vague: what counts as a lot?
 > Second draft: "How can Kuwait solve its energy problems?" This is open but far too broad.
-> Third draft: "How do university students in Kuwait describe their families'' air-conditioning habits in summer, and what reasons do they give for them?"
+> Third draft: "How do university students in Kuwait describe their families' air-conditioning habits in summer, and what reasons do they give for them?"
 > The third question is open, names a group, place and season, can be answered by talking to students, and leaves room for interpretation. Noura keeps it.
 
 ## Common mistake to avoid
 
 A common mistake is writing a question that already contains its answer, such as "Why do students waste electricity?" The word "waste" assumes a conclusion before any research. Keep your question neutral so the evidence, not your expectation, shapes the answer.
 
-It is also normal to revise your question as you read. Refining it is a sign of progress, not failure.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') and body = '';
+It is also normal to revise your question as you read. Refining it is a sign of progress, not failure.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$) and body = '';
 
-update public.lesson_content set body_ar = '## من الموضوع إلى السؤال
+update public.lesson_content set body_ar = $c$## من الموضوع إلى السؤال
 
 الموضوع مجال، أما سؤال البحث فمشكلة محددة ستدرسها داخل هذا المجال. والسؤال هو الذي يحدّد المصادر ذات الصلة، والمعلومات التي تجمعها، وما يجب أن تتناوله إجابتك النهائية.
 
@@ -381,35 +381,35 @@ update public.lesson_content set body_ar = '## من الموضوع إلى الس
 
 من الأخطاء الشائعة كتابة سؤال يحمل إجابته في داخله، مثل "لماذا يهدر الطلاب الكهرباء؟" فكلمة "يهدر" تفترض نتيجة قبل أي بحث. اجعل سؤالك محايدًا، لتكون الأدلة، لا توقعاتك، هي ما يشكّل الإجابة.
 
-ومن الطبيعي أيضًا أن تعدّل سؤالك وأنت تقرأ. فتحسينه علامة تقدّم، لا علامة فشل.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') and body_ar = '';
+ومن الطبيعي أيضًا أن تعدّل سؤالك وأنت تقرأ. فتحسينه علامة تقدّم، لا علامة فشل.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["A research question states exactly what you want to find out","Good research questions are open, not answerable with yes or no","Avoid questions that are too broad to answer or too narrow to discuss","Check that your question is focused, researchable, feasible, arguable, relevant and ethical"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["A research question states exactly what you want to find out","Good research questions are open, not answerable with yes or no","Avoid questions that are too broad to answer or too narrow to discuss","Check that your question is focused, researchable, feasible, arguable, relevant and ethical"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["سؤال البحث يحدّد بالضبط ما تريد أن تكتشفه","أسئلة البحث الجيدة مفتوحة، لا يُجاب عنها بنعم أو لا","تجنّب الأسئلة الواسعة جدًا على الإجابة أو الضيّقة جدًا على النقاش","تأكّد أن سؤالك مركّز وقابل للبحث والتنفيذ والنقاش، وذو صلة، وأخلاقي"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["سؤال البحث يحدّد بالضبط ما تريد أن تكتشفه","أسئلة البحث الجيدة مفتوحة، لا يُجاب عنها بنعم أو لا","تجنّب الأسئلة الواسعة جدًا على الإجابة أو الضيّقة جدًا على النقاش","تأكّد أن سؤالك مركّز وقابل للبحث والتنفيذ والنقاش، وذو صلة، وأخلاقي"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$) and takeaways_ar = '[]'::jsonb;
 
 -- arw-q1 Knowledge Check: created if missing
 insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
-select (select id from public.courses where slug = 'academic-research-writing'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2'), 'knowledge_check', 'arw-q1', 'Knowledge Check', 'اختبار قصير', '', 70
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') is not null
+select (select id from public.courses where slug = $c$academic-research-writing$c$), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$), 'knowledge_check', $c$arw-q1$c$, $c$Knowledge Check$c$, $c$اختبار قصير$c$, '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l2$c$) is not null
 on conflict do nothing;
 
-update public.quizzes set title_ar = 'اختبار قصير'
- where key = 'arw-q1' and course_id = (select id from public.courses where slug = 'academic-research-writing') and title_ar = '';
+update public.quizzes set title_ar = $c$اختبار قصير$c$
+ where key = $c$arw-q1$c$ and course_id = (select id from public.courses where slug = $c$academic-research-writing$c$) and title_ar = '';
 
 -- arw-q1: 4 questions, only while it has none
 with target as (
   select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
-   where c.slug = 'academic-research-writing' and qz.key = 'arw-q1'
+   where c.slug = $c$academic-research-writing$c$ and qz.key = $c$arw-q1$c$
      and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
 ), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
   values
-    (1, 'Which of these is the most focused and researchable question?', '["What is the effect of technology on society?","Is remote work a good thing or a bad thing?","How do employees at private companies in Kuwait describe the effect of remote work on their work-life balance?","Did any companies in Kuwait allow remote work last year?"]'::jsonb, 'أيّ هذه الأسئلة هو الأكثر تركيزًا والأكثر قابلية للبحث؟', '["ما أثر التكنولوجيا في المجتمع؟","هل العمل عن بُعد أمر جيد أم سيئ؟","كيف يصف موظفو الشركات الخاصة في الكويت أثر العمل عن بُعد في التوازن بين عملهم وحياتهم؟","هل سمحت أي شركة في الكويت بالعمل عن بُعد في العام الماضي؟"]'::jsonb, 2, 'It names a clear group, place and issue, so you can realistically gather evidence and answer it. The others are too broad, too vague, or answered with a single fact.', 'يحدّد هذا السؤال فئة ومكانًا وقضية واضحة، فيمكنك جمع أدلة واقعية للإجابة عنه. أما الخيارات الأخرى فهي واسعة جدًا أو غامضة أو تكفي للإجابة عنها معلومة واحدة.'),
-    (2, 'Which of these is an open research question?', '["Why do some students at your university prefer to study in the library rather than at home?","Do students at your university use the library at least once a week?","How many hours a day is your university library open during the semester?","Is your university library open later during the exam period?"]'::jsonb, 'أيّ هذه الأسئلة سؤال بحثي مفتوح؟', '["لماذا يفضّل بعض طلاب جامعتك المذاكرة في المكتبة بدلًا من المنزل؟","هل يستخدم طلاب جامعتك المكتبة مرة واحدة على الأقل كل أسبوع؟","كم ساعة تفتح مكتبة جامعتك يوميًا خلال الفصل الدراسي؟","هل تفتح مكتبة جامعتك لساعات أطول خلال فترة الامتحانات؟"]'::jsonb, 0, 'An open question cannot be answered with yes, no or a single fact. Asking ''why'' invites explanation and analysis.', 'السؤال المفتوح لا يُجاب عنه بنعم أو لا أو بمعلومة واحدة. والسؤال بـ«لماذا» يفتح الباب للشرح والتحليل.'),
-    (3, 'A student proposes this question: ''What colour are the chairs in the study rooms of the engineering building?'' What is the main problem?', '["It is too broad to answer in a single paper.","It relies on too many technical terms.","It would need too many academic sources.","It is too narrow and leaves no room for analysis."]'::jsonb, 'اقترح طالب هذا السؤال: «ما لون الكراسي في قاعات المذاكرة بمبنى كلية الهندسة؟» ما المشكلة الأساسية فيه؟', '["أنه واسع جدًا ولا يمكن الإجابة عنه في بحث واحد.","أنه يعتمد على مصطلحات تقنية كثيرة.","أنه يحتاج إلى عدد كبير جدًا من المصادر الأكاديمية.","أنه ضيّق جدًا ولا يترك مجالًا للتحليل."]'::jsonb, 3, 'The answer is one simple fact you can check by looking. A good research question needs evidence and discussion, not just observation.', 'إجابته معلومة بسيطة واحدة تعرفها بمجرد النظر. أما سؤال البحث الجيد فيحتاج إلى أدلة ونقاش، لا إلى ملاحظة فقط.'),
-    (4, 'What makes a research question ''arguable''?', '["It can be answered with one fact from a reference book.","Reasonable people could answer it differently, so you need evidence.","It includes an opinion that the writer feels strongly about.","It is phrased as a yes/no question so the answer is clear."]'::jsonb, 'متى يكون سؤال البحث «قابلًا للنقاش»؟', '["عندما يمكن الإجابة عنه بمعلومة واحدة من كتاب مرجعي.","عندما يمكن لأشخاص منطقيين أن يجيبوا عنه بطرق مختلفة، فتحتاج إلى أدلة.","عندما يتضمّن رأيًا يتمسّك به الكاتب بقوة.","عندما يُصاغ بصيغة نعم أو لا لتكون الإجابة واضحة."]'::jsonb, 1, 'An arguable question has more than one reasonable answer. Your job is to support your answer with evidence and reasoning.', 'السؤال القابل للنقاش له أكثر من إجابة معقولة، ومهمتك أن تدعم إجابتك بالأدلة والتعليل.')
+    (1, $c$Which of these is the most focused and researchable question?$c$, $c$["What is the effect of technology on society?","Is remote work a good thing or a bad thing?","How do employees at private companies in Kuwait describe the effect of remote work on their work-life balance?","Did any companies in Kuwait allow remote work last year?"]$c$::jsonb, $c$أيّ هذه الأسئلة هو الأكثر تركيزًا والأكثر قابلية للبحث؟$c$, $c$["ما أثر التكنولوجيا في المجتمع؟","هل العمل عن بُعد أمر جيد أم سيئ؟","كيف يصف موظفو الشركات الخاصة في الكويت أثر العمل عن بُعد في التوازن بين عملهم وحياتهم؟","هل سمحت أي شركة في الكويت بالعمل عن بُعد في العام الماضي؟"]$c$::jsonb, 2, $c$It names a clear group, place and issue, so you can realistically gather evidence and answer it. The others are too broad, too vague, or answered with a single fact.$c$, $c$يحدّد هذا السؤال فئة ومكانًا وقضية واضحة، فيمكنك جمع أدلة واقعية للإجابة عنه. أما الخيارات الأخرى فهي واسعة جدًا أو غامضة أو تكفي للإجابة عنها معلومة واحدة.$c$),
+    (2, $c$Which of these is an open research question?$c$, $c$["Why do some students at your university prefer to study in the library rather than at home?","Do students at your university use the library at least once a week?","How many hours a day is your university library open during the semester?","Is your university library open later during the exam period?"]$c$::jsonb, $c$أيّ هذه الأسئلة سؤال بحثي مفتوح؟$c$, $c$["لماذا يفضّل بعض طلاب جامعتك المذاكرة في المكتبة بدلًا من المنزل؟","هل يستخدم طلاب جامعتك المكتبة مرة واحدة على الأقل كل أسبوع؟","كم ساعة تفتح مكتبة جامعتك يوميًا خلال الفصل الدراسي؟","هل تفتح مكتبة جامعتك لساعات أطول خلال فترة الامتحانات؟"]$c$::jsonb, 0, $c$An open question cannot be answered with yes, no or a single fact. Asking 'why' invites explanation and analysis.$c$, $c$السؤال المفتوح لا يُجاب عنه بنعم أو لا أو بمعلومة واحدة. والسؤال بـ«لماذا» يفتح الباب للشرح والتحليل.$c$),
+    (3, $c$A student proposes this question: 'What colour are the chairs in the study rooms of the engineering building?' What is the main problem?$c$, $c$["It is too broad to answer in a single paper.","It relies on too many technical terms.","It would need too many academic sources.","It is too narrow and leaves no room for analysis."]$c$::jsonb, $c$اقترح طالب هذا السؤال: «ما لون الكراسي في قاعات المذاكرة بمبنى كلية الهندسة؟» ما المشكلة الأساسية فيه؟$c$, $c$["أنه واسع جدًا ولا يمكن الإجابة عنه في بحث واحد.","أنه يعتمد على مصطلحات تقنية كثيرة.","أنه يحتاج إلى عدد كبير جدًا من المصادر الأكاديمية.","أنه ضيّق جدًا ولا يترك مجالًا للتحليل."]$c$::jsonb, 3, $c$The answer is one simple fact you can check by looking. A good research question needs evidence and discussion, not just observation.$c$, $c$إجابته معلومة بسيطة واحدة تعرفها بمجرد النظر. أما سؤال البحث الجيد فيحتاج إلى أدلة ونقاش، لا إلى ملاحظة فقط.$c$),
+    (4, $c$What makes a research question 'arguable'?$c$, $c$["It can be answered with one fact from a reference book.","Reasonable people could answer it differently, so you need evidence.","It includes an opinion that the writer feels strongly about.","It is phrased as a yes/no question so the answer is clear."]$c$::jsonb, $c$متى يكون سؤال البحث «قابلًا للنقاش»؟$c$, $c$["عندما يمكن الإجابة عنه بمعلومة واحدة من كتاب مرجعي.","عندما يمكن لأشخاص منطقيين أن يجيبوا عنه بطرق مختلفة، فتحتاج إلى أدلة.","عندما يتضمّن رأيًا يتمسّك به الكاتب بقوة.","عندما يُصاغ بصيغة نعم أو لا لتكون الإجابة واضحة."]$c$::jsonb, 1, $c$An arguable question has more than one reasonable answer. Your job is to support your answer with evidence and reasoning.$c$, $c$السؤال القابل للنقاش له أكثر من إجابة معقولة، ومهمتك أن تدعم إجابتك بالأدلة والتعليل.$c$)
 ), added as (
   insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
   select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s
@@ -420,26 +420,26 @@ select a.id, s.correct, s.explanation, s.explanation_ar from added a join src s 
 
 -- arw-l3 Understanding Basic Research Approaches
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l3') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l3') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l3$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l3$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Once you have a research question, you need a way to answer it. That way is your research approach.
+update public.lesson_content set intro = $c$Once you have a research question, you need a way to answer it. That way is your research approach.
 
-In this lesson you will meet the three basic approaches: qualitative, quantitative and mixed methods. You will also learn the difference between primary and secondary sources, and how to choose the approach that fits your question rather than the one that feels most familiar.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l3') and intro = '';
+In this lesson you will meet the three basic approaches: qualitative, quantitative and mixed methods. You will also learn the difference between primary and secondary sources, and how to choose the approach that fits your question rather than the one that feels most familiar.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l3$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'بعد أن يصبح لديك سؤال بحثي، تحتاج إلى طريقة للإجابة عنه. هذه الطريقة هي منهج بحثك.
+update public.lesson_content set intro_ar = $c$بعد أن يصبح لديك سؤال بحثي، تحتاج إلى طريقة للإجابة عنه. هذه الطريقة هي منهج بحثك.
 
-ستتعرّف في هذا الدرس إلى المناهج الأساسية الثلاثة: النوعي، والكمّي، والمختلط. وستتعلّم الفرق بين المصادر الأولية والثانوية، وكيف تختار المنهج الذي يناسب سؤالك، لا المنهج الذي تألفه أكثر.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l3') and intro_ar = '';
+ستتعرّف في هذا الدرس إلى المناهج الأساسية الثلاثة: النوعي، والكمّي، والمختلط. وستتعلّم الفرق بين المصادر الأولية والثانوية، وكيف تختار المنهج الذي يناسب سؤالك، لا المنهج الذي تألفه أكثر.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l3$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Describe qualitative, quantitative and mixed-methods approaches","Tell primary sources from secondary sources","Match a research approach to a research question"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l3') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Describe qualitative, quantitative and mixed-methods approaches","Tell primary sources from secondary sources","Match a research approach to a research question"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l3$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["وصف المنهج النوعي والكمّي والمختلط","التمييز بين المصادر الأولية والمصادر الثانوية","مطابقة منهج البحث مع سؤال البحث"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l3') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["وصف المنهج النوعي والكمّي والمختلط","التمييز بين المصادر الأولية والمصادر الثانوية","مطابقة منهج البحث مع سؤال البحث"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l3$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = 'Your research approach is the overall strategy you use to answer your question. It shapes what kind of information you collect, how you collect it and how you analyse it. The right approach depends on your question, not on personal preference.
+update public.lesson_content set body = $c$Your research approach is the overall strategy you use to answer your question. It shapes what kind of information you collect, how you collect it and how you analyse it. The right approach depends on your question, not on personal preference.
 
 ## Qualitative research
 
@@ -459,13 +459,13 @@ Mixed-methods research combines the two. For example, you might run a short surv
 
 ## Primary and secondary sources
 
-Primary sources are first-hand material: your own interviews or survey results, original data, official documents, or a study''s own report of its findings. Secondary sources discuss, summarise or interpret primary material, such as review articles, textbooks and commentary.
+Primary sources are first-hand material: your own interviews or survey results, original data, official documents, or a study's own report of its findings. Secondary sources discuss, summarise or interpret primary material, such as review articles, textbooks and commentary.
 
 Most student projects use both. Secondary sources show what is already known; primary sources let you add something of your own.
 
 ## Worked example
 
-> Noura''s question asks how students describe their families'' air-conditioning habits and what reasons they give. The words describe and reasons point to experience and meaning, so a qualitative approach fits best.
+> Noura's question asks how students describe their families' air-conditioning habits and what reasons they give. The words describe and reasons point to experience and meaning, so a qualitative approach fits best.
 > She plans short interviews with a small number of fellow students. These interviews will be her primary source.
 > She will also read published research and official information on household energy use in the Gulf as secondary sources, to place her findings in context.
 > She considers adding a short survey for a mixed-methods design, but decides her deadline only allows one method done well.
@@ -474,10 +474,10 @@ Most student projects use both. Secondary sources show what is already known; pr
 
 A common mistake is choosing a survey by default because numbers feel more scientific. If your question asks why or how people experience something, a survey of closed questions may not capture the answer at all. Let the wording of your question guide your choice.
 
-When you are ready, use the Research Approach Worksheet with this lesson to work through these decisions. Write your question at the top, underline its key words, and use the prompts to choose an approach, a method and your main sources.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l3') and body = '';
+When you are ready, use the Research Approach Worksheet with this lesson to work through these decisions. Write your question at the top, underline its key words, and use the prompts to choose an approach, a method and your main sources.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l3$c$) and body = '';
 
-update public.lesson_content set body_ar = 'منهج البحث هو الاستراتيجية العامة التي تتبعها للإجابة عن سؤالك. وهو يحدّد نوع المعلومات التي تجمعها، وطريقة جمعها، وطريقة تحليلها. والمنهج المناسب يتوقف على سؤالك، لا على تفضيلك الشخصي.
+update public.lesson_content set body_ar = $c$منهج البحث هو الاستراتيجية العامة التي تتبعها للإجابة عن سؤالك. وهو يحدّد نوع المعلومات التي تجمعها، وطريقة جمعها، وطريقة تحليلها. والمنهج المناسب يتوقف على سؤالك، لا على تفضيلك الشخصي.
 
 ## البحث النوعي
 
@@ -512,37 +512,37 @@ update public.lesson_content set body_ar = 'منهج البحث هو الاست�
 
 من الأخطاء الشائعة اختيار الاستبانة تلقائيًا لأن الأرقام تبدو أكثر علمية. فإن كان سؤالك عن لماذا أو كيف يعيش الناس تجربة ما، فقد لا تلتقط استبانة ذات أسئلة مغلقة الإجابة أصلًا. دع صياغة سؤالك توجّه اختيارك.
 
-وحين تكون مستعدًا، استعن بورقة عمل مناهج البحث المرفقة بهذا الدرس، فهي ترشدك في هذه القرارات. اكتب سؤالك في أعلاها، وضع خطًا تحت كلماته المفتاحية، واستعن بالأسئلة الإرشادية لتختار المنهج والأداة ومصادرك الرئيسية.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l3') and body_ar = '';
+وحين تكون مستعدًا، استعن بورقة عمل مناهج البحث المرفقة بهذا الدرس، فهي ترشدك في هذه القرارات. اكتب سؤالك في أعلاها، وضع خطًا تحت كلماته المفتاحية، واستعن بالأسئلة الإرشادية لتختار المنهج والأداة ومصادرك الرئيسية.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l3$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Qualitative research explores meanings in words; quantitative research measures in numbers","Mixed methods combine both but need more time","Primary sources are first-hand; secondary sources interpret them","Let the wording of your question choose the approach"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l3') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Qualitative research explores meanings in words; quantitative research measures in numbers","Mixed methods combine both but need more time","Primary sources are first-hand; secondary sources interpret them","Let the wording of your question choose the approach"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l3$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["البحث النوعي يستكشف المعاني بالكلمات، والبحث الكمّي يقيس بالأرقام","المنهج المختلط يجمع الاثنين لكنه يحتاج إلى وقت أطول","المصادر الأولية مباشرة، والثانوية تفسّرها","دع صياغة سؤالك تختار المنهج"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l3') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["البحث النوعي يستكشف المعاني بالكلمات، والبحث الكمّي يقيس بالأرقام","المنهج المختلط يجمع الاثنين لكنه يحتاج إلى وقت أطول","المصادر الأولية مباشرة، والثانوية تفسّرها","دع صياغة سؤالك تختار المنهج"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l3$c$) and takeaways_ar = '[]'::jsonb;
 
 -- arw-l4 Finding and Evaluating Academic Sources
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Not everything you find online belongs in an academic assignment. Your work is only as strong as the sources behind it.
+update public.lesson_content set intro = $c$Not everything you find online belongs in an academic assignment. Your work is only as strong as the sources behind it.
 
-In this lesson you will learn where to search, how to build search terms that return useful results, and how to judge whether a source deserves a place in your work. You will then practise these skills in the Evaluate a Source exercise.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') and intro = '';
+In this lesson you will learn where to search, how to build search terms that return useful results, and how to judge whether a source deserves a place in your work. You will then practise these skills in the Evaluate a Source exercise.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'ليس كل ما تجده على الإنترنت يصلح لواجب أكاديمي. فقوة عملك من قوة المصادر التي يستند إليها.
+update public.lesson_content set intro_ar = $c$ليس كل ما تجده على الإنترنت يصلح لواجب أكاديمي. فقوة عملك من قوة المصادر التي يستند إليها.
 
-ستتعلّم في هذا الدرس أين تبحث، وكيف تبني كلمات بحث تعطيك نتائج مفيدة، وكيف تحكم إن كان المصدر يستحق مكانًا في عملك. ثم تتدرّب على هذه المهارات في تمرين "قيّم مصدرًا".'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') and intro_ar = '';
+ستتعلّم في هذا الدرس أين تبحث، وكيف تبني كلمات بحث تعطيك نتائج مفيدة، وكيف تحكم إن كان المصدر يستحق مكانًا في عملك. ثم تتدرّب على هذه المهارات في تمرين "قيّم مصدرًا".$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Search your library databases with focused keywords","Use AND, OR, NOT, quotation marks and truncation","Explain what peer review is and why it matters","Evaluate a source for currency, relevance, authority, accuracy and purpose"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Search your library databases with focused keywords","Use AND, OR, NOT, quotation marks and truncation","Explain what peer review is and why it matters","Evaluate a source for currency, relevance, authority, accuracy and purpose"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["البحث في قواعد بيانات المكتبة بكلمات مفتاحية مركّزة","استخدام AND وOR وNOT وعلامات التنصيص والبتر","توضيح معنى التحكيم العلمي وسبب أهميته","تقييم المصدر من حيث الحداثة والصلة والمرجعية والدقة والغرض"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["البحث في قواعد بيانات المكتبة بكلمات مفتاحية مركّزة","استخدام AND وOR وNOT وعلامات التنصيص والبتر","توضيح معنى التحكيم العلمي وسبب أهميته","تقييم المصدر من حيث الحداثة والصلة والمرجعية والدقة والغرض"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## Where to search
+update public.lesson_content set body = $c$## Where to search
 
 Start with your university library. Its search page and subject databases give you access to journal articles, books and reports that are often not freely available elsewhere. Many libraries also offer subject guides and librarians who can help you search; using them is a smart move, not a weakness.
 
@@ -558,7 +558,7 @@ Break your research question into its key concepts, then list synonyms for each.
 - Quotation marks keep a phrase together, such as "air conditioning".
 - An asterisk often finds word endings, so behavio* can match behaviour, behavior and behaviours.
 
-Check your database''s help page, because symbols can vary slightly.
+Check your database's help page, because symbols can vary slightly.
 
 ## Peer review
 
@@ -585,10 +585,10 @@ For each source you find, ask five questions:
 
 A common mistake is stopping at the first page of results, or keeping a source simply because its title matches your keywords. Read the abstract before you save anything. A matching title does not guarantee a relevant or reliable source.
 
-When you are ready, open the Evaluate a Source exercise and apply the five questions to a source of your own.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') and body = '';
+When you are ready, open the Evaluate a Source exercise and apply the five questions to a source of your own.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$) and body = '';
 
-update public.lesson_content set body_ar = '## أين تبحث
+update public.lesson_content set body_ar = $c$## أين تبحث
 
 ابدأ بمكتبة جامعتك. فصفحة البحث فيها وقواعد البيانات المتخصصة تتيح لك الوصول إلى مقالات علمية وكتب وتقارير لا تتوافر غالبًا مجانًا في مكان آخر. وكثير من المكتبات تقدّم أدلة للتخصصات وأمناء مكتبات يساعدونك في البحث، والاستعانة بهم تصرّف ذكي لا ضعف.
 
@@ -631,38 +631,38 @@ update public.lesson_content set body_ar = '## أين تبحث
 
 من الأخطاء الشائعة التوقف عند الصفحة الأولى من النتائج، أو الاحتفاظ بمصدر لمجرد أن عنوانه يطابق كلماتك المفتاحية. اقرأ الملخّص قبل أن تحفظ أي شيء، فتطابق العنوان لا يضمن أن المصدر ذو صلة أو موثوق.
 
-وحين تكون مستعدًا، افتح تمرين "قيّم مصدرًا" وطبّق الأسئلة الخمسة على مصدر من اختيارك.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') and body_ar = '';
+وحين تكون مستعدًا، افتح تمرين "قيّم مصدرًا" وطبّق الأسئلة الخمسة على مصدر من اختيارك.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Start your search in your university library, not a general search engine","Combine key concepts with AND, synonyms with OR, and use quotation marks for phrases","Peer review is an important quality filter, but not a guarantee","Check every source for currency, relevance, authority, accuracy and purpose"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Start your search in your university library, not a general search engine","Combine key concepts with AND, synonyms with OR, and use quotation marks for phrases","Peer review is an important quality filter, but not a guarantee","Check every source for currency, relevance, authority, accuracy and purpose"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["ابدأ بحثك في مكتبة جامعتك، لا في محرك بحث عام","اربط المفاهيم الرئيسية بـ AND، والمرادفات بـ OR، واستخدم علامات التنصيص للعبارات","التحكيم العلمي مصفاة مهمة للجودة، لكنه ليس ضمانًا","افحص كل مصدر من حيث الحداثة والصلة والمرجعية والدقة والغرض"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["ابدأ بحثك في مكتبة جامعتك، لا في محرك بحث عام","اربط المفاهيم الرئيسية بـ AND، والمرادفات بـ OR، واستخدم علامات التنصيص للعبارات","التحكيم العلمي مصفاة مهمة للجودة، لكنه ليس ضمانًا","افحص كل مصدر من حيث الحداثة والصلة والمرجعية والدقة والغرض"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$) and takeaways_ar = '[]'::jsonb;
 
 -- arw-e1 Evaluate a Source: created if missing
 insert into public.exercises (lesson_id, key, title, title_ar)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4'), 'arw-e1', 'Evaluate a Source', 'قيّم مصدرًا'
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$), $c$arw-e1$c$, $c$Evaluate a Source$c$, $c$قيّم مصدرًا$c$
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l4$c$) is not null
 on conflict do nothing;
 
-update public.exercises set title_ar = 'قيّم مصدرًا'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') and title_ar = '';
+update public.exercises set title_ar = $c$قيّم مصدرًا$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e1$c$) and title_ar = '';
 
-update public.exercises set scenario = 'You are a second-year student at a university in Kuwait, writing an essay on how remote work is changing office life in the Gulf. While searching online, you find a report that looks useful. The source below is invented for practice.
+update public.exercises set scenario = $c$You are a second-year student at a university in Kuwait, writing an essay on how remote work is changing office life in the Gulf. While searching online, you find a report that looks useful. The source below is invented for practice.
 
 - Title: Working From Anywhere: The Future of the Gulf Office
 - Type: a 6-page report, free to download as a PDF
-- Author: ''The Insights Team'', with no names or qualifications given
+- Author: 'The Insights Team', with no names or qualifications given
 - Publisher: a company that sells video-conferencing software to businesses
 - Date: published in 2016, with no later update
-- Evidence: claims that remote work ''always'' makes teams more productive, but does not explain how this was measured. Most examples are short quotes from the company''s own customers. There is no reference list.
-- Other features: the last page invites readers to sign up for a free trial of the company''s software.
+- Evidence: claims that remote work 'always' makes teams more productive, but does not explain how this was measured. Most examples are short quotes from the company's own customers. There is no reference list.
+- Other features: the last page invites readers to sign up for a free trial of the company's software.
 
-The report was not found through your library database and has not been peer reviewed.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') and scenario = '';
+The report was not found through your library database and has not been peer reviewed.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e1$c$) and scenario = '';
 
-update public.exercises set scenario_ar = 'أنت طالب في السنة الثانية بإحدى الجامعات في الكويت، وتكتب مقالًا عن كيفية تغيير العمل عن بُعد لبيئة المكاتب في الخليج. وأثناء بحثك على الإنترنت وجدت تقريرًا يبدو مفيدًا. المصدر التالي مُختلَق لأغراض التدريب.
+update public.exercises set scenario_ar = $c$أنت طالب في السنة الثانية بإحدى الجامعات في الكويت، وتكتب مقالًا عن كيفية تغيير العمل عن بُعد لبيئة المكاتب في الخليج. وأثناء بحثك على الإنترنت وجدت تقريرًا يبدو مفيدًا. المصدر التالي مُختلَق لأغراض التدريب.
 
 - العنوان: العمل من أي مكان: مستقبل المكتب الخليجي
 - النوع: تقرير من 6 صفحات، متاح للتنزيل مجانًا بصيغة PDF
@@ -672,35 +672,35 @@ update public.exercises set scenario_ar = 'أنت طالب في السنة ال�
 - الأدلة: يزعم أن العمل عن بُعد يرفع إنتاجية الفرق «دائمًا»، دون أن يوضّح كيف قِيست الإنتاجية. ومعظم أمثلته اقتباسات قصيرة من عملاء الشركة نفسها، ولا توجد فيه قائمة مراجع.
 - ملامح أخرى: تدعو الصفحة الأخيرة القرّاء إلى التسجيل في تجربة مجانية لبرنامج الشركة.
 
-لم تجد هذا التقرير عبر قاعدة بيانات المكتبة، ولم يخضع لتحكيم علمي.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') and scenario_ar = '';
+لم تجد هذا التقرير عبر قاعدة بيانات المكتبة، ولم يخضع لتحكيم علمي.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e1$c$) and scenario_ar = '';
 
-update public.exercises set task = 'Write a short evaluation of this source (150 to 250 words). Judge it against currency, relevance, authority, accuracy and purpose. Then decide whether you would use it in your essay, and if so, how. Finish with one or two suggestions for where you would look for stronger sources.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') and task = '';
+update public.exercises set task = $c$Write a short evaluation of this source (150 to 250 words). Judge it against currency, relevance, authority, accuracy and purpose. Then decide whether you would use it in your essay, and if so, how. Finish with one or two suggestions for where you would look for stronger sources.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e1$c$) and task = '';
 
-update public.exercises set task_ar = 'اكتب تقييمًا قصيرًا لهذا المصدر (من 150 إلى 250 كلمة). قيّمه وفق معايير الحداثة والصلة بالموضوع والمرجعية والدقة والغرض. ثم قرّر هل ستستخدمه في مقالك، وإن كان الجواب نعم فكيف. واختم باقتراح أو اقتراحين لأماكن تبحث فيها عن مصادر أقوى.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') and task_ar = '';
+update public.exercises set task_ar = $c$اكتب تقييمًا قصيرًا لهذا المصدر (من 150 إلى 250 كلمة). قيّمه وفق معايير الحداثة والصلة بالموضوع والمرجعية والدقة والغرض. ثم قرّر هل ستستخدمه في مقالك، وإن كان الجواب نعم فكيف. واختم باقتراح أو اقتراحين لأماكن تبحث فيها عن مصادر أقوى.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e1$c$) and task_ar = '';
 
 insert into public.exercise_solutions (exercise_id)
-select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') is not null
+select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e1$c$) where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e1$c$) is not null
 on conflict (exercise_id) do nothing;
 
-update public.exercise_solutions set model_answer = 'Currency: the report was published in 2016 and has not been updated. Remote work in the Gulf has changed a great deal since then, so its picture of office life is likely to be out of date for an essay written today.
+update public.exercise_solutions set model_answer = $c$Currency: the report was published in 2016 and has not been updated. Remote work in the Gulf has changed a great deal since then, so its picture of office life is likely to be out of date for an essay written today.
 
-Relevance: the topic matches my question closely, since it discusses remote work in Gulf offices. This is the report''s main strength.
+Relevance: the topic matches my question closely, since it discusses remote work in Gulf offices. This is the report's main strength.
 
-Authority: no named authors or qualifications are given, only ''The Insights Team''. I cannot tell whether the writers have any research training or expertise in the field.
+Authority: no named authors or qualifications are given, only 'The Insights Team'. I cannot tell whether the writers have any research training or expertise in the field.
 
-Accuracy: the claim that remote work ''always'' improves productivity is very strong, and the report does not explain how productivity was measured. Its examples come from the company''s own customers, and there is no reference list, so I cannot check any of its claims.
+Accuracy: the claim that remote work 'always' improves productivity is very strong, and the report does not explain how productivity was measured. Its examples come from the company's own customers, and there is no reference list, so I cannot check any of its claims.
 
 Purpose: the publisher sells video-conferencing software, and the report ends with a free-trial offer. Its main purpose seems to be marketing, which gives it a clear reason to present remote work positively.
 
 Decision: I would not use this report as evidence for my argument. At most, I could mention it as an example of how technology companies promote remote work, clearly describing who published it and why.
 
-Better sources: I would search my university library''s databases with keywords such as ''remote work'' AND ''Gulf'' OR ''GCC'', limit the results to peer-reviewed articles from the last few years, and ask a subject librarian for help if I find too few results.'
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') and model_answer = '';
+Better sources: I would search my university library's databases with keywords such as 'remote work' AND 'Gulf' OR 'GCC', limit the results to peer-reviewed articles from the last few years, and ask a subject librarian for help if I find too few results.$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e1$c$) and model_answer = '';
 
-update public.exercise_solutions set model_answer_ar = 'الحداثة: نُشر التقرير عام 2016 ولم يُحدَّث. وقد تغيّر العمل عن بُعد في الخليج كثيرًا منذ ذلك الحين، لذا يُرجَّح أن تكون صورته عن بيئة المكاتب قديمة بالنسبة لمقال يُكتب اليوم.
+update public.exercise_solutions set model_answer_ar = $c$الحداثة: نُشر التقرير عام 2016 ولم يُحدَّث. وقد تغيّر العمل عن بُعد في الخليج كثيرًا منذ ذلك الحين، لذا يُرجَّح أن تكون صورته عن بيئة المكاتب قديمة بالنسبة لمقال يُكتب اليوم.
 
 الصلة بالموضوع: يتطابق موضوعه مع سؤالي إلى حد كبير لأنه يناقش العمل عن بُعد في مكاتب الخليج، وهذه أبرز نقاط قوته.
 
@@ -712,37 +712,37 @@ update public.exercise_solutions set model_answer_ar = 'الحداثة: نُشر
 
 القرار: لن أستخدم هذا التقرير دليلًا يدعم حجّتي. وأقصى ما يمكن أن أفعله هو ذكره مثالًا على ترويج شركات التكنولوجيا للعمل عن بُعد، مع توضيح الجهة التي نشرته وسبب نشره.
 
-مصادر أفضل: سأبحث في قواعد بيانات مكتبة جامعتي بكلمات مفتاحية مثل ''remote work'' AND ''Gulf'' OR ''GCC''، وأحصر النتائج في المقالات المحكّمة المنشورة في السنوات الأخيرة، وأطلب مساعدة أمين المكتبة المختص إن وجدت نتائج قليلة.'
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') and model_answer_ar = '';
+مصادر أفضل: سأبحث في قواعد بيانات مكتبة جامعتي بكلمات مفتاحية مثل 'remote work' AND 'Gulf' OR 'GCC'، وأحصر النتائج في المقالات المحكّمة المنشورة في السنوات الأخيرة، وأطلب مساعدة أمين المكتبة المختص إن وجدت نتائج قليلة.$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e1$c$) and model_answer_ar = '';
 
-update public.exercise_solutions set key_considerations = '["Notes that the 2016 date makes the source likely out of date (currency).","Recognises that the topic is relevant, so relevance alone is not enough.","Points out that the authors are unnamed and have no stated expertise (authority).","Questions the unsupported ''always'' claim, the customer quotes and the missing references (accuracy).","Identifies the commercial, marketing purpose and the conflict of interest (purpose).","Makes a clear decision on use and suggests better places to search, such as peer-reviewed articles in library databases."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') and key_considerations = '[]'::jsonb;
+update public.exercise_solutions set key_considerations = $c$["Notes that the 2016 date makes the source likely out of date (currency).","Recognises that the topic is relevant, so relevance alone is not enough.","Points out that the authors are unnamed and have no stated expertise (authority).","Questions the unsupported 'always' claim, the customer quotes and the missing references (accuracy).","Identifies the commercial, marketing purpose and the conflict of interest (purpose).","Makes a clear decision on use and suggests better places to search, such as peer-reviewed articles in library databases."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e1$c$) and key_considerations = '[]'::jsonb;
 
-update public.exercise_solutions set key_considerations_ar = '["يلاحظ أن تاريخ النشر (2016) يجعل المصدر قديمًا على الأرجح (الحداثة).","يدرك أن الموضوع مرتبط بالسؤال، وأن الصلة بالموضوع وحدها لا تكفي.","يشير إلى أن المؤلفين مجهولون ولا خبرة معلنة لهم (المرجعية).","يشكّك في ادعاء «دائمًا» غير المدعوم، وفي اقتباسات العملاء، وفي غياب المراجع (الدقة).","يحدّد الغرض التجاري التسويقي وتضارب المصالح (الغرض).","يتخذ قرارًا واضحًا بشأن استخدام المصدر، ويقترح أماكن أفضل للبحث مثل المقالات المحكّمة في قواعد بيانات المكتبة."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') and key_considerations_ar = '[]'::jsonb;
+update public.exercise_solutions set key_considerations_ar = $c$["يلاحظ أن تاريخ النشر (2016) يجعل المصدر قديمًا على الأرجح (الحداثة).","يدرك أن الموضوع مرتبط بالسؤال، وأن الصلة بالموضوع وحدها لا تكفي.","يشير إلى أن المؤلفين مجهولون ولا خبرة معلنة لهم (المرجعية).","يشكّك في ادعاء «دائمًا» غير المدعوم، وفي اقتباسات العملاء، وفي غياب المراجع (الدقة).","يحدّد الغرض التجاري التسويقي وتضارب المصالح (الغرض).","يتخذ قرارًا واضحًا بشأن استخدام المصدر، ويقترح أماكن أفضل للبحث مثل المقالات المحكّمة في قواعد بيانات المكتبة."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e1$c$) and key_considerations_ar = '[]'::jsonb;
 
 -- arw-l5 Reading and Organizing Academic Literature
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Finding good sources is only half the job. You also need to read them efficiently and keep track of what each one says.
+update public.lesson_content set intro = $c$Finding good sources is only half the job. You also need to read them efficiently and keep track of what each one says.
 
-In this lesson you will learn how to read academic texts strategically, how to take notes you can trust later, and how to organise your reading by theme so that writing becomes much easier.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') and intro = '';
+In this lesson you will learn how to read academic texts strategically, how to take notes you can trust later, and how to organise your reading by theme so that writing becomes much easier.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'العثور على مصادر جيدة نصف المهمة فقط. فأنت تحتاج أيضًا إلى قراءتها بكفاءة وتتبّع ما يقوله كل منها.
+update public.lesson_content set intro_ar = $c$العثور على مصادر جيدة نصف المهمة فقط. فأنت تحتاج أيضًا إلى قراءتها بكفاءة وتتبّع ما يقوله كل منها.
 
-ستتعلّم في هذا الدرس كيف تقرأ النصوص الأكاديمية قراءة استراتيجية، وكيف تدوّن ملاحظات تثق بها لاحقًا، وكيف تنظّم قراءاتك بحسب المحاور، فتصبح الكتابة أسهل بكثير.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') and intro_ar = '';
+ستتعلّم في هذا الدرس كيف تقرأ النصوص الأكاديمية قراءة استراتيجية، وكيف تدوّن ملاحظات تثق بها لاحقًا، وكيف تنظّم قراءاتك بحسب المحاور، فتصبح الكتابة أسهل بكثير.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Read an academic article strategically rather than from start to finish","Take clear notes that separate your words from the author’s","Build a synthesis matrix to organise sources by theme","Describe how a reference manager can help"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Read an academic article strategically rather than from start to finish","Take clear notes that separate your words from the author's","Build a synthesis matrix to organise sources by theme","Describe how a reference manager can help"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["قراءة المقال الأكاديمي قراءة استراتيجية لا من أوله إلى آخره","تدوين ملاحظات واضحة تفصل كلماتك عن كلمات المؤلف","بناء مصفوفة تأليف لتنظيم المصادر بحسب المحاور","توضيح كيف يساعدك برنامج إدارة المراجع"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["قراءة المقال الأكاديمي قراءة استراتيجية لا من أوله إلى آخره","تدوين ملاحظات واضحة تفصل كلماتك عن كلمات المؤلف","بناء مصفوفة تأليف لتنظيم المصادر بحسب المحاور","توضيح كيف يساعدك برنامج إدارة المراجع"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## Read strategically
+update public.lesson_content set body = $c$## Read strategically
 
 You do not need to read every article from the first word to the last. Start with the parts that tell you the most in the least time:
 
@@ -764,7 +764,7 @@ Good notes save you from rereading and protect you from accidental plagiarism. F
 - Exact quotations in quotation marks, with page numbers.
 - Your own reactions, questions and links to other sources, clearly labelled as yours.
 
-Keep the author''s words, your paraphrase and your own ideas visibly separate. Mixing them is how many students copy without meaning to.
+Keep the author's words, your paraphrase and your own ideas visibly separate. Mixing them is how many students copy without meaning to.
 
 ## Organise with a synthesis matrix
 
@@ -784,10 +784,10 @@ A reference manager is software that stores your sources, attaches your notes an
 
 ## Common mistake to avoid
 
-A common mistake is organising notes source by source and then writing the same way: one paragraph per article. This produces a list of summaries, not an argument. Organise by theme from the start, and your writing will compare and connect sources naturally.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') and body = '';
+A common mistake is organising notes source by source and then writing the same way: one paragraph per article. This produces a list of summaries, not an argument. Organise by theme from the start, and your writing will compare and connect sources naturally.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$) and body = '';
 
-update public.lesson_content set body_ar = '## اقرأ قراءة استراتيجية
+update public.lesson_content set body_ar = $c$## اقرأ قراءة استراتيجية
 
 لست بحاجة إلى قراءة كل مقال من أول كلمة إلى آخرها. ابدأ بالأجزاء التي تخبرك بأكثر قدر في أقل وقت:
 
@@ -829,35 +829,35 @@ update public.lesson_content set body_ar = '## اقرأ قراءة استرات�
 
 ## خطأ شائع يجب تجنّبه
 
-من الأخطاء الشائعة تنظيم الملاحظات مصدرًا بعد مصدر، ثم الكتابة بالطريقة نفسها: فقرة لكل مقال. والنتيجة قائمة ملخّصات لا حجّة. نظّم بحسب المحاور من البداية، وستقارن كتابتك بين المصادر وتربطها بشكل طبيعي.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') and body_ar = '';
+من الأخطاء الشائعة تنظيم الملاحظات مصدرًا بعد مصدر، ثم الكتابة بالطريقة نفسها: فقرة لكل مقال. والنتيجة قائمة ملخّصات لا حجّة. نظّم بحسب المحاور من البداية، وستقارن كتابتك بين المصادر وتربطها بشكل طبيعي.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Read the abstract, introduction and conclusion first, then decide how much more to read","Keep quotations, paraphrases and your own ideas clearly separate in your notes","A synthesis matrix organises sources by theme and reveals gaps","A reference manager helps, but always check what it produces"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Read the abstract, introduction and conclusion first, then decide how much more to read","Keep quotations, paraphrases and your own ideas clearly separate in your notes","A synthesis matrix organises sources by theme and reveals gaps","A reference manager helps, but always check what it produces"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["اقرأ الملخّص والمقدمة والخاتمة أولًا، ثم قرّر كم تقرأ بعد ذلك","افصل بوضوح في ملاحظاتك بين الاقتباسات وإعادة الصياغة وأفكارك","مصفوفة التأليف تنظّم المصادر بحسب المحاور وتكشف الفجوات","برنامج إدارة المراجع مفيد، لكن راجع ما ينتجه دائمًا"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["اقرأ الملخّص والمقدمة والخاتمة أولًا، ثم قرّر كم تقرأ بعد ذلك","افصل بوضوح في ملاحظاتك بين الاقتباسات وإعادة الصياغة وأفكارك","مصفوفة التأليف تنظّم المصادر بحسب المحاور وتكشف الفجوات","برنامج إدارة المراجع مفيد، لكن راجع ما ينتجه دائمًا"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$) and takeaways_ar = '[]'::jsonb;
 
 -- arw-q2 Knowledge Check: created if missing
 insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
-select (select id from public.courses where slug = 'academic-research-writing'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5'), 'knowledge_check', 'arw-q2', 'Knowledge Check', 'اختبار قصير', '', 70
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') is not null
+select (select id from public.courses where slug = $c$academic-research-writing$c$), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$), 'knowledge_check', $c$arw-q2$c$, $c$Knowledge Check$c$, $c$اختبار قصير$c$, '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l5$c$) is not null
 on conflict do nothing;
 
-update public.quizzes set title_ar = 'اختبار قصير'
- where key = 'arw-q2' and course_id = (select id from public.courses where slug = 'academic-research-writing') and title_ar = '';
+update public.quizzes set title_ar = $c$اختبار قصير$c$
+ where key = $c$arw-q2$c$ and course_id = (select id from public.courses where slug = $c$academic-research-writing$c$) and title_ar = '';
 
 -- arw-q2: 4 questions, only while it has none
 with target as (
   select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
-   where c.slug = 'academic-research-writing' and qz.key = 'arw-q2'
+   where c.slug = $c$academic-research-writing$c$ and qz.key = $c$arw-q2$c$
      and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
 ), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
   values
-    (1, 'You have found twenty articles for your topic. What is the most efficient first step?', '["Read every article closely from beginning to end.","Read each abstract, introduction and conclusion to decide which to read closely.","Choose the longest articles, because they contain more detail.","Copy the key paragraphs of each article into one document."]'::jsonb, 'وجدت عشرين مقالًا حول موضوعك. ما الخطوة الأولى الأكثر كفاءة؟', '["أن تقرأ كل مقال قراءة متأنية من أوله إلى آخره.","أن تقرأ الملخص والمقدمة والخاتمة لكل مقال لتقرّر ما يستحق القراءة المتأنية.","أن تختار أطول المقالات لأنها تحتوي على تفاصيل أكثر.","أن تنسخ الفقرات المهمة من كل مقال في ملف واحد."]'::jsonb, 1, 'Reading the abstract, introduction and conclusion first shows you quickly which sources are relevant, so you spend your close-reading time where it matters.', 'قراءة الملخص والمقدمة والخاتمة أولًا تكشف لك بسرعة أيّ المصادر مرتبطة بموضوعك، فتخصّص وقت القراءة المتأنية لما يستحقه.'),
-    (2, 'What is a synthesis matrix?', '["An alphabetical list of sources for your reference list.","A summary of one article written in your own words.","A diagram that shows the order of sections in your essay.","A table showing how several sources treat the same themes."]'::jsonb, 'ما مصفوفة التأليف بين المصادر؟', '["قائمة مرتّبة أبجديًا بالمصادر لقائمة المراجع.","ملخص لمقال واحد مكتوب بأسلوبك.","مخطط يوضّح ترتيب أقسام مقالك.","جدول يوضّح كيف تتناول عدة مصادر المحاور نفسها."]'::jsonb, 3, 'A synthesis matrix places sources in rows and themes in columns, so you can see where sources agree, disagree or leave gaps.', 'تضع مصفوفة التأليف المصادر في الصفوف والمحاور في الأعمدة، فترى أين تتفق المصادر وأين تختلف وأين توجد فجوات.'),
-    (3, 'When is close reading the right choice rather than skimming?', '["When a source is clearly relevant and you plan to use its ideas or evidence.","When a source is very long and you are short of time.","When the abstract shows that the source is unrelated to your question.","Before you have looked at the title and the abstract."]'::jsonb, 'متى تكون القراءة المتأنية هي الخيار الصحيح بدلًا من القراءة السريعة؟', '["عندما يكون المصدر مرتبطًا بموضوعك بوضوح وتنوي استخدام أفكاره أو أدلته.","عندما يكون المصدر طويلًا جدًا ووقتك ضيّقًا.","عندما يُظهر الملخص أن المصدر لا علاقة له بسؤالك.","قبل أن تطّلع على العنوان والملخص."]'::jsonb, 0, 'Skimming helps you decide what is relevant. Close reading is for the sources you will actually use, so you understand them accurately.', 'القراءة السريعة تساعدك على تحديد ما يهمّك، أما القراءة المتأنية فهي للمصادر التي ستستخدمها فعلًا لتفهمها فهمًا دقيقًا.'),
-    (4, 'Why is it worth using a reference manager or one consistent note system?', '["It automatically checks whether each source is reliable.","It writes your paraphrases and summaries for you.","It keeps source details and notes together so you can cite accurately later.","It means you no longer need to read the sources yourself."]'::jsonb, 'لماذا يستحق الأمر استخدام برنامج لإدارة المراجع أو نظام ثابت لتدوين الملاحظات؟', '["لأنه يتحقّق تلقائيًا من موثوقية كل مصدر.","لأنه يكتب عنك إعادة الصياغة والملخصات.","لأنه يحفظ بيانات المصادر مع ملاحظاتك لتوثّق بدقة لاحقًا.","لأنه يغنيك عن قراءة المصادر بنفسك."]'::jsonb, 2, 'Keeping full source details with your notes from the start saves time and prevents missing or wrong citations when you write.', 'حفظ بيانات المصدر كاملة مع ملاحظاتك منذ البداية يوفّر الوقت ويمنع التوثيق الناقص أو الخاطئ عند الكتابة.')
+    (1, $c$You have found twenty articles for your topic. What is the most efficient first step?$c$, $c$["Read every article closely from beginning to end.","Read each abstract, introduction and conclusion to decide which to read closely.","Choose the longest articles, because they contain more detail.","Copy the key paragraphs of each article into one document."]$c$::jsonb, $c$وجدت عشرين مقالًا حول موضوعك. ما الخطوة الأولى الأكثر كفاءة؟$c$, $c$["أن تقرأ كل مقال قراءة متأنية من أوله إلى آخره.","أن تقرأ الملخص والمقدمة والخاتمة لكل مقال لتقرّر ما يستحق القراءة المتأنية.","أن تختار أطول المقالات لأنها تحتوي على تفاصيل أكثر.","أن تنسخ الفقرات المهمة من كل مقال في ملف واحد."]$c$::jsonb, 1, $c$Reading the abstract, introduction and conclusion first shows you quickly which sources are relevant, so you spend your close-reading time where it matters.$c$, $c$قراءة الملخص والمقدمة والخاتمة أولًا تكشف لك بسرعة أيّ المصادر مرتبطة بموضوعك، فتخصّص وقت القراءة المتأنية لما يستحقه.$c$),
+    (2, $c$What is a synthesis matrix?$c$, $c$["An alphabetical list of sources for your reference list.","A summary of one article written in your own words.","A diagram that shows the order of sections in your essay.","A table showing how several sources treat the same themes."]$c$::jsonb, $c$ما مصفوفة التأليف بين المصادر؟$c$, $c$["قائمة مرتّبة أبجديًا بالمصادر لقائمة المراجع.","ملخص لمقال واحد مكتوب بأسلوبك.","مخطط يوضّح ترتيب أقسام مقالك.","جدول يوضّح كيف تتناول عدة مصادر المحاور نفسها."]$c$::jsonb, 3, $c$A synthesis matrix places sources in rows and themes in columns, so you can see where sources agree, disagree or leave gaps.$c$, $c$تضع مصفوفة التأليف المصادر في الصفوف والمحاور في الأعمدة، فترى أين تتفق المصادر وأين تختلف وأين توجد فجوات.$c$),
+    (3, $c$When is close reading the right choice rather than skimming?$c$, $c$["When a source is clearly relevant and you plan to use its ideas or evidence.","When a source is very long and you are short of time.","When the abstract shows that the source is unrelated to your question.","Before you have looked at the title and the abstract."]$c$::jsonb, $c$متى تكون القراءة المتأنية هي الخيار الصحيح بدلًا من القراءة السريعة؟$c$, $c$["عندما يكون المصدر مرتبطًا بموضوعك بوضوح وتنوي استخدام أفكاره أو أدلته.","عندما يكون المصدر طويلًا جدًا ووقتك ضيّقًا.","عندما يُظهر الملخص أن المصدر لا علاقة له بسؤالك.","قبل أن تطّلع على العنوان والملخص."]$c$::jsonb, 0, $c$Skimming helps you decide what is relevant. Close reading is for the sources you will actually use, so you understand them accurately.$c$, $c$القراءة السريعة تساعدك على تحديد ما يهمّك، أما القراءة المتأنية فهي للمصادر التي ستستخدمها فعلًا لتفهمها فهمًا دقيقًا.$c$),
+    (4, $c$Why is it worth using a reference manager or one consistent note system?$c$, $c$["It automatically checks whether each source is reliable.","It writes your paraphrases and summaries for you.","It keeps source details and notes together so you can cite accurately later.","It means you no longer need to read the sources yourself."]$c$::jsonb, $c$لماذا يستحق الأمر استخدام برنامج لإدارة المراجع أو نظام ثابت لتدوين الملاحظات؟$c$, $c$["لأنه يتحقّق تلقائيًا من موثوقية كل مصدر.","لأنه يكتب عنك إعادة الصياغة والملخصات.","لأنه يحفظ بيانات المصادر مع ملاحظاتك لتوثّق بدقة لاحقًا.","لأنه يغنيك عن قراءة المصادر بنفسك."]$c$::jsonb, 2, $c$Keeping full source details with your notes from the start saves time and prevents missing or wrong citations when you write.$c$, $c$حفظ بيانات المصدر كاملة مع ملاحظاتك منذ البداية يوفّر الوقت ويمنع التوثيق الناقص أو الخاطئ عند الكتابة.$c$)
 ), added as (
   insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
   select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s
@@ -868,28 +868,28 @@ select a.id, s.correct, s.explanation, s.explanation_ar from added a join src s 
 
 -- arw-l6 Paraphrasing and Synthesizing Sources
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l6') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l6') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l6$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l6$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Academic writing is a conversation with other writers. To join it, you need to bring their ideas into your work accurately and in your own voice.
+update public.lesson_content set intro = $c$Academic writing is a conversation with other writers. To join it, you need to bring their ideas into your work accurately and in your own voice.
 
-In this lesson you will learn when to quote, paraphrase or summarise, how to avoid patchwriting, and how to synthesise several sources so your writing does more than repeat what others said.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l6') and intro = '';
+In this lesson you will learn when to quote, paraphrase or summarise, how to avoid patchwriting, and how to synthesise several sources so your writing does more than repeat what others said.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l6$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'الكتابة الأكاديمية حوار مع كتّاب آخرين. ولتشارك فيه، تحتاج إلى أن تنقل أفكارهم إلى عملك بدقة وبصوتك أنت.
+update public.lesson_content set intro_ar = $c$الكتابة الأكاديمية حوار مع كتّاب آخرين. ولتشارك فيه، تحتاج إلى أن تنقل أفكارهم إلى عملك بدقة وبصوتك أنت.
 
-ستتعلّم في هذا الدرس متى تقتبس، ومتى تعيد الصياغة، ومتى تلخّص، وكيف تتجنّب الترقيع، وكيف تؤلّف بين عدة مصادر لتقدّم كتابتك أكثر من مجرد تكرار ما قاله غيرك.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l6') and intro_ar = '';
+ستتعلّم في هذا الدرس متى تقتبس، ومتى تعيد الصياغة، ومتى تلخّص، وكيف تتجنّب الترقيع، وكيف تؤلّف بين عدة مصادر لتقدّم كتابتك أكثر من مجرد تكرار ما قاله غيرك.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l6$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Choose between quotation, paraphrase and summary","Write a paraphrase that changes both words and structure","Recognise and avoid patchwriting","Combine several sources into one synthesised point"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l6') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Choose between quotation, paraphrase and summary","Write a paraphrase that changes both words and structure","Recognise and avoid patchwriting","Combine several sources into one synthesised point"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l6$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["الاختيار بين الاقتباس وإعادة الصياغة والتلخيص","كتابة إعادة صياغة تغيّر الكلمات والتركيب معًا","التعرّف إلى الترقيع وتجنّبه","دمج عدة مصادر في فكرة واحدة مؤلَّفة"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l6') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["الاختيار بين الاقتباس وإعادة الصياغة والتلخيص","كتابة إعادة صياغة تغيّر الكلمات والتركيب معًا","التعرّف إلى الترقيع وتجنّبه","دمج عدة مصادر في فكرة واحدة مؤلَّفة"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l6$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## Three ways to use a source
+update public.lesson_content set body = $c$## Three ways to use a source
 
-- Quotation: the author''s exact words, in quotation marks, with a citation and usually a page number. Use it when the precise wording matters, such as a definition or a striking phrase.
+- Quotation: the author's exact words, in quotation marks, with a citation and usually a page number. Use it when the precise wording matters, such as a definition or a striking phrase.
 - Paraphrase: one specific idea restated fully in your own words and sentence structure, at about the same level of detail. It still needs a citation.
 - Summary: the main points of a longer passage or a whole source, in your own words and much shorter. It also needs a citation.
 
@@ -927,10 +927,10 @@ Useful phrases include "Both ... and ... suggest", "While ... argues ..., ... fi
 
 A common mistake is believing that changing a few words is enough, or that a paraphrase does not need a citation because the words are now yours. The idea still belongs to the original author. Every paraphrase and summary needs a citation, just like a quotation.
 
-The Paraphrasing Practice Worksheet with this lesson gives you short passages to paraphrase and summarise, with space to compare your version against the original.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l6') and body = '';
+The Paraphrasing Practice Worksheet with this lesson gives you short passages to paraphrase and summarise, with space to compare your version against the original.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l6$c$) and body = '';
 
-update public.lesson_content set body_ar = '## ثلاث طرق لاستخدام المصدر
+update public.lesson_content set body_ar = $c$## ثلاث طرق لاستخدام المصدر
 
 - الاقتباس: كلمات المؤلف نفسها بين علامتي تنصيص، مع التوثيق ورقم الصفحة عادةً. استخدمه حين تهمّ الصياغة الدقيقة، كتعريف أو عبارة لافتة.
 - إعادة الصياغة: فكرة محددة واحدة تعيد قولها كاملة بكلماتك وتركيب جملك، وبمستوى التفصيل نفسه تقريبًا. وتحتاج أيضًا إلى توثيق.
@@ -970,37 +970,37 @@ update public.lesson_content set body_ar = '## ثلاث طرق لاستخدام 
 
 من الأخطاء الشائعة الاعتقاد أن تغيير بضع كلمات يكفي، أو أن إعادة الصياغة لا تحتاج إلى توثيق لأن الكلمات صارت كلماتك. فالفكرة ما زالت ملكًا لمؤلفها الأصلي، وكل إعادة صياغة وكل تلخيص يحتاجان إلى توثيق تمامًا كالاقتباس.
 
-تقدّم لك ورقة عمل للتدرّب على إعادة الصياغة المرفقة بهذا الدرس مقاطع قصيرة لتعيد صياغتها وتلخّصها، مع مساحة لمقارنة نسختك بالأصل.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l6') and body_ar = '';
+تقدّم لك ورقة عمل للتدرّب على إعادة الصياغة المرفقة بهذا الدرس مقاطع قصيرة لتعيد صياغتها وتلخّصها، مع مساحة لمقارنة نسختك بالأصل.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l6$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Quote for exact wording, paraphrase for one idea, summarise for main points","Paraphrase from memory, then check against the original","Swapping synonyms into the original structure is patchwriting, not paraphrasing","Synthesis shows how sources relate and builds your own point"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l6') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Quote for exact wording, paraphrase for one idea, summarise for main points","Paraphrase from memory, then check against the original","Swapping synonyms into the original structure is patchwriting, not paraphrasing","Synthesis shows how sources relate and builds your own point"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l6$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["اقتبس للصياغة الدقيقة، وأعد الصياغة لفكرة واحدة، ولخّص للنقاط الرئيسية","أعد الصياغة من ذاكرتك، ثم قارن بالأصل","استبدال المرادفات مع إبقاء تركيب الأصل ترقيع، لا إعادة صياغة","التأليف بين المصادر يبيّن العلاقة بينها ويبني فكرتك الخاصة"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l6') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["اقتبس للصياغة الدقيقة، وأعد الصياغة لفكرة واحدة، ولخّص للنقاط الرئيسية","أعد الصياغة من ذاكرتك، ثم قارن بالأصل","استبدال المرادفات مع إبقاء تركيب الأصل ترقيع، لا إعادة صياغة","التأليف بين المصادر يبيّن العلاقة بينها ويبني فكرتك الخاصة"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l6$c$) and takeaways_ar = '[]'::jsonb;
 
 -- arw-l7 Developing Academic Arguments
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l7') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l7') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l7$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l7$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'An academic argument is not a fight. It is a reasoned case for a position, supported by evidence and fair to other views.
+update public.lesson_content set intro = $c$An academic argument is not a fight. It is a reasoned case for a position, supported by evidence and fair to other views.
 
-In this lesson you will learn the parts of an academic argument and how they fit together, from a clear thesis statement to a fair response to counterarguments.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l7') and intro = '';
+In this lesson you will learn the parts of an academic argument and how they fit together, from a clear thesis statement to a fair response to counterarguments.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l7$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'الحجّة الأكاديمية ليست شجارًا، بل عرض منطقي لموقف تدعمه الأدلة، ويُنصف الآراء الأخرى.
+update public.lesson_content set intro_ar = $c$الحجّة الأكاديمية ليست شجارًا، بل عرض منطقي لموقف تدعمه الأدلة، ويُنصف الآراء الأخرى.
 
-ستتعلّم في هذا الدرس أجزاء الحجّة الأكاديمية وكيف يتكامل بعضها مع بعض، من عبارة أطروحة واضحة إلى ردّ منصف على الحجج المضادة.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l7') and intro_ar = '';
+ستتعلّم في هذا الدرس أجزاء الحجّة الأكاديمية وكيف يتكامل بعضها مع بعض، من عبارة أطروحة واضحة إلى ردّ منصف على الحجج المضادة.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l7$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Identify the claim, reasons and evidence in an argument","Write a clear, arguable thesis statement","Respond fairly to a counterargument"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l7') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Identify the claim, reasons and evidence in an argument","Write a clear, arguable thesis statement","Respond fairly to a counterargument"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l7$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["تحديد الادّعاء والأسباب والأدلة في الحجّة","كتابة عبارة أطروحة واضحة وقابلة للنقاش","الردّ بإنصاف على حجّة مضادة"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l7') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["تحديد الادّعاء والأسباب والأدلة في الحجّة","كتابة عبارة أطروحة واضحة وقابلة للنقاش","الردّ بإنصاف على حجّة مضادة"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l7$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## What an academic argument is
+update public.lesson_content set body = $c$## What an academic argument is
 
 In academic writing, to argue means to take a position on your research question and support it with reasons and evidence. Your reader should finish your work knowing exactly what you think and why it is reasonable to think it. Even a report built on your own interviews needs an argument: your interpretation of what the information shows.
 
@@ -1032,7 +1032,7 @@ Careful language also helps. Words such as suggests, appears and in this sample 
 ## Worked example
 
 > After her interviews, Noura drafts her thesis:
-> "The students interviewed describe their families'' air-conditioning habits as shaped mainly by comfort expectations and household routine, rather than by cost, which suggests that information about bills alone may do little to change behaviour."
+> "The students interviewed describe their families' air-conditioning habits as shaped mainly by comfort expectations and household routine, rather than by cost, which suggests that information about bills alone may do little to change behaviour."
 > Reason 1: participants describe cooling as a basic need in summer heat.
 > Reason 2: habits such as cooling empty rooms are described as long-standing family routines.
 > Counterargument: some sources find that cost does influence households.
@@ -1040,10 +1040,10 @@ Careful language also helps. Words such as suggests, appears and in this sample 
 
 ## Common mistake to avoid
 
-A common mistake is presenting evidence and expecting the reader to see the point. Quoting a source or an interview and moving straight on leaves the argument to the reader. After each piece of evidence, add at least one sentence explaining what it shows and how it supports your claim.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l7') and body = '';
+A common mistake is presenting evidence and expecting the reader to see the point. Quoting a source or an interview and moving straight on leaves the argument to the reader. After each piece of evidence, add at least one sentence explaining what it shows and how it supports your claim.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l7$c$) and body = '';
 
-update public.lesson_content set body_ar = '## ما الحجّة الأكاديمية؟
+update public.lesson_content set body_ar = $c$## ما الحجّة الأكاديمية؟
 
 في الكتابة الأكاديمية، أن تحتجّ يعني أن تتخذ موقفًا من سؤال بحثك وتدعمه بالأسباب والأدلة. وينبغي أن ينهي القارئ عملك وهو يعرف بالضبط ما تراه، ولماذا يُعدّ رأيك معقولًا. وحتى التقرير المبني على مقابلاتك يحتاج إلى حجّة: تفسيرك لما تدلّ عليه المعلومات.
 
@@ -1083,37 +1083,37 @@ update public.lesson_content set body_ar = '## ما الحجّة الأكادي�
 
 ## خطأ شائع يجب تجنّبه
 
-من الأخطاء الشائعة تقديم الدليل وانتظار أن يفهم القارئ المقصود وحده. فإن اقتبست من مصدر أو مقابلة ثم انتقلت مباشرة إلى غيره، تركت الحجّة للقارئ. أضف بعد كل دليل جملة واحدة على الأقل تشرح ما يدلّ عليه وكيف يدعم ادّعاءك.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l7') and body_ar = '';
+من الأخطاء الشائعة تقديم الدليل وانتظار أن يفهم القارئ المقصود وحده. فإن اقتبست من مصدر أو مقابلة ثم انتقلت مباشرة إلى غيره، تركت الحجّة للقارئ. أضف بعد كل دليل جملة واحدة على الأقل تشرح ما يدلّ عليه وكيف يدعم ادّعاءك.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l7$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["An academic argument is a reasoned position supported by evidence","Claim, reasons, evidence and analysis work together","A strong thesis is specific, arguable, supportable and directional","Responding fairly to counterarguments strengthens your case"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l7') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["An academic argument is a reasoned position supported by evidence","Claim, reasons, evidence and analysis work together","A strong thesis is specific, arguable, supportable and directional","Responding fairly to counterarguments strengthens your case"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l7$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["الحجّة الأكاديمية موقف منطقي تدعمه الأدلة","الادّعاء والأسباب والأدلة والتحليل تعمل معًا","الأطروحة القوية محددة وقابلة للنقاش والدعم وموجِّهة","الردّ المنصف على الحجج المضادة يقوّي موقفك"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l7') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["الحجّة الأكاديمية موقف منطقي تدعمه الأدلة","الادّعاء والأسباب والأدلة والتحليل تعمل معًا","الأطروحة القوية محددة وقابلة للنقاش والدعم وموجِّهة","الردّ المنصف على الحجج المضادة يقوّي موقفك"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l7$c$) and takeaways_ar = '[]'::jsonb;
 
 -- arw-l8 Structuring Academic Writing
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'A strong argument can still lose a reader if it is hard to follow. Structure is what turns your ideas into writing that people can read easily.
+update public.lesson_content set intro = $c$A strong argument can still lose a reader if it is hard to follow. Structure is what turns your ideas into writing that people can read easily.
 
-In this lesson you will learn what belongs in an introduction, body and conclusion, how to build a clear paragraph, and how to guide your reader from one point to the next. You will then practise in the Structure an Argument exercise.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') and intro = '';
+In this lesson you will learn what belongs in an introduction, body and conclusion, how to build a clear paragraph, and how to guide your reader from one point to the next. You will then practise in the Structure an Argument exercise.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'قد تُفقِد الحجّة القوية قارئها إن كان تتبّعها صعبًا. والهيكلة هي ما يحوّل أفكارك إلى كتابة يقرؤها الناس بسهولة.
+update public.lesson_content set intro_ar = $c$قد تُفقِد الحجّة القوية قارئها إن كان تتبّعها صعبًا. والهيكلة هي ما يحوّل أفكارك إلى كتابة يقرؤها الناس بسهولة.
 
-ستتعلّم في هذا الدرس ما يوضع في المقدمة والعرض والخاتمة، وكيف تبني فقرة واضحة، وكيف ترشد قارئك من نقطة إلى أخرى. ثم تتدرّب في تمرين "ابنِ هيكل حجّة".'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') and intro_ar = '';
+ستتعلّم في هذا الدرس ما يوضع في المقدمة والعرض والخاتمة، وكيف تبني فقرة واضحة، وكيف ترشد قارئك من نقطة إلى أخرى. ثم تتدرّب في تمرين "ابنِ هيكل حجّة".$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Plan an introduction, body and conclusion","Build paragraphs with a topic sentence, evidence, analysis and link","Use signposting to guide the reader"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Plan an introduction, body and conclusion","Build paragraphs with a topic sentence, evidence, analysis and link","Use signposting to guide the reader"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["التخطيط للمقدمة والعرض والخاتمة","بناء فقرات تتضمّن جملة مفتاحية ودليلًا وتحليلًا وربطًا","استخدام العبارات الإرشادية لتوجيه القارئ"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["التخطيط للمقدمة والعرض والخاتمة","بناء فقرات تتضمّن جملة مفتاحية ودليلًا وتحليلًا وربطًا","استخدام العبارات الإرشادية لتوجيه القارئ"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = 'Most academic texts, from short essays to research reports, share one basic shape. Your department may ask for extra sections, such as methods or results, so always check your assignment brief. The core logic stays the same.
+update public.lesson_content set body = $c$Most academic texts, from short essays to research reports, share one basic shape. Your department may ask for extra sections, such as methods or results, so always check your assignment brief. The core logic stays the same.
 
 ## The introduction
 
@@ -1136,7 +1136,7 @@ Each body paragraph develops one main point. A reliable pattern is:
 - Analysis: your explanation of what the evidence shows and why it matters.
 - Link: a closing sentence that connects back to the thesis or leads to the next point.
 
-Order your paragraphs so each one builds on the last. Your synthesis matrix themes and your argument''s reasons usually give you this order.
+Order your paragraphs so each one builds on the last. Your synthesis matrix themes and your argument's reasons usually give you this order.
 
 ## The conclusion
 
@@ -1149,9 +1149,9 @@ Signposting is language that tells the reader where they are in your argument. E
 ## Worked example
 
 > The sources in this example are invented for practice.
-> Here is one body paragraph from Noura''s report.
+> Here is one body paragraph from Noura's report.
 > Topic sentence: A second pattern in the interviews is that many cooling habits are described as family routine rather than individual choice.
-> Evidence: Several participants said the air conditioning in their home is never switched off during summer, including in rooms nobody is using. This fits Karim''s (2023) observation that household energy habits often pass between generations.
+> Evidence: Several participants said the air conditioning in their home is never switched off during summer, including in rooms nobody is using. This fits Karim's (2023) observation that household energy habits often pass between generations.
 > Analysis: These accounts suggest that change may depend less on individual students and more on shared household practices.
 > Link: This focus on routine helps explain why cost, discussed in the next section, was rarely mentioned.
 
@@ -1159,10 +1159,10 @@ Signposting is language that tells the reader where they are in your argument. E
 
 A common mistake is writing paragraphs that each contain several half-developed ideas. If a paragraph has two main points, split it. If it has no clear topic sentence, the reader has to guess what it is for.
 
-When you are ready, open the Structure an Argument exercise and arrange a set of points into a clear plan.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') and body = '';
+When you are ready, open the Structure an Argument exercise and arrange a set of points into a clear plan.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$) and body = '';
 
-update public.lesson_content set body_ar = 'تشترك معظم النصوص الأكاديمية، من المقالات القصيرة إلى تقارير البحث، في شكل أساسي واحد. وقد يطلب قسمك أقسامًا إضافية، كالمنهج أو النتائج، فراجع تعليمات الواجب دائمًا. لكن المنطق الأساسي يبقى واحدًا.
+update public.lesson_content set body_ar = $c$تشترك معظم النصوص الأكاديمية، من المقالات القصيرة إلى تقارير البحث، في شكل أساسي واحد. وقد يطلب قسمك أقسامًا إضافية، كالمنهج أو النتائج، فراجع تعليمات الواجب دائمًا. لكن المنطق الأساسي يبقى واحدًا.
 
 ## المقدمة
 
@@ -1208,25 +1208,25 @@ update public.lesson_content set body_ar = 'تشترك معظم النصوص ا�
 
 من الأخطاء الشائعة كتابة فقرات تحمل كل منها عدة أفكار غير مكتملة. فإن كانت في الفقرة نقطتان رئيسيتان، فقسّمها. وإن لم تكن لها جملة مفتاحية واضحة، اضطر القارئ إلى تخمين الغرض منها.
 
-وحين تكون مستعدًا، افتح تمرين "ابنِ هيكل حجّة" ورتّب مجموعة من النقاط في خطة واضحة.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') and body_ar = '';
+وحين تكون مستعدًا، افتح تمرين "ابنِ هيكل حجّة" ورتّب مجموعة من النقاط في خطة واضحة.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Introductions move from general to specific and end with the thesis","Each body paragraph has a topic sentence, evidence, analysis and a link","Conclusions restate, connect and reflect, with no new evidence","Signposting shows the reader where they are in your argument"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Introductions move from general to specific and end with the thesis","Each body paragraph has a topic sentence, evidence, analysis and a link","Conclusions restate, connect and reflect, with no new evidence","Signposting shows the reader where they are in your argument"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["تنتقل المقدمة من العام إلى الخاص وتنتهي بالأطروحة","لكل فقرة عرض جملة مفتاحية ودليل وتحليل وربط","الخاتمة تعيد العرض وتربط وتتأمل، دون أدلة جديدة","العبارات الإرشادية تُري القارئ موقعه في حجّتك"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["تنتقل المقدمة من العام إلى الخاص وتنتهي بالأطروحة","لكل فقرة عرض جملة مفتاحية ودليل وتحليل وربط","الخاتمة تعيد العرض وتربط وتتأمل، دون أدلة جديدة","العبارات الإرشادية تُري القارئ موقعه في حجّتك"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$) and takeaways_ar = '[]'::jsonb;
 
 -- arw-e2 Structure an Argument: created if missing
 insert into public.exercises (lesson_id, key, title, title_ar)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8'), 'arw-e2', 'Structure an Argument', 'ابنِ هيكل حجّة'
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$), $c$arw-e2$c$, $c$Structure an Argument$c$, $c$ابنِ هيكل حجّة$c$
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l8$c$) is not null
 on conflict do nothing;
 
-update public.exercises set title_ar = 'ابنِ هيكل حجّة'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') and title_ar = '';
+update public.exercises set title_ar = $c$ابنِ هيكل حجّة$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e2$c$) and title_ar = '';
 
-update public.exercises set scenario = 'Noura is a first-year student at a university in Kuwait. She must write a 1,000-word argumentative essay on the question: ''Should universities in Kuwait offer more courses online?'' She has done her research, but her first draft jumps between ideas and her tutor says it is hard to follow. The sources in her notes are invented for practice.
+update public.exercises set scenario = $c$Noura is a first-year student at a university in Kuwait. She must write a 1,000-word argumentative essay on the question: 'Should universities in Kuwait offer more courses online?' She has done her research, but her first draft jumps between ideas and her tutor says it is hard to follow. The sources in her notes are invented for practice.
 
 Her notes:
 
@@ -1235,10 +1235,10 @@ Her notes:
 - Reason 2: less daily travel, which helps during the hottest summer months and reduces time lost in traffic (Rahman, 2021).
 - Reason 3: recorded lectures that students can replay when revising (Karim, 2023).
 - Counterargument: some students feel less motivated and miss contact with classmates and tutors (Karim, 2023).
-- Possible response: a blended model, with regular on-campus sessions alongside online study.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') and scenario = '';
+- Possible response: a blended model, with regular on-campus sessions alongside online study.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e2$c$) and scenario = '';
 
-update public.exercises set scenario_ar = 'نورة طالبة في السنة الأولى بإحدى الجامعات في الكويت. مطلوب منها كتابة مقال جدلي من 1,000 كلمة يجيب عن السؤال: «هل ينبغي للجامعات في الكويت أن تقدّم مقررات أكثر عبر الإنترنت؟» أنجزت بحثها، لكن مسودتها الأولى تتنقّل بين الأفكار، وأستاذها يقول إن متابعتها صعبة. المصادر الواردة في ملاحظاتها مُختلَقة لأغراض التدريب.
+update public.exercises set scenario_ar = $c$نورة طالبة في السنة الأولى بإحدى الجامعات في الكويت. مطلوب منها كتابة مقال جدلي من 1,000 كلمة يجيب عن السؤال: «هل ينبغي للجامعات في الكويت أن تقدّم مقررات أكثر عبر الإنترنت؟» أنجزت بحثها، لكن مسودتها الأولى تتنقّل بين الأفكار، وأستاذها يقول إن متابعتها صعبة. المصادر الواردة في ملاحظاتها مُختلَقة لأغراض التدريب.
 
 ملاحظاتها:
 
@@ -1247,24 +1247,24 @@ update public.exercises set scenario_ar = 'نورة طالبة في السنة �
 - السبب 2: تقليل التنقل اليومي، وهذا مفيد في أشد أشهر الصيف حرارة ويقلّل الوقت الضائع في الزحام (Rahman, 2021).
 - السبب 3: محاضرات مسجّلة يمكن للطلاب إعادة مشاهدتها عند المراجعة (Karim, 2023).
 - الحجة المضادة: يشعر بعض الطلاب بدافعية أقل ويفتقدون التواصل مع زملائهم وأساتذتهم (Karim, 2023).
-- رد محتمل: نموذج مدمج يجمع بين لقاءات منتظمة في الحرم الجامعي والدراسة عبر الإنترنت.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') and scenario_ar = '';
+- رد محتمل: نموذج مدمج يجمع بين لقاءات منتظمة في الحرم الجامعي والدراسة عبر الإنترنت.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e2$c$) and scenario_ar = '';
 
-update public.exercises set task = 'Turn Noura''s notes into a clear essay outline (200 to 300 words). Include: a thesis statement; a short plan for the introduction; three body paragraphs, each with a topic sentence, the evidence to use, a note on the analysis and a link back to the thesis; one paragraph that presents the counterargument and a rebuttal; a plan for the conclusion; and at least three signposting phrases she could use.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') and task = '';
+update public.exercises set task = $c$Turn Noura's notes into a clear essay outline (200 to 300 words). Include: a thesis statement; a short plan for the introduction; three body paragraphs, each with a topic sentence, the evidence to use, a note on the analysis and a link back to the thesis; one paragraph that presents the counterargument and a rebuttal; a plan for the conclusion; and at least three signposting phrases she could use.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e2$c$) and task = '';
 
-update public.exercises set task_ar = 'حوّل ملاحظات نورة إلى مخطط واضح للمقال (من 200 إلى 300 كلمة). يجب أن يتضمّن: أطروحة المقال؛ وخطة قصيرة للمقدمة؛ وثلاث فقرات للعرض، لكل منها جملة رئيسية والدليل المستخدم وملاحظة عن التحليل وربط بالأطروحة؛ وفقرة تعرض الحجة المضادة والرد عليها؛ وخطة للخاتمة؛ وثلاث عبارات انتقالية على الأقل يمكنها استخدامها.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') and task_ar = '';
+update public.exercises set task_ar = $c$حوّل ملاحظات نورة إلى مخطط واضح للمقال (من 200 إلى 300 كلمة). يجب أن يتضمّن: أطروحة المقال؛ وخطة قصيرة للمقدمة؛ وثلاث فقرات للعرض، لكل منها جملة رئيسية والدليل المستخدم وملاحظة عن التحليل وربط بالأطروحة؛ وفقرة تعرض الحجة المضادة والرد عليها؛ وخطة للخاتمة؛ وثلاث عبارات انتقالية على الأقل يمكنها استخدامها.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e2$c$) and task_ar = '';
 
 insert into public.exercise_solutions (exercise_id)
-select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') is not null
+select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e2$c$) where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e2$c$) is not null
 on conflict (exercise_id) do nothing;
 
-update public.exercise_solutions set model_answer = 'Thesis: Universities in Kuwait should offer more courses online, within a blended model that keeps regular face-to-face teaching, because online study gives students more flexibility, saves travel time and supports revision.
+update public.exercise_solutions set model_answer = $c$Thesis: Universities in Kuwait should offer more courses online, within a blended model that keeps regular face-to-face teaching, because online study gives students more flexibility, saves travel time and supports revision.
 
 Introduction:
 - Open with the growing use of online learning in higher education.
-- Briefly define ''online course'' and ''blended model''.
+- Briefly define 'online course' and 'blended model'.
 - End with the thesis and a one-line preview of the three reasons.
 
 Body paragraph 1: Flexibility
@@ -1295,13 +1295,13 @@ Conclusion:
 - End with a short recommendation for universities.
 
 Signposting phrases:
-- ''The first reason is...''
-- ''In addition...''
-- ''Some argue that... However...''
-- ''In conclusion...'''
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') and model_answer = '';
+- 'The first reason is...'
+- 'In addition...'
+- 'Some argue that... However...'
+- 'In conclusion...'$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e2$c$) and model_answer = '';
 
-update public.exercise_solutions set model_answer_ar = 'الأطروحة: ينبغي للجامعات في الكويت أن تقدّم مقررات أكثر عبر الإنترنت ضمن نموذج مدمج يحافظ على التدريس الحضوري المنتظم، لأن الدراسة عبر الإنترنت تمنح الطلاب مرونة أكبر، وتوفّر وقت التنقل، وتدعم المراجعة.
+update public.exercise_solutions set model_answer_ar = $c$الأطروحة: ينبغي للجامعات في الكويت أن تقدّم مقررات أكثر عبر الإنترنت ضمن نموذج مدمج يحافظ على التدريس الحضوري المنتظم، لأن الدراسة عبر الإنترنت تمنح الطلاب مرونة أكبر، وتوفّر وقت التنقل، وتدعم المراجعة.
 
 المقدمة:
 - البدء بالانتشار المتزايد للتعلّم عبر الإنترنت في التعليم الجامعي.
@@ -1339,43 +1339,43 @@ update public.exercise_solutions set model_answer_ar = 'الأطروحة: ينب
 - «السبب الأول هو...»
 - «إضافة إلى ذلك...»
 - «يرى بعضهم أن... غير أن...»
-- «وخلاصة القول...»'
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') and model_answer_ar = '';
+- «وخلاصة القول...»$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e2$c$) and model_answer_ar = '';
 
-update public.exercise_solutions set key_considerations = '["A clear, arguable thesis that answers the essay question and previews the reasons.","Each body paragraph has one main point with a topic sentence, evidence, analysis and a link.","Evidence is matched to the right reason and cited.","The counterargument is stated fairly and followed by a reasoned rebuttal.","The conclusion restates the thesis without adding new evidence.","Signposting phrases guide the reader between sections."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') and key_considerations = '[]'::jsonb;
+update public.exercise_solutions set key_considerations = $c$["A clear, arguable thesis that answers the essay question and previews the reasons.","Each body paragraph has one main point with a topic sentence, evidence, analysis and a link.","Evidence is matched to the right reason and cited.","The counterargument is stated fairly and followed by a reasoned rebuttal.","The conclusion restates the thesis without adding new evidence.","Signposting phrases guide the reader between sections."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e2$c$) and key_considerations = '[]'::jsonb;
 
-update public.exercise_solutions set key_considerations_ar = '["أطروحة واضحة قابلة للنقاش تجيب عن سؤال المقال وتمهّد للأسباب.","لكل فقرة عرض فكرة رئيسية واحدة مع جملة رئيسية ودليل وتحليل وربط.","كل دليل في موضعه الصحيح مع السبب المناسب، وموثّق.","تُعرض الحجة المضادة بإنصاف ويتبعها رد مدعوم بالتعليل.","تعيد الخاتمة صياغة الأطروحة دون إضافة أدلة جديدة.","عبارات انتقالية ترشد القارئ بين أجزاء المقال."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') and key_considerations_ar = '[]'::jsonb;
+update public.exercise_solutions set key_considerations_ar = $c$["أطروحة واضحة قابلة للنقاش تجيب عن سؤال المقال وتمهّد للأسباب.","لكل فقرة عرض فكرة رئيسية واحدة مع جملة رئيسية ودليل وتحليل وربط.","كل دليل في موضعه الصحيح مع السبب المناسب، وموثّق.","تُعرض الحجة المضادة بإنصاف ويتبعها رد مدعوم بالتعليل.","تعيد الخاتمة صياغة الأطروحة دون إضافة أدلة جديدة.","عبارات انتقالية ترشد القارئ بين أجزاء المقال."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and e.key = $c$arw-e2$c$) and key_considerations_ar = '[]'::jsonb;
 
 -- arw-l9 Avoiding Plagiarism and Communicating Research Clearly
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Academic integrity means being honest about where your ideas and words come from. Clear communication means making those ideas easy for your reader to understand.
+update public.lesson_content set intro = $c$Academic integrity means being honest about where your ideas and words come from. Clear communication means making those ideas easy for your reader to understand.
 
-In this final lesson you will learn the main forms of plagiarism, how citation protects you, how to think about AI tools responsibly, and how to write in a clear academic style.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') and intro = '';
+In this final lesson you will learn the main forms of plagiarism, how citation protects you, how to think about AI tools responsibly, and how to write in a clear academic style.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'النزاهة الأكاديمية تعني أن تكون صادقًا في بيان مصدر أفكارك وكلماتك. والتواصل الواضح يعني أن تجعل هذه الأفكار سهلة الفهم على قارئك.
+update public.lesson_content set intro_ar = $c$النزاهة الأكاديمية تعني أن تكون صادقًا في بيان مصدر أفكارك وكلماتك. والتواصل الواضح يعني أن تجعل هذه الأفكار سهلة الفهم على قارئك.
 
-ستتعلّم في هذا الدرس الأخير الأشكال الرئيسية للانتحال العلمي، وكيف يحميك التوثيق، وكيف تتعامل مع أدوات الذكاء الاصطناعي بمسؤولية، وكيف تكتب بأسلوب أكاديمي واضح.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') and intro_ar = '';
+ستتعلّم في هذا الدرس الأخير الأشكال الرئيسية للانتحال العلمي، وكيف يحميك التوثيق، وكيف تتعامل مع أدوات الذكاء الاصطناعي بمسؤولية، وكيف تكتب بأسلوب أكاديمي واضح.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Recognise the main types of plagiarism, including self-plagiarism","Know what needs a citation and what does not","Apply your university’s rules on AI tools responsibly","Revise sentences into clear academic style"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Recognise the main types of plagiarism, including self-plagiarism","Know what needs a citation and what does not","Apply your university's rules on AI tools responsibly","Revise sentences into clear academic style"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["التعرّف إلى الأنواع الرئيسية للانتحال العلمي، ومنها الانتحال الذاتي","معرفة ما يحتاج إلى توثيق وما لا يحتاج","تطبيق قواعد جامعتك بشأن أدوات الذكاء الاصطناعي بمسؤولية","تحرير الجمل لتصبح بأسلوب أكاديمي واضح"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["التعرّف إلى الأنواع الرئيسية للانتحال العلمي، ومنها الانتحال الذاتي","معرفة ما يحتاج إلى توثيق وما لا يحتاج","تطبيق قواعد جامعتك بشأن أدوات الذكاء الاصطناعي بمسؤولية","تحرير الجمل لتصبح بأسلوب أكاديمي واضح"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## What plagiarism is
+update public.lesson_content set body = $c$## What plagiarism is
 
-Plagiarism is presenting someone else''s words, ideas or work as your own, whether on purpose or by accident. Common forms include:
+Plagiarism is presenting someone else's words, ideas or work as your own, whether on purpose or by accident. Common forms include:
 
 - Copying text without quotation marks and a citation.
-- Patchwriting: keeping a source''s structure and swapping in synonyms.
-- Using someone''s idea, data or argument without crediting them.
+- Patchwriting: keeping a source's structure and swapping in synonyms.
+- Using someone's idea, data or argument without crediting them.
 - Submitting work that someone else wrote for you.
 - Self-plagiarism: reusing your own earlier assignment without permission.
 
@@ -1389,7 +1389,7 @@ A citation has two parts: a short in-text reference and a full entry in your ref
 
 ## AI tools and academic integrity
 
-Rules on AI chat assistants and writing tools differ between universities, courses and even assignments. Before you use one, check your university''s policy and your assignment brief. If use is allowed, follow any instructions on how to acknowledge it.
+Rules on AI chat assistants and writing tools differ between universities, courses and even assignments. Before you use one, check your university's policy and your assignment brief. If use is allowed, follow any instructions on how to acknowledge it.
 
 Whatever the rules, three habits protect you. Do not present AI-generated text as your own writing. Check every fact, because these tools can produce confident but wrong statements. And never cite a source you have not found and read yourself, because AI tools can invent references that do not exist.
 
@@ -1406,17 +1406,17 @@ Clear academic writing is precise, not complicated:
 ## Worked example
 
 > The sources in this example are invented for practice.
-> Noura''s first draft: "It is a well-known fact that everybody in Kuwait definitely wastes huge amounts of electricity on air conditioning all the time because they do not care."
+> Noura's first draft: "It is a well-known fact that everybody in Kuwait definitely wastes huge amounts of electricity on air conditioning all the time because they do not care."
 > Problems: no evidence or citation, overgeneralisation, judgmental wording.
 > Revised: "Several participants described cooling empty rooms as a normal household routine, a pattern also noted in earlier research on hot climates (Hassan, 2022)."
 > The revision is shorter, cited, limited to her evidence and neutral in tone.
 
 ## Common mistake to avoid
 
-A common mistake is placing one citation at the end of a long paragraph that draws on several sources. The reader cannot tell which idea came from where. Cite each source at the point where you use it, and make clear where your own analysis begins.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') and body = '';
+A common mistake is placing one citation at the end of a long paragraph that draws on several sources. The reader cannot tell which idea came from where. Cite each source at the point where you use it, and make clear where your own analysis begins.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$) and body = '';
 
-update public.lesson_content set body_ar = '## ما الانتحال العلمي؟
+update public.lesson_content set body_ar = $c$## ما الانتحال العلمي؟
 
 الانتحال العلمي أن تقدّم كلمات غيرك أو أفكاره أو عمله على أنها لك، عن قصد أو دون قصد. ومن أشكاله الشائعة:
 
@@ -1460,35 +1460,35 @@ update public.lesson_content set body_ar = '## ما الانتحال العلم�
 
 ## خطأ شائع يجب تجنّبه
 
-من الأخطاء الشائعة وضع توثيق واحد في نهاية فقرة طويلة تعتمد على عدة مصادر، فلا يعرف القارئ أي فكرة جاءت من أين. وثّق كل مصدر في الموضع الذي تستخدمه فيه، ووضّح أين يبدأ تحليلك أنت.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') and body_ar = '';
+من الأخطاء الشائعة وضع توثيق واحد في نهاية فقرة طويلة تعتمد على عدة مصادر، فلا يعرف القارئ أي فكرة جاءت من أين. وثّق كل مصدر في الموضع الذي تستخدمه فيه، ووضّح أين يبدأ تحليلك أنت.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Plagiarism includes copying, patchwriting, uncredited ideas and self-plagiarism","Cite every quotation, paraphrase, summary and specific fact from others","Check your university’s AI policy and verify everything an AI tool produces","Clear academic style is precise, consistent and matched to your evidence"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Plagiarism includes copying, patchwriting, uncredited ideas and self-plagiarism","Cite every quotation, paraphrase, summary and specific fact from others","Check your university's AI policy and verify everything an AI tool produces","Clear academic style is precise, consistent and matched to your evidence"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["يشمل الانتحال العلمي النسخ والترقيع ونسبة أفكار الغير إلى نفسك والانتحال الذاتي","وثّق كل اقتباس وإعادة صياغة وتلخيص وكل معلومة محددة من غيرك","راجع سياسة جامعتك بشأن الذكاء الاصطناعي، وتحقّق من كل ما تنتجه أدواته","الأسلوب الأكاديمي الواضح دقيق ومتّسق ومتناسب مع أدلتك"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["يشمل الانتحال العلمي النسخ والترقيع ونسبة أفكار الغير إلى نفسك والانتحال الذاتي","وثّق كل اقتباس وإعادة صياغة وتلخيص وكل معلومة محددة من غيرك","راجع سياسة جامعتك بشأن الذكاء الاصطناعي، وتحقّق من كل ما تنتجه أدواته","الأسلوب الأكاديمي الواضح دقيق ومتّسق ومتناسب مع أدلتك"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$) and takeaways_ar = '[]'::jsonb;
 
 -- arw-q3 Knowledge Check: created if missing
 insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
-select (select id from public.courses where slug = 'academic-research-writing'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9'), 'knowledge_check', 'arw-q3', 'Knowledge Check', 'اختبار قصير', '', 70
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') is not null
+select (select id from public.courses where slug = $c$academic-research-writing$c$), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$), 'knowledge_check', $c$arw-q3$c$, $c$Knowledge Check$c$, $c$اختبار قصير$c$, '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$academic-research-writing$c$ and l.key = $c$arw-l9$c$) is not null
 on conflict do nothing;
 
-update public.quizzes set title_ar = 'اختبار قصير'
- where key = 'arw-q3' and course_id = (select id from public.courses where slug = 'academic-research-writing') and title_ar = '';
+update public.quizzes set title_ar = $c$اختبار قصير$c$
+ where key = $c$arw-q3$c$ and course_id = (select id from public.courses where slug = $c$academic-research-writing$c$) and title_ar = '';
 
 -- arw-q3: 4 questions, only while it has none
 with target as (
   select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
-   where c.slug = 'academic-research-writing' and qz.key = 'arw-q3'
+   where c.slug = $c$academic-research-writing$c$ and qz.key = $c$arw-q3$c$
      and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
 ), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
   values
-    (1, 'Which of these is an example of self-plagiarism?', '["Quoting a source in quotation marks with a citation.","Discussing your ideas with a classmate before you write.","Paraphrasing a source in your own words and citing it.","Submitting an essay from an earlier course as new work without permission."]'::jsonb, 'أيّ مما يلي يُعدّ مثالًا على الانتحال الذاتي؟', '["أن تقتبس من مصدر بين علامتي تنصيص مع التوثيق.","أن تناقش أفكارك مع زميل قبل أن تبدأ الكتابة.","أن تعيد صياغة مصدر بأسلوبك وتوثّقه.","أن تسلّم مقالًا كتبته لمقرر سابق على أنه عمل جديد دون إذن."]'::jsonb, 3, 'Reusing your own earlier work as if it were new, without your instructor''s permission, is self-plagiarism. The other options are normal, honest practice.', 'إعادة استخدام عملك السابق كأنه جديد، دون إذن من أستاذك، انتحال ذاتي. أما الخيارات الأخرى فممارسات سليمة وأمينة.'),
-    (2, 'A student keeps the sentence structure of a source, swaps some words for synonyms and adds a citation. What is this?', '["An acceptable paraphrase, because the source is cited.","Patchwriting, which can still count as plagiarism even with a citation.","A direct quotation, because the meaning has not changed.","A summary, because some of the words are different."]'::jsonb, 'أبقى طالب على بناء الجمل في المصدر، واستبدل بعض الكلمات بمرادفاتها، ثم أضاف التوثيق. ماذا يُسمّى هذا؟', '["إعادة صياغة مقبولة لأن المصدر موثّق.","ترقيع نصّي، وقد يُعدّ انتحالًا حتى مع التوثيق.","اقتباس مباشر لأن المعنى لم يتغيّر.","تلخيص لأن بعض الكلمات مختلفة."]'::jsonb, 1, 'A real paraphrase changes both the wording and the structure. Swapping words while keeping the original''s shape is patchwriting, and a citation does not fix it.', 'إعادة الصياغة الحقيقية تغيّر الكلمات وبناء الجملة معًا. أما تبديل الكلمات مع الإبقاء على شكل النص الأصلي فهو ترقيع نصّي، ولا يعالجه التوثيق.'),
-    (3, 'You would like to use an AI chat assistant to help with an assignment. What should you do first?', '["Assume it is allowed, because the tool is easy to access.","Use it only for the final draft so that it does not show.","Check your university''s and your course''s policy on AI tools, and follow it.","Ask a classmate whether they used one for the same task."]'::jsonb, 'تريد أن تستعين بمساعد محادثة يعمل بالذكاء الاصطناعي في أحد واجباتك. ما أول ما يجب أن تفعله؟', '["أن تفترض أنه مسموح لأن الأداة متاحة بسهولة.","أن تستخدمه في المسودة النهائية فقط حتى لا يظهر أثره.","أن تراجع سياسة جامعتك ومقررك بشأن أدوات الذكاء الاصطناعي وتلتزم بها.","أن تسأل زميلًا هل استخدمه في الواجب نفسه."]'::jsonb, 2, 'Rules on AI tools differ between universities, courses and even assignments. Check the policy, follow it, and disclose your use if it asks you to.', 'تختلف قواعد استخدام أدوات الذكاء الاصطناعي بين الجامعات والمقررات بل والواجبات. راجع السياسة والتزم بها، وأفصح عن استخدامك إن طُلب منك ذلك.'),
-    (4, 'Which sentence is written in the clearest academic style?', '["Participants said that flexible hours reduced the stress of their daily commute.","It is kind of obvious that flexible hours are really good for basically everyone.","Flexible hours, in many ways and for reasons to be explored, may perhaps reduce stress.","Flexible hours are amazing, and every company should obviously adopt them now."]'::jsonb, 'أيّ الجمل التالية مكتوبة بأوضح أسلوب أكاديمي؟', '["ذكر المشاركون أن ساعات العمل المرنة خفّفت من ضغط تنقّلهم اليومي.","من الواضح نوعًا ما أن ساعات العمل المرنة رائعة جدًا للجميع تقريبًا.","ساعات العمل المرنة، بطرق كثيرة ولأسباب ستُناقش، ربما قد تخفّف الضغط.","ساعات العمل المرنة مذهلة، ويجب على كل شركة أن تعتمدها فورًا بلا شك."]'::jsonb, 0, 'Clear academic style is precise, neutral and direct. The other sentences are too casual, too wordy or too emotional.', 'الأسلوب الأكاديمي الواضح دقيق ومحايد ومباشر. أما الجمل الأخرى فعامّية أو مطوّلة أو عاطفية أكثر من اللازم.')
+    (1, $c$Which of these is an example of self-plagiarism?$c$, $c$["Quoting a source in quotation marks with a citation.","Discussing your ideas with a classmate before you write.","Paraphrasing a source in your own words and citing it.","Submitting an essay from an earlier course as new work without permission."]$c$::jsonb, $c$أيّ مما يلي يُعدّ مثالًا على الانتحال الذاتي؟$c$, $c$["أن تقتبس من مصدر بين علامتي تنصيص مع التوثيق.","أن تناقش أفكارك مع زميل قبل أن تبدأ الكتابة.","أن تعيد صياغة مصدر بأسلوبك وتوثّقه.","أن تسلّم مقالًا كتبته لمقرر سابق على أنه عمل جديد دون إذن."]$c$::jsonb, 3, $c$Reusing your own earlier work as if it were new, without your instructor's permission, is self-plagiarism. The other options are normal, honest practice.$c$, $c$إعادة استخدام عملك السابق كأنه جديد، دون إذن من أستاذك، انتحال ذاتي. أما الخيارات الأخرى فممارسات سليمة وأمينة.$c$),
+    (2, $c$A student keeps the sentence structure of a source, swaps some words for synonyms and adds a citation. What is this?$c$, $c$["An acceptable paraphrase, because the source is cited.","Patchwriting, which can still count as plagiarism even with a citation.","A direct quotation, because the meaning has not changed.","A summary, because some of the words are different."]$c$::jsonb, $c$أبقى طالب على بناء الجمل في المصدر، واستبدل بعض الكلمات بمرادفاتها، ثم أضاف التوثيق. ماذا يُسمّى هذا؟$c$, $c$["إعادة صياغة مقبولة لأن المصدر موثّق.","ترقيع نصّي، وقد يُعدّ انتحالًا حتى مع التوثيق.","اقتباس مباشر لأن المعنى لم يتغيّر.","تلخيص لأن بعض الكلمات مختلفة."]$c$::jsonb, 1, $c$A real paraphrase changes both the wording and the structure. Swapping words while keeping the original's shape is patchwriting, and a citation does not fix it.$c$, $c$إعادة الصياغة الحقيقية تغيّر الكلمات وبناء الجملة معًا. أما تبديل الكلمات مع الإبقاء على شكل النص الأصلي فهو ترقيع نصّي، ولا يعالجه التوثيق.$c$),
+    (3, $c$You would like to use an AI chat assistant to help with an assignment. What should you do first?$c$, $c$["Assume it is allowed, because the tool is easy to access.","Use it only for the final draft so that it does not show.","Check your university's and your course's policy on AI tools, and follow it.","Ask a classmate whether they used one for the same task."]$c$::jsonb, $c$تريد أن تستعين بمساعد محادثة يعمل بالذكاء الاصطناعي في أحد واجباتك. ما أول ما يجب أن تفعله؟$c$, $c$["أن تفترض أنه مسموح لأن الأداة متاحة بسهولة.","أن تستخدمه في المسودة النهائية فقط حتى لا يظهر أثره.","أن تراجع سياسة جامعتك ومقررك بشأن أدوات الذكاء الاصطناعي وتلتزم بها.","أن تسأل زميلًا هل استخدمه في الواجب نفسه."]$c$::jsonb, 2, $c$Rules on AI tools differ between universities, courses and even assignments. Check the policy, follow it, and disclose your use if it asks you to.$c$, $c$تختلف قواعد استخدام أدوات الذكاء الاصطناعي بين الجامعات والمقررات بل والواجبات. راجع السياسة والتزم بها، وأفصح عن استخدامك إن طُلب منك ذلك.$c$),
+    (4, $c$Which sentence is written in the clearest academic style?$c$, $c$["Participants said that flexible hours reduced the stress of their daily commute.","It is kind of obvious that flexible hours are really good for basically everyone.","Flexible hours, in many ways and for reasons to be explored, may perhaps reduce stress.","Flexible hours are amazing, and every company should obviously adopt them now."]$c$::jsonb, $c$أيّ الجمل التالية مكتوبة بأوضح أسلوب أكاديمي؟$c$, $c$["ذكر المشاركون أن ساعات العمل المرنة خفّفت من ضغط تنقّلهم اليومي.","من الواضح نوعًا ما أن ساعات العمل المرنة رائعة جدًا للجميع تقريبًا.","ساعات العمل المرنة، بطرق كثيرة ولأسباب ستُناقش، ربما قد تخفّف الضغط.","ساعات العمل المرنة مذهلة، ويجب على كل شركة أن تعتمدها فورًا بلا شك."]$c$::jsonb, 0, $c$Clear academic style is precise, neutral and direct. The other sentences are too casual, too wordy or too emotional.$c$, $c$الأسلوب الأكاديمي الواضح دقيق ومحايد ومباشر. أما الجمل الأخرى فعامّية أو مطوّلة أو عاطفية أكثر من اللازم.$c$)
 ), added as (
   insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
   select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s
@@ -1499,29 +1499,29 @@ select a.id, s.correct, s.explanation, s.explanation_ar from added a join src s 
 
 -- arw-final Academic Research Challenge
 
-update public.quizzes set description = 'Ten questions that bring together all nine lessons, from choosing a topic to presenting your research with integrity. Score 70% or more to pass.'
- where key = 'arw-final' and course_id = (select id from public.courses where slug = 'academic-research-writing') and description = '';
+update public.quizzes set description = $c$Ten questions that bring together all nine lessons, from choosing a topic to presenting your research with integrity. Score 70% or more to pass.$c$
+ where key = $c$arw-final$c$ and course_id = (select id from public.courses where slug = $c$academic-research-writing$c$) and description = '';
 
-update public.quizzes set description_ar = 'عشرة أسئلة تجمع الدروس التسعة كلها، من اختيار الموضوع إلى عرض بحثك بأمانة علمية. تحتاج إلى 70% أو أكثر لتجتاز التقييم.'
- where key = 'arw-final' and course_id = (select id from public.courses where slug = 'academic-research-writing') and description_ar = '';
+update public.quizzes set description_ar = $c$عشرة أسئلة تجمع الدروس التسعة كلها، من اختيار الموضوع إلى عرض بحثك بأمانة علمية. تحتاج إلى 70% أو أكثر لتجتاز التقييم.$c$
+ where key = $c$arw-final$c$ and course_id = (select id from public.courses where slug = $c$academic-research-writing$c$) and description_ar = '';
 
 -- arw-final: 10 questions, only while it has none
 with target as (
   select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
-   where c.slug = 'academic-research-writing' and qz.key = 'arw-final'
+   where c.slug = $c$academic-research-writing$c$ and qz.key = $c$arw-final$c$
      and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
 ), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
   values
-    (1, 'Your starting topic is ''social media''. Which is the best narrowed version for a short research paper?', '["How university students in Kuwait use social media to look for internships","The history of social media around the world since it began","The good and bad sides of social media in modern life","Social media, technology and how they shape today''s society"]'::jsonb, 'موضوعك المبدئي هو «وسائل التواصل الاجتماعي». أيّ الصيغ التالية هي الأفضل تضييقًا لبحث قصير؟', '["كيف يستخدم طلاب الجامعات في الكويت وسائل التواصل الاجتماعي للبحث عن فرص تدريب","تاريخ وسائل التواصل الاجتماعي حول العالم منذ نشأتها","إيجابيات وسلبيات وسائل التواصل الاجتماعي في الحياة الحديثة","وسائل التواصل الاجتماعي والتكنولوجيا ودورهما في تشكيل مجتمع اليوم"]'::jsonb, 0, 'It focuses on one group, one place and one use, which makes it manageable. The other options are still far too wide for a short paper.', 'تركّز هذه الصيغة على فئة واحدة ومكان واحد واستخدام واحد، فيسهل التعامل معها. أما الخيارات الأخرى فما زالت واسعة جدًا لبحث قصير.'),
-    (2, 'Which of these research questions is too broad?', '["How do first-year students at your university plan their study time during Ramadan?","What methods do small family businesses in Kuwait use to train new staff?","How has education changed across the world over time?","How do commuters in Kuwait City decide between driving and taking a taxi?"]'::jsonb, 'أيّ أسئلة البحث التالية واسع أكثر من اللازم؟', '["كيف يخطّط طلاب السنة الأولى في جامعتك لوقت المذاكرة في رمضان؟","ما الأساليب التي تستخدمها الشركات العائلية الصغيرة في الكويت لتدريب موظفيها الجدد؟","كيف تغيّر التعليم حول العالم عبر الزمن؟","كيف يختار المتنقّلون في مدينة الكويت بين قيادة سياراتهم وركوب سيارة أجرة؟"]'::jsonb, 2, 'It has no limits of place, group or time period, so no single paper could answer it well. The others each focus on a specific group and setting.', 'لا حدود لهذا السؤال من حيث المكان أو الفئة أو الفترة الزمنية، فلا يمكن لبحث واحد أن يجيب عنه جيدًا. أما الأسئلة الأخرى فيركّز كل منها على فئة وسياق محدّدين.'),
-    (3, 'You want to understand how working parents in Kuwait experience reduced Ramadan working hours, in their own words. Which approach fits best?', '["Quantitative: a survey that measures hours worked on number scales","Qualitative: in-depth interviews that explore their experiences","Secondary data only: a review of published employment figures","Mixed methods, because every question about people needs both"]'::jsonb, 'تريد أن تفهم كيف يعيش الآباء والأمهات العاملون في الكويت تجربة تقليص ساعات العمل في رمضان، بكلماتهم هم. أيّ المناهج أنسب؟', '["المنهج الكمّي: استبيان يقيس ساعات العمل بمقاييس رقمية","المنهج النوعي: مقابلات معمّقة تستكشف تجاربهم","البيانات الثانوية فقط: مراجعة أرقام التوظيف المنشورة","المنهج المختلط، لأن كل سؤال عن البشر يحتاج إلى المنهجين"]'::jsonb, 1, 'Your question asks about experiences and meanings in people''s own words, which is what qualitative methods such as interviews are designed to capture.', 'سؤالك يدور حول التجارب والمعاني كما يرويها أصحابها، وهذا ما صُمّمت المناهج النوعية كالمقابلات لالتقاطه.'),
-    (4, 'In a library database you search for: remote work AND Gulf. What does AND do?', '["It finds sources that mention either term, giving more results.","It removes every source that mentions the Gulf.","It searches only for the exact phrase ''remote work and Gulf''.","It finds only sources that mention both terms, narrowing results."]'::jsonb, 'بحثت في قاعدة بيانات المكتبة عن: remote work AND Gulf. ما وظيفة AND هنا؟', '["تجد المصادر التي تذكر أيًّا من المصطلحين، فتزيد النتائج.","تستبعد كل مصدر يذكر الخليج.","تبحث عن العبارة الحرفية «remote work and Gulf» فقط.","تجد المصادر التي تذكر المصطلحين معًا فقط، فتضيّق النتائج."]'::jsonb, 3, 'AND requires both terms to appear, so it narrows your search. OR widens it to either term, and NOT excludes a term.', 'تشترط AND ظهور المصطلحين معًا، فتضيّق البحث. أما OR فتوسّعه ليشمل أيًّا منهما، وNOT تستبعد مصطلحًا.'),
-    (5, 'You find a web article about summer electricity use in Kuwait. It has no author or date and is published by a company that sells air-conditioning units. What is the biggest concern?', '["Length: the article is probably too short to be useful.","Language: it is written in English rather than Arabic.","Authority and purpose: the author is unknown and the publisher has products to sell.","Currency only: everything else is fine as long as it is recent."]'::jsonb, 'وجدت مقالًا على الإنترنت عن استهلاك الكهرباء في الصيف في الكويت. لا يذكر مؤلفًا ولا تاريخًا، وتنشره شركة تبيع أجهزة التكييف. ما أكبر مصدر للقلق؟', '["الطول: المقال على الأرجح أقصر من أن يكون مفيدًا.","اللغة: إنه مكتوب بالإنجليزية لا بالعربية.","المرجعية والغرض: المؤلف مجهول والناشر لديه منتجات يبيعها.","الحداثة فقط: كل شيء آخر مقبول ما دام المقال حديثًا."]'::jsonb, 2, 'Without an author you cannot judge expertise, and a seller of air-conditioning units has a commercial reason to shape the message. Those are the most serious problems here.', 'من دون مؤلف لا يمكنك الحكم على الخبرة، والشركة التي تبيع أجهزة التكييف لديها دافع تجاري لتوجيه الرسالة. وهاتان أخطر المشكلات هنا.'),
-    (6, 'You are taking notes on an article you will use in your essay. What should good notes include?', '["Full source details, key points in your own words, and any exact words in quotation marks with page numbers","Long passages copied without quotation marks, so you can reword them later","Only your opinion of the article, because the details are easy to find again","Only the title and the year, because you can always reread the abstract"]'::jsonb, 'تدوّن ملاحظات عن مقال ستستخدمه في مقالك. ماذا ينبغي أن تتضمّن الملاحظات الجيدة؟', '["بيانات المصدر كاملة، والأفكار الرئيسية بأسلوبك، وأي كلمات حرفية بين علامتي تنصيص مع أرقام الصفحات","فقرات طويلة منسوخة دون علامات تنصيص لتعيد صياغتها لاحقًا","رأيك في المقال فقط، لأن التفاصيل يسهل العثور عليها مرة أخرى","العنوان وسنة النشر فقط، لأنك تستطيع دائمًا إعادة قراءة الملخص"]'::jsonb, 0, 'Clear notes separate your words from the author''s and keep the details you need to cite. Copying without marks is a common route to accidental plagiarism.', 'الملاحظات الواضحة تفصل بين كلماتك وكلمات المؤلف، وتحفظ البيانات التي تحتاجها للتوثيق. أما النسخ دون علامات فطريق شائع إلى الانتحال غير المقصود.'),
-    (7, 'Which sentence synthesises sources rather than listing them? (The sources in this example are invented for practice.)', '["Hassan (2022) studied remote work. Karim (2023) also studied remote work.","Remote work is discussed in many sources, which shows that it is important.","Karim (2023) wrote a long and detailed article about remote work in offices.","Hassan (2022) and Karim (2023) both link remote work to flexibility, but only Karim warns it can weaken team communication."]'::jsonb, 'أيّ الجمل التالية تؤلّف بين المصادر بدلًا من سردها؟ (المصادر في هذا المثال مُختلَقة لأغراض التدريب.)', '["درس Hassan (2022) العمل عن بُعد. ودرس Karim (2023) أيضًا العمل عن بُعد.","يُناقَش العمل عن بُعد في مصادر كثيرة، وهذا يدل على أهميته.","كتب Karim (2023) مقالًا طويلًا ومفصّلًا عن العمل عن بُعد في المكاتب.","يربط كل من Hassan (2022) وKarim (2023) العمل عن بُعد بالمرونة، لكن Karim وحده ينبّه إلى أنه قد يُضعف التواصل داخل الفريق."]'::jsonb, 3, 'Synthesis connects sources: it shows where they agree and where they differ. The other options only list or describe sources one at a time.', 'التأليف بين المصادر يصل بينها، فيبيّن أين تتفق وأين تختلف. أما الخيارات الأخرى فتسرد المصادر أو تصفها واحدًا تلو الآخر.'),
-    (8, 'Why include a counterargument followed by a rebuttal in an academic argument?', '["To show the reader that you are unsure about your own claim","To recognise a reasonable objection and explain why your claim still holds","To add an extra viewpoint so the essay reaches the word count","To replace your thesis statement with a more balanced one"]'::jsonb, 'لماذا تضمّن حجة مضادة يتبعها رد في الحجاج الأكاديمي؟', '["لتُظهر للقارئ أنك غير متأكد من ادعائك","لتعترف باعتراض معقول وتوضّح لماذا يظل ادعاؤك صحيحًا","لتضيف وجهة نظر أخرى حتى يبلغ المقال عدد الكلمات المطلوب","لتستبدل بأطروحتك أطروحة أكثر توازنًا"]'::jsonb, 1, 'Dealing fairly with an objection, and answering it with reasons and evidence, makes your argument more convincing.', 'التعامل المنصف مع الاعتراض، والرد عليه بالتعليل والأدلة، يجعل حجّتك أكثر إقناعًا.'),
-    (9, 'A classmate''s body paragraph has a topic sentence followed by two quotations, and then it ends. What is it missing?', '["A second topic sentence that repeats the main point","More quotations to make the evidence stronger","Analysis that explains the evidence, and a link back to the thesis","A counterargument, because every paragraph needs one"]'::jsonb, 'فقرة العرض التي كتبها زميلك تبدأ بجملة رئيسية يتبعها اقتباسان، ثم تنتهي. ما الذي ينقصها؟', '["جملة رئيسية ثانية تكرّر الفكرة الأساسية","مزيد من الاقتباسات لتقوية الأدلة","تحليل يشرح الأدلة، وربط يعيدها إلى الأطروحة","حجة مضادة، لأن كل فقرة تحتاج إلى واحدة"]'::jsonb, 2, 'Evidence does not speak for itself. A strong paragraph explains how the evidence supports the point and then links it back to the thesis.', 'الأدلة لا تتحدث عن نفسها. الفقرة القوية تشرح كيف يدعم الدليل الفكرة، ثم تربطها بالأطروحة.'),
-    (10, 'A student copies two sentences from a report into her essay word for word. She adds a citation but no quotation marks. Is this acceptable?', '["Yes, because the citation shows where the words came from.","No, exact words need quotation marks as well as a citation.","Yes, as long as the copied text is shorter than a paragraph.","No, because you may never use another writer''s exact words."]'::jsonb, 'نسخت طالبة جملتين من تقرير إلى مقالها حرفيًا، وأضافت التوثيق دون علامتي تنصيص. هل هذا مقبول؟', '["نعم، لأن التوثيق يبيّن مصدر الكلمات.","لا، فالكلمات الحرفية تحتاج إلى علامتي تنصيص إضافة إلى التوثيق.","نعم، ما دام النص المنسوخ أقصر من فقرة.","لا، لأنه لا يجوز أبدًا استخدام كلمات كاتب آخر بحرفها."]'::jsonb, 1, 'A citation shows where an idea came from, and quotation marks show that the words are not yours. Exact words need both.', 'التوثيق يبيّن مصدر الفكرة، وعلامتا التنصيص تبيّنان أن الكلمات ليست كلماتك. والكلمات الحرفية تحتاج إلى الأمرين معًا.')
+    (1, $c$Your starting topic is 'social media'. Which is the best narrowed version for a short research paper?$c$, $c$["How university students in Kuwait use social media to look for internships","The history of social media around the world since it began","The good and bad sides of social media in modern life","Social media, technology and how they shape today's society"]$c$::jsonb, $c$موضوعك المبدئي هو «وسائل التواصل الاجتماعي». أيّ الصيغ التالية هي الأفضل تضييقًا لبحث قصير؟$c$, $c$["كيف يستخدم طلاب الجامعات في الكويت وسائل التواصل الاجتماعي للبحث عن فرص تدريب","تاريخ وسائل التواصل الاجتماعي حول العالم منذ نشأتها","إيجابيات وسلبيات وسائل التواصل الاجتماعي في الحياة الحديثة","وسائل التواصل الاجتماعي والتكنولوجيا ودورهما في تشكيل مجتمع اليوم"]$c$::jsonb, 0, $c$It focuses on one group, one place and one use, which makes it manageable. The other options are still far too wide for a short paper.$c$, $c$تركّز هذه الصيغة على فئة واحدة ومكان واحد واستخدام واحد، فيسهل التعامل معها. أما الخيارات الأخرى فما زالت واسعة جدًا لبحث قصير.$c$),
+    (2, $c$Which of these research questions is too broad?$c$, $c$["How do first-year students at your university plan their study time during Ramadan?","What methods do small family businesses in Kuwait use to train new staff?","How has education changed across the world over time?","How do commuters in Kuwait City decide between driving and taking a taxi?"]$c$::jsonb, $c$أيّ أسئلة البحث التالية واسع أكثر من اللازم؟$c$, $c$["كيف يخطّط طلاب السنة الأولى في جامعتك لوقت المذاكرة في رمضان؟","ما الأساليب التي تستخدمها الشركات العائلية الصغيرة في الكويت لتدريب موظفيها الجدد؟","كيف تغيّر التعليم حول العالم عبر الزمن؟","كيف يختار المتنقّلون في مدينة الكويت بين قيادة سياراتهم وركوب سيارة أجرة؟"]$c$::jsonb, 2, $c$It has no limits of place, group or time period, so no single paper could answer it well. The others each focus on a specific group and setting.$c$, $c$لا حدود لهذا السؤال من حيث المكان أو الفئة أو الفترة الزمنية، فلا يمكن لبحث واحد أن يجيب عنه جيدًا. أما الأسئلة الأخرى فيركّز كل منها على فئة وسياق محدّدين.$c$),
+    (3, $c$You want to understand how working parents in Kuwait experience reduced Ramadan working hours, in their own words. Which approach fits best?$c$, $c$["Quantitative: a survey that measures hours worked on number scales","Qualitative: in-depth interviews that explore their experiences","Secondary data only: a review of published employment figures","Mixed methods, because every question about people needs both"]$c$::jsonb, $c$تريد أن تفهم كيف يعيش الآباء والأمهات العاملون في الكويت تجربة تقليص ساعات العمل في رمضان، بكلماتهم هم. أيّ المناهج أنسب؟$c$, $c$["المنهج الكمّي: استبيان يقيس ساعات العمل بمقاييس رقمية","المنهج النوعي: مقابلات معمّقة تستكشف تجاربهم","البيانات الثانوية فقط: مراجعة أرقام التوظيف المنشورة","المنهج المختلط، لأن كل سؤال عن البشر يحتاج إلى المنهجين"]$c$::jsonb, 1, $c$Your question asks about experiences and meanings in people's own words, which is what qualitative methods such as interviews are designed to capture.$c$, $c$سؤالك يدور حول التجارب والمعاني كما يرويها أصحابها، وهذا ما صُمّمت المناهج النوعية كالمقابلات لالتقاطه.$c$),
+    (4, $c$In a library database you search for: remote work AND Gulf. What does AND do?$c$, $c$["It finds sources that mention either term, giving more results.","It removes every source that mentions the Gulf.","It searches only for the exact phrase 'remote work and Gulf'.","It finds only sources that mention both terms, narrowing results."]$c$::jsonb, $c$بحثت في قاعدة بيانات المكتبة عن: remote work AND Gulf. ما وظيفة AND هنا؟$c$, $c$["تجد المصادر التي تذكر أيًّا من المصطلحين، فتزيد النتائج.","تستبعد كل مصدر يذكر الخليج.","تبحث عن العبارة الحرفية «remote work and Gulf» فقط.","تجد المصادر التي تذكر المصطلحين معًا فقط، فتضيّق النتائج."]$c$::jsonb, 3, $c$AND requires both terms to appear, so it narrows your search. OR widens it to either term, and NOT excludes a term.$c$, $c$تشترط AND ظهور المصطلحين معًا، فتضيّق البحث. أما OR فتوسّعه ليشمل أيًّا منهما، وNOT تستبعد مصطلحًا.$c$),
+    (5, $c$You find a web article about summer electricity use in Kuwait. It has no author or date and is published by a company that sells air-conditioning units. What is the biggest concern?$c$, $c$["Length: the article is probably too short to be useful.","Language: it is written in English rather than Arabic.","Authority and purpose: the author is unknown and the publisher has products to sell.","Currency only: everything else is fine as long as it is recent."]$c$::jsonb, $c$وجدت مقالًا على الإنترنت عن استهلاك الكهرباء في الصيف في الكويت. لا يذكر مؤلفًا ولا تاريخًا، وتنشره شركة تبيع أجهزة التكييف. ما أكبر مصدر للقلق؟$c$, $c$["الطول: المقال على الأرجح أقصر من أن يكون مفيدًا.","اللغة: إنه مكتوب بالإنجليزية لا بالعربية.","المرجعية والغرض: المؤلف مجهول والناشر لديه منتجات يبيعها.","الحداثة فقط: كل شيء آخر مقبول ما دام المقال حديثًا."]$c$::jsonb, 2, $c$Without an author you cannot judge expertise, and a seller of air-conditioning units has a commercial reason to shape the message. Those are the most serious problems here.$c$, $c$من دون مؤلف لا يمكنك الحكم على الخبرة، والشركة التي تبيع أجهزة التكييف لديها دافع تجاري لتوجيه الرسالة. وهاتان أخطر المشكلات هنا.$c$),
+    (6, $c$You are taking notes on an article you will use in your essay. What should good notes include?$c$, $c$["Full source details, key points in your own words, and any exact words in quotation marks with page numbers","Long passages copied without quotation marks, so you can reword them later","Only your opinion of the article, because the details are easy to find again","Only the title and the year, because you can always reread the abstract"]$c$::jsonb, $c$تدوّن ملاحظات عن مقال ستستخدمه في مقالك. ماذا ينبغي أن تتضمّن الملاحظات الجيدة؟$c$, $c$["بيانات المصدر كاملة، والأفكار الرئيسية بأسلوبك، وأي كلمات حرفية بين علامتي تنصيص مع أرقام الصفحات","فقرات طويلة منسوخة دون علامات تنصيص لتعيد صياغتها لاحقًا","رأيك في المقال فقط، لأن التفاصيل يسهل العثور عليها مرة أخرى","العنوان وسنة النشر فقط، لأنك تستطيع دائمًا إعادة قراءة الملخص"]$c$::jsonb, 0, $c$Clear notes separate your words from the author's and keep the details you need to cite. Copying without marks is a common route to accidental plagiarism.$c$, $c$الملاحظات الواضحة تفصل بين كلماتك وكلمات المؤلف، وتحفظ البيانات التي تحتاجها للتوثيق. أما النسخ دون علامات فطريق شائع إلى الانتحال غير المقصود.$c$),
+    (7, $c$Which sentence synthesises sources rather than listing them? (The sources in this example are invented for practice.)$c$, $c$["Hassan (2022) studied remote work. Karim (2023) also studied remote work.","Remote work is discussed in many sources, which shows that it is important.","Karim (2023) wrote a long and detailed article about remote work in offices.","Hassan (2022) and Karim (2023) both link remote work to flexibility, but only Karim warns it can weaken team communication."]$c$::jsonb, $c$أيّ الجمل التالية تؤلّف بين المصادر بدلًا من سردها؟ (المصادر في هذا المثال مُختلَقة لأغراض التدريب.)$c$, $c$["درس Hassan (2022) العمل عن بُعد. ودرس Karim (2023) أيضًا العمل عن بُعد.","يُناقَش العمل عن بُعد في مصادر كثيرة، وهذا يدل على أهميته.","كتب Karim (2023) مقالًا طويلًا ومفصّلًا عن العمل عن بُعد في المكاتب.","يربط كل من Hassan (2022) وKarim (2023) العمل عن بُعد بالمرونة، لكن Karim وحده ينبّه إلى أنه قد يُضعف التواصل داخل الفريق."]$c$::jsonb, 3, $c$Synthesis connects sources: it shows where they agree and where they differ. The other options only list or describe sources one at a time.$c$, $c$التأليف بين المصادر يصل بينها، فيبيّن أين تتفق وأين تختلف. أما الخيارات الأخرى فتسرد المصادر أو تصفها واحدًا تلو الآخر.$c$),
+    (8, $c$Why include a counterargument followed by a rebuttal in an academic argument?$c$, $c$["To show the reader that you are unsure about your own claim","To recognise a reasonable objection and explain why your claim still holds","To add an extra viewpoint so the essay reaches the word count","To replace your thesis statement with a more balanced one"]$c$::jsonb, $c$لماذا تضمّن حجة مضادة يتبعها رد في الحجاج الأكاديمي؟$c$, $c$["لتُظهر للقارئ أنك غير متأكد من ادعائك","لتعترف باعتراض معقول وتوضّح لماذا يظل ادعاؤك صحيحًا","لتضيف وجهة نظر أخرى حتى يبلغ المقال عدد الكلمات المطلوب","لتستبدل بأطروحتك أطروحة أكثر توازنًا"]$c$::jsonb, 1, $c$Dealing fairly with an objection, and answering it with reasons and evidence, makes your argument more convincing.$c$, $c$التعامل المنصف مع الاعتراض، والرد عليه بالتعليل والأدلة، يجعل حجّتك أكثر إقناعًا.$c$),
+    (9, $c$A classmate's body paragraph has a topic sentence followed by two quotations, and then it ends. What is it missing?$c$, $c$["A second topic sentence that repeats the main point","More quotations to make the evidence stronger","Analysis that explains the evidence, and a link back to the thesis","A counterargument, because every paragraph needs one"]$c$::jsonb, $c$فقرة العرض التي كتبها زميلك تبدأ بجملة رئيسية يتبعها اقتباسان، ثم تنتهي. ما الذي ينقصها؟$c$, $c$["جملة رئيسية ثانية تكرّر الفكرة الأساسية","مزيد من الاقتباسات لتقوية الأدلة","تحليل يشرح الأدلة، وربط يعيدها إلى الأطروحة","حجة مضادة، لأن كل فقرة تحتاج إلى واحدة"]$c$::jsonb, 2, $c$Evidence does not speak for itself. A strong paragraph explains how the evidence supports the point and then links it back to the thesis.$c$, $c$الأدلة لا تتحدث عن نفسها. الفقرة القوية تشرح كيف يدعم الدليل الفكرة، ثم تربطها بالأطروحة.$c$),
+    (10, $c$A student copies two sentences from a report into her essay word for word. She adds a citation but no quotation marks. Is this acceptable?$c$, $c$["Yes, because the citation shows where the words came from.","No, exact words need quotation marks as well as a citation.","Yes, as long as the copied text is shorter than a paragraph.","No, because you may never use another writer's exact words."]$c$::jsonb, $c$نسخت طالبة جملتين من تقرير إلى مقالها حرفيًا، وأضافت التوثيق دون علامتي تنصيص. هل هذا مقبول؟$c$, $c$["نعم، لأن التوثيق يبيّن مصدر الكلمات.","لا، فالكلمات الحرفية تحتاج إلى علامتي تنصيص إضافة إلى التوثيق.","نعم، ما دام النص المنسوخ أقصر من فقرة.","لا، لأنه لا يجوز أبدًا استخدام كلمات كاتب آخر بحرفها."]$c$::jsonb, 1, $c$A citation shows where an idea came from, and quotation marks show that the words are not yours. Exact words need both.$c$, $c$التوثيق يبيّن مصدر الفكرة، وعلامتا التنصيص تبيّنان أن الكلمات ليست كلماتك. والكلمات الحرفية تحتاج إلى الأمرين معًا.$c$)
 ), added as (
   insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
   select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s
@@ -1534,44 +1534,44 @@ select a.id, s.correct, s.explanation, s.explanation_ar from added a join src s 
 -- Prompt Engineering for Workplace Productivity
 -- ---------------------------------------------------------------------
 
-update public.courses set subtitle = 'Write clear prompts that turn AI tools into reliable help for everyday work.'
- where slug = 'prompt-engineering' and subtitle = '';
+update public.courses set subtitle = $c$Write clear prompts that turn AI tools into reliable help for everyday work.$c$
+ where slug = $c$prompt-engineering$c$ and subtitle = '';
 
-update public.courses set subtitle_ar = 'اكتب أوامر واضحة تجعل أدوات الذكاء الاصطناعي عونًا موثوقًا في عملك اليومي.'
- where slug = 'prompt-engineering' and subtitle_ar = '';
+update public.courses set subtitle_ar = $c$اكتب أوامر واضحة تجعل أدوات الذكاء الاصطناعي عونًا موثوقًا في عملك اليومي.$c$
+ where slug = $c$prompt-engineering$c$ and subtitle_ar = '';
 
-update public.courses set long_description = 'AI tools can draft emails, summarise reports and outline presentations in seconds, but only when they get clear instructions. This course shows you how to write those instructions: what to include, how to set tone and limits, and how to improve a weak result.
+update public.courses set long_description = $c$AI tools can draft emails, summarise reports and outline presentations in seconds, but only when they get clear instructions. This course shows you how to write those instructions: what to include, how to set tone and limits, and how to improve a weak result.
 
-You follow a project coordinator in Kuwait City through realistic tasks, from status updates to bilingual announcements. Along the way you build reusable prompts, learn to protect confidential information, and practise checking every output before it carries your name.'
- where slug = 'prompt-engineering' and long_description = '';
+You follow a project coordinator in Kuwait City through realistic tasks, from status updates to bilingual announcements. Along the way you build reusable prompts, learn to protect confidential information, and practise checking every output before it carries your name.$c$
+ where slug = $c$prompt-engineering$c$ and long_description = '';
 
-update public.courses set long_description_ar = 'تستطيع أدوات الذكاء الاصطناعي أن تصوغ رسائل البريد وتلخّص التقارير وتخطّط للعروض التقديمية في ثوانٍ، لكن بشرط أن تتلقّى تعليمات واضحة. تعلّمك هذه الدورة كيف تكتب هذه التعليمات: ماذا تضمّن فيها، وكيف تحدّد النبرة والقيود، وكيف تحسّن نتيجة ضعيفة.
+update public.courses set long_description_ar = $c$تستطيع أدوات الذكاء الاصطناعي أن تصوغ رسائل البريد وتلخّص التقارير وتخطّط للعروض التقديمية في ثوانٍ، لكن بشرط أن تتلقّى تعليمات واضحة. تعلّمك هذه الدورة كيف تكتب هذه التعليمات: ماذا تضمّن فيها، وكيف تحدّد النبرة والقيود، وكيف تحسّن نتيجة ضعيفة.
 
-سترافق منسّقة مشاريع في مدينة الكويت وهي تنجز مهام واقعية، من تقارير سير العمل إلى الإعلانات الموجّهة بالعربية والإنجليزية. وخلال ذلك ستبني أوامر قابلة لإعادة الاستخدام، وتتعلّم حماية المعلومات السرّية، وتتدرّب على مراجعة كل نتيجة قبل أن تحمل اسمك.'
- where slug = 'prompt-engineering' and long_description_ar = '';
+سترافق منسّقة مشاريع في مدينة الكويت وهي تنجز مهام واقعية، من تقارير سير العمل إلى الإعلانات الموجّهة بالعربية والإنجليزية. وخلال ذلك ستبني أوامر قابلة لإعادة الاستخدام، وتتعلّم حماية المعلومات السرّية، وتتدرّب على مراجعة كل نتيجة قبل أن تحمل اسمك.$c$
+ where slug = $c$prompt-engineering$c$ and long_description_ar = '';
 
 -- pe-l1 What Is Prompt Engineering?
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Every time you ask an AI chat assistant for help, you are writing a prompt. The quality of what comes back depends heavily on what you put in.
+update public.lesson_content set intro = $c$Every time you ask an AI chat assistant for help, you are writing a prompt. The quality of what comes back depends heavily on what you put in.
 
-In this lesson you meet Noura, a project coordinator at a mid-sized logistics company in Kuwait City. You will follow her through the course as she learns to get useful, reliable work from AI tools.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') and intro = '';
+In this lesson you meet Noura, a project coordinator at a mid-sized logistics company in Kuwait City. You will follow her through the course as she learns to get useful, reliable work from AI tools.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'في كل مرة تطلب فيها المساعدة من مساعد محادثة يعمل بالذكاء الاصطناعي، فأنت تكتب أمرًا. وجودة ما تحصل عليه تعتمد إلى حدّ كبير على ما تكتبه.
+update public.lesson_content set intro_ar = $c$في كل مرة تطلب فيها المساعدة من مساعد محادثة يعمل بالذكاء الاصطناعي، فأنت تكتب أمرًا. وجودة ما تحصل عليه تعتمد إلى حدّ كبير على ما تكتبه.
 
-في هذا الدرس تتعرّف إلى نورة، منسّقة مشاريع في شركة لوجستية متوسطة الحجم في مدينة الكويت. سترافقها طوال الدورة وهي تتعلّم كيف تحصل على عمل مفيد وموثوق من أدوات الذكاء الاصطناعي.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') and intro_ar = '';
+في هذا الدرس تتعرّف إلى نورة، منسّقة مشاريع في شركة لوجستية متوسطة الحجم في مدينة الكويت. سترافقها طوال الدورة وهي تتعلّم كيف تحصل على عمل مفيد وموثوق من أدوات الذكاء الاصطناعي.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Explain what a prompt is and what prompt engineering means","Describe why clear input leads to better output","Name the main limits of AI tools, including errors and missing context","Apply basic safe-use habits before you write a prompt"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Explain what a prompt is and what prompt engineering means","Describe why clear input leads to better output","Name the main limits of AI tools, including errors and missing context","Apply basic safe-use habits before you write a prompt"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["شرح معنى الأمر ومعنى هندسة الأوامر","توضيح لماذا تؤدي المدخلات الواضحة إلى نتائج أفضل","تحديد أبرز حدود أدوات الذكاء الاصطناعي، ومنها الأخطاء وغياب السياق","تطبيق عادات أساسية للاستخدام الآمن قبل كتابة أي أمر"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["شرح معنى الأمر ومعنى هندسة الأوامر","توضيح لماذا تؤدي المدخلات الواضحة إلى نتائج أفضل","تحديد أبرز حدود أدوات الذكاء الاصطناعي، ومنها الأخطاء وغياب السياق","تطبيق عادات أساسية للاستخدام الآمن قبل كتابة أي أمر"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## What a prompt is
+update public.lesson_content set body = $c$## What a prompt is
 
 A prompt is the instruction you give an AI tool. It can be one line, such as "Summarise this email", or several paragraphs with background, examples and a required format. Whatever you type, the tool treats it as everything it knows about your request.
 
@@ -1588,11 +1588,11 @@ This is why two people can use the same tool and get very different value from i
 AI tools are useful, but they have limits you need to keep in mind every time.
 
 - They can be wrong. They sometimes state incorrect facts, dates or figures with complete confidence.
-- They do not know your context. They have not read your inbox, your project plan or your company''s policies unless you share that information in the prompt.
+- They do not know your context. They have not read your inbox, your project plan or your company's policies unless you share that information in the prompt.
 - They may be out of date. Their knowledge can stop at a certain point, so they may not know about recent changes.
 - They do not take responsibility. You remain accountable for anything you send, publish or decide.
 
-Before you share any material, check your organisation''s AI policy. Do not paste confidential, personal or client data into tools your organisation has not approved.
+Before you share any material, check your organisation's AI policy. Do not paste confidential, personal or client data into tools your organisation has not approved.
 
 ## Worked example
 
@@ -1605,10 +1605,10 @@ The first prompt gives the tool nothing to work with, so it will produce a gener
 
 ## Common mistake to avoid
 
-The most common mistake is treating the first answer as finished work. A fluent, confident reply can still contain errors or invented details, especially when the prompt was vague. Treat every output as a draft: check the facts, compare them with what you know, and edit the text before it carries your name.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') and body = '';
+The most common mistake is treating the first answer as finished work. A fluent, confident reply can still contain errors or invented details, especially when the prompt was vague. Treat every output as a draft: check the facts, compare them with what you know, and edit the text before it carries your name.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) and body = '';
 
-update public.lesson_content set body_ar = '## ما الأمر؟
+update public.lesson_content set body_ar = $c$## ما الأمر؟
 
 الأمر هو التعليمات التي تعطيها لأداة الذكاء الاصطناعي. قد يكون سطرًا واحدًا مثل "لخّص هذه الرسالة"، وقد يكون عدة فقرات تتضمّن خلفية وأمثلة وشكلًا مطلوبًا للنتيجة. ومهما كتبت، فالأداة تتعامل معه على أنه كل ما تعرفه عن طلبك.
 
@@ -1642,35 +1642,35 @@ update public.lesson_content set body_ar = '## ما الأمر؟
 
 ## خطأ شائع يجب تجنّبه
 
-أكثر الأخطاء شيوعًا أن تعامل الإجابة الأولى على أنها عمل نهائي. فالردّ السلس الواثق قد يحتوي مع ذلك على أخطاء أو تفاصيل مختلَقة، خاصة حين يكون الأمر غامضًا. تعامل مع كل نتيجة على أنها مسودة: تحقّق من الحقائق، وقارنها بما تعرفه، وعدّل النص قبل أن يحمل اسمك.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') and body_ar = '';
+أكثر الأخطاء شيوعًا أن تعامل الإجابة الأولى على أنها عمل نهائي. فالردّ السلس الواثق قد يحتوي مع ذلك على أخطاء أو تفاصيل مختلَقة، خاصة حين يكون الأمر غامضًا. تعامل مع كل نتيجة على أنها مسودة: تحقّق من الحقائق، وقارنها بما تعرفه، وعدّل النص قبل أن يحمل اسمك.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["A prompt is everything the AI tool knows about your request","Specific input produces more useful, better-fitting output","AI tools can be wrong and only know the context you give them","Follow your organisation''s AI policy and review every output before using it"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["A prompt is everything the AI tool knows about your request","Specific input produces more useful, better-fitting output","AI tools can be wrong and only know the context you give them","Follow your organisation's AI policy and review every output before using it"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["الأمر هو كل ما تعرفه أداة الذكاء الاصطناعي عن طلبك","المدخلات المحدّدة تُنتج نتائج أنفع وأنسب","أدوات الذكاء الاصطناعي قد تخطئ، ولا تعرف إلا السياق الذي تعطيها إياه","التزم بسياسة مؤسستك في استخدام الذكاء الاصطناعي، وراجع كل نتيجة قبل استخدامها"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["الأمر هو كل ما تعرفه أداة الذكاء الاصطناعي عن طلبك","المدخلات المحدّدة تُنتج نتائج أنفع وأنسب","أدوات الذكاء الاصطناعي قد تخطئ، ولا تعرف إلا السياق الذي تعطيها إياه","التزم بسياسة مؤسستك في استخدام الذكاء الاصطناعي، وراجع كل نتيجة قبل استخدامها"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) and takeaways_ar = '[]'::jsonb;
 
 -- pe-q0 Knowledge Check: created if missing
 insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
-select (select id from public.courses where slug = 'prompt-engineering'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1'), 'knowledge_check', 'pe-q0', 'Knowledge Check', 'اختبار قصير', '', 70
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') is not null
+select (select id from public.courses where slug = $c$prompt-engineering$c$), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$), 'knowledge_check', $c$pe-q0$c$, $c$Knowledge Check$c$, $c$اختبار قصير$c$, '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) is not null
 on conflict do nothing;
 
-update public.quizzes set title_ar = 'اختبار قصير'
- where key = 'pe-q0' and course_id = (select id from public.courses where slug = 'prompt-engineering') and title_ar = '';
+update public.quizzes set title_ar = $c$اختبار قصير$c$
+ where key = $c$pe-q0$c$ and course_id = (select id from public.courses where slug = $c$prompt-engineering$c$) and title_ar = '';
 
 -- pe-q0: 4 questions, only while it has none
 with target as (
   select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
-   where c.slug = 'prompt-engineering' and qz.key = 'pe-q0'
+   where c.slug = $c$prompt-engineering$c$ and qz.key = $c$pe-q0$c$
      and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
 ), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
   values
-    (1, 'What is a prompt?', '["A setting that controls how quickly an AI tool replies","A piece of code that programs how an AI tool works","The instruction you give an AI tool, which is all it knows about your request","A saved answer that an AI tool repeats every time you ask"]'::jsonb, 'ما الأمر؟', '["إعداد يتحكّم في سرعة ردّ أداة الذكاء الاصطناعي","شيفرة برمجية تحدّد طريقة عمل أداة الذكاء الاصطناعي","التعليمات التي تعطيها لأداة الذكاء الاصطناعي، وهي كل ما تعرفه عن طلبك","إجابة محفوظة تكرّرها أداة الذكاء الاصطناعي كلما سألتها"]'::jsonb, 2, 'A prompt is whatever you type to the tool, from one line to several paragraphs. The tool treats it as everything it knows about your request.', 'الأمر هو كل ما تكتبه للأداة، من سطر واحد إلى عدة فقرات. والأداة تعدّه كل ما تعرفه عن طلبك.'),
-    (2, 'Two colleagues use the same AI tool. One gets generic answers and the other gets answers that fit the task. What is the most likely reason?', '["The second colleague gives clearer and more specific instructions.","The second colleague uses the tool at a quieter time of day.","The first colleague has an older version of the same tool.","The first colleague asks the tool too many questions each day."]'::jsonb, 'يستخدم زميلان أداة الذكاء الاصطناعي نفسها. يحصل أحدهما على إجابات عامة، ويحصل الآخر على إجابات تناسب المهمة. ما السبب الأرجح؟', '["أن الزميل الثاني يعطي تعليمات أوضح وأكثر تحديدًا.","أن الزميل الثاني يستخدم الأداة في وقت أهدأ من اليوم.","أن لدى الزميل الأول نسخة أقدم من الأداة نفسها.","أن الزميل الأول يسأل الأداة أسئلة كثيرة جدًا كل يوم."]'::jsonb, 0, 'A short, general prompt tends to get a general answer. A specific prompt gives the tool more to work with, so the difference is usually the instruction, not the tool.', 'الأمر القصير العام يأتي غالبًا بإجابة عامة. أما الأمر المحدّد فيمنح الأداة ما تعمل عليه، لذا يكون الفرق عادةً في التعليمات لا في الأداة.'),
-    (3, 'Which statement about AI tools is true?', '["They check every fact against reliable sources before they answer.","They can read your inbox and project files once you sign in.","They take responsibility for any text you send using their output.","They can state wrong facts or figures with complete confidence."]'::jsonb, 'أيّ العبارات التالية صحيحة عن أدوات الذكاء الاصطناعي؟', '["تتحقّق من كل معلومة في مصادر موثوقة قبل أن تجيب.","تستطيع قراءة بريدك وملفات مشروعك بمجرد تسجيل الدخول.","تتحمّل مسؤولية أي نص ترسله اعتمادًا على ما أنتجته.","قد تذكر معلومات أو أرقامًا خاطئة بثقة تامة."]'::jsonb, 3, 'AI tools sometimes produce incorrect facts, dates or figures in a confident tone. They only know the context you give them, and you stay accountable for what you use.', 'تُنتج أدوات الذكاء الاصطناعي أحيانًا معلومات أو تواريخ أو أرقامًا خاطئة بنبرة واثقة. وهي لا تعرف إلا السياق الذي تقدّمه لها، وتبقى أنت المسؤول عمّا تستخدمه.'),
-    (4, 'You want an AI chat assistant to summarise a report that contains client names. What should you do first?', '["Translate the report into English so the tool understands it better.","Check your organisation''s AI policy and keep client data out of unapproved tools.","Shorten the report so the tool can answer more quickly.","Add a line asking the tool to keep the information private."]'::jsonb, 'تريد من مساعد محادثة بالذكاء الاصطناعي أن يلخّص تقريرًا فيه أسماء عملاء. ماذا تفعل أولًا؟', '["تترجم التقرير إلى الإنجليزية لتفهمه الأداة بشكل أفضل.","تراجع سياسة جهة عملك للذكاء الاصطناعي وتُبعد بيانات العملاء عن الأدوات غير المعتمدة.","تختصر التقرير لتجيب الأداة بسرعة أكبر.","تضيف سطرًا تطلب فيه من الأداة الحفاظ على سرية المعلومات."]'::jsonb, 1, 'Confidential, personal or client data should not go into tools your organisation has not approved. Asking the tool to keep a secret does not protect the data.', 'لا ينبغي إدخال البيانات السرية أو الشخصية أو بيانات العملاء في أدوات لم تعتمدها جهة عملك. وطلب السرية من الأداة لا يحمي البيانات.')
+    (1, $c$What is a prompt?$c$, $c$["A setting that controls how quickly an AI tool replies","A piece of code that programs how an AI tool works","The instruction you give an AI tool, which is all it knows about your request","A saved answer that an AI tool repeats every time you ask"]$c$::jsonb, $c$ما الأمر؟$c$, $c$["إعداد يتحكّم في سرعة ردّ أداة الذكاء الاصطناعي","شيفرة برمجية تحدّد طريقة عمل أداة الذكاء الاصطناعي","التعليمات التي تعطيها لأداة الذكاء الاصطناعي، وهي كل ما تعرفه عن طلبك","إجابة محفوظة تكرّرها أداة الذكاء الاصطناعي كلما سألتها"]$c$::jsonb, 2, $c$A prompt is whatever you type to the tool, from one line to several paragraphs. The tool treats it as everything it knows about your request.$c$, $c$الأمر هو كل ما تكتبه للأداة، من سطر واحد إلى عدة فقرات. والأداة تعدّه كل ما تعرفه عن طلبك.$c$),
+    (2, $c$Two colleagues use the same AI tool. One gets generic answers and the other gets answers that fit the task. What is the most likely reason?$c$, $c$["The second colleague gives clearer and more specific instructions.","The second colleague uses the tool at a quieter time of day.","The first colleague has an older version of the same tool.","The first colleague asks the tool too many questions each day."]$c$::jsonb, $c$يستخدم زميلان أداة الذكاء الاصطناعي نفسها. يحصل أحدهما على إجابات عامة، ويحصل الآخر على إجابات تناسب المهمة. ما السبب الأرجح؟$c$, $c$["أن الزميل الثاني يعطي تعليمات أوضح وأكثر تحديدًا.","أن الزميل الثاني يستخدم الأداة في وقت أهدأ من اليوم.","أن لدى الزميل الأول نسخة أقدم من الأداة نفسها.","أن الزميل الأول يسأل الأداة أسئلة كثيرة جدًا كل يوم."]$c$::jsonb, 0, $c$A short, general prompt tends to get a general answer. A specific prompt gives the tool more to work with, so the difference is usually the instruction, not the tool.$c$, $c$الأمر القصير العام يأتي غالبًا بإجابة عامة. أما الأمر المحدّد فيمنح الأداة ما تعمل عليه، لذا يكون الفرق عادةً في التعليمات لا في الأداة.$c$),
+    (3, $c$Which statement about AI tools is true?$c$, $c$["They check every fact against reliable sources before they answer.","They can read your inbox and project files once you sign in.","They take responsibility for any text you send using their output.","They can state wrong facts or figures with complete confidence."]$c$::jsonb, $c$أيّ العبارات التالية صحيحة عن أدوات الذكاء الاصطناعي؟$c$, $c$["تتحقّق من كل معلومة في مصادر موثوقة قبل أن تجيب.","تستطيع قراءة بريدك وملفات مشروعك بمجرد تسجيل الدخول.","تتحمّل مسؤولية أي نص ترسله اعتمادًا على ما أنتجته.","قد تذكر معلومات أو أرقامًا خاطئة بثقة تامة."]$c$::jsonb, 3, $c$AI tools sometimes produce incorrect facts, dates or figures in a confident tone. They only know the context you give them, and you stay accountable for what you use.$c$, $c$تُنتج أدوات الذكاء الاصطناعي أحيانًا معلومات أو تواريخ أو أرقامًا خاطئة بنبرة واثقة. وهي لا تعرف إلا السياق الذي تقدّمه لها، وتبقى أنت المسؤول عمّا تستخدمه.$c$),
+    (4, $c$You want an AI chat assistant to summarise a report that contains client names. What should you do first?$c$, $c$["Translate the report into English so the tool understands it better.","Check your organisation's AI policy and keep client data out of unapproved tools.","Shorten the report so the tool can answer more quickly.","Add a line asking the tool to keep the information private."]$c$::jsonb, $c$تريد من مساعد محادثة بالذكاء الاصطناعي أن يلخّص تقريرًا فيه أسماء عملاء. ماذا تفعل أولًا؟$c$, $c$["تترجم التقرير إلى الإنجليزية لتفهمه الأداة بشكل أفضل.","تراجع سياسة جهة عملك للذكاء الاصطناعي وتُبعد بيانات العملاء عن الأدوات غير المعتمدة.","تختصر التقرير لتجيب الأداة بسرعة أكبر.","تضيف سطرًا تطلب فيه من الأداة الحفاظ على سرية المعلومات."]$c$::jsonb, 1, $c$Confidential, personal or client data should not go into tools your organisation has not approved. Asking the tool to keep a secret does not protect the data.$c$, $c$لا ينبغي إدخال البيانات السرية أو الشخصية أو بيانات العملاء في أدوات لم تعتمدها جهة عملك. وطلب السرية من الأداة لا يحمي البيانات.$c$)
 ), added as (
   insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
   select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s
@@ -1681,26 +1681,26 @@ select a.id, s.correct, s.explanation, s.explanation_ar from added a join src s 
 
 -- pe-e0 Rewrite a Vague Request: created if missing
 insert into public.exercises (lesson_id, key, title, title_ar)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1'), 'pe-e0', 'Rewrite a Vague Request', 'أعد صياغة طلب غامض'
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$), $c$pe-e0$c$, $c$Rewrite a Vague Request$c$, $c$أعد صياغة طلب غامض$c$
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l1$c$) is not null
 on conflict do nothing;
 
-update public.exercises set title_ar = 'أعد صياغة طلب غامض'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and title_ar = '';
+update public.exercises set title_ar = $c$أعد صياغة طلب غامض$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e0$c$) and title_ar = '';
 
-update public.exercises set scenario = 'You are an HR coordinator at a family-owned trading company in Kuwait. Office hours change during Ramadan, and you need to tell all staff by email. Your first prompt to an AI chat assistant was:
+update public.exercises set scenario = $c$You are an HR coordinator at a family-owned trading company in Kuwait. Office hours change during Ramadan, and you need to tell all staff by email. Your first prompt to an AI chat assistant was:
 
-''Write an email about Ramadan hours.''
+'Write an email about Ramadan hours.'
 
 The facts you are allowed to share (invented for practice):
 
 - Office hours during Ramadan: 9:00 to 14:00, Sunday to Thursday.
 - The customer service desk stays open until 15:00, with staff taking turns.
 - Staff agree their turn with their line manager by the end of this week.
-- Normal hours return after Eid.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and scenario = '';
+- Normal hours return after Eid.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e0$c$) and scenario = '';
 
-update public.exercises set scenario_ar = 'تعمل منسّقًا للموارد البشرية في شركة تجارية عائلية في الكويت. تتغيّر ساعات الدوام في رمضان، وعليك إبلاغ جميع الموظفين بالبريد الإلكتروني. كان أمرك الأول لمساعد المحادثة بالذكاء الاصطناعي:
+update public.exercises set scenario_ar = $c$تعمل منسّقًا للموارد البشرية في شركة تجارية عائلية في الكويت. تتغيّر ساعات الدوام في رمضان، وعليك إبلاغ جميع الموظفين بالبريد الإلكتروني. كان أمرك الأول لمساعد المحادثة بالذكاء الاصطناعي:
 
 «اكتب رسالة عن دوام رمضان.»
 
@@ -1709,65 +1709,65 @@ update public.exercises set scenario_ar = 'تعمل منسّقًا للموار�
 - ساعات الدوام في رمضان: من 9:00 إلى 14:00، من الأحد إلى الخميس.
 - يبقى مكتب خدمة العملاء مفتوحًا حتى 15:00، ويتناوب عليه الموظفون.
 - يتفق كل موظف على دوره مع مديره المباشر قبل نهاية هذا الأسبوع.
-- يعود الدوام المعتاد بعد العيد.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and scenario_ar = '';
+- يعود الدوام المعتاد بعد العيد.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e0$c$) and scenario_ar = '';
 
-update public.exercises set task = 'Rewrite the prompt so the tool can produce an email you could actually use. Include who you are, who the email is for, the facts, the tone, the length and the format. Then write two or three sentences on what you would check in the tool''s answer before sending it.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and task = '';
+update public.exercises set task = $c$Rewrite the prompt so the tool can produce an email you could actually use. Include who you are, who the email is for, the facts, the tone, the length and the format. Then write two or three sentences on what you would check in the tool's answer before sending it.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e0$c$) and task = '';
 
-update public.exercises set task_ar = 'أعد كتابة الأمر بحيث تكتب الأداة رسالة يمكنك استخدامها فعلًا. اذكر من أنت، ولمن الرسالة، والمعلومات، والنبرة، والطول، والشكل. ثم اكتب جملتين أو ثلاثًا عمّا ستراجعه في إجابة الأداة قبل الإرسال.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and task_ar = '';
+update public.exercises set task_ar = $c$أعد كتابة الأمر بحيث تكتب الأداة رسالة يمكنك استخدامها فعلًا. اذكر من أنت، ولمن الرسالة، والمعلومات، والنبرة، والطول، والشكل. ثم اكتب جملتين أو ثلاثًا عمّا ستراجعه في إجابة الأداة قبل الإرسال.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e0$c$) and task_ar = '';
 
 insert into public.exercise_solutions (exercise_id)
-select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') is not null
+select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e0$c$) where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e0$c$) is not null
 on conflict (exercise_id) do nothing;
 
-update public.exercise_solutions set model_answer = 'Improved prompt:
+update public.exercise_solutions set model_answer = $c$Improved prompt:
 
 I am an HR coordinator at a family-owned trading company in Kuwait. Write a short email to all staff announcing our office hours during Ramadan. The facts: office hours will be 9:00 to 14:00, Sunday to Thursday. The customer service desk will stay open until 15:00, with staff taking turns. Staff should agree their turn with their line manager by the end of this week. Normal hours return after Eid. Start with a brief, warm Ramadan greeting and keep a professional tone. Keep it under 120 words, put the hours in a short list, and end by saying that questions can go to the HR team.
 
 Before sending:
 
-I would check that every time and deadline matches the facts exactly, and that the tool has not added details I did not give, such as dates or exceptions. I would also make sure the greeting and tone suit our staff, then edit the text so it reads as my own.'
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and model_answer = '';
+I would check that every time and deadline matches the facts exactly, and that the tool has not added details I did not give, such as dates or exceptions. I would also make sure the greeting and tone suit our staff, then edit the text so it reads as my own.$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e0$c$) and model_answer = '';
 
-update public.exercise_solutions set model_answer_ar = 'الأمر المحسَّن:
+update public.exercise_solutions set model_answer_ar = $c$الأمر المحسَّن:
 
 أنا منسّق موارد بشرية في شركة تجارية عائلية في الكويت. اكتب رسالة بريد إلكتروني قصيرة لجميع الموظفين تعلن ساعات الدوام في رمضان. المعلومات: ساعات الدوام من 9:00 إلى 14:00، من الأحد إلى الخميس. يبقى مكتب خدمة العملاء مفتوحًا حتى 15:00، ويتناوب عليه الموظفون. على كل موظف أن يتفق على دوره مع مديره المباشر قبل نهاية هذا الأسبوع. يعود الدوام المعتاد بعد العيد. ابدأ بتهنئة رمضانية قصيرة ودافئة، وحافظ على نبرة مهنية. اجعل الرسالة أقل من 120 كلمة، وضع الساعات في قائمة قصيرة، واختم بأن الأسئلة تُوجَّه إلى فريق الموارد البشرية.
 
 قبل الإرسال:
 
-سأتأكّد من أن كل وقت وموعد يطابق المعلومات تمامًا، وأن الأداة لم تُضف تفاصيل لم أذكرها مثل تواريخ أو استثناءات. وسأتأكّد كذلك من أن التهنئة والنبرة تناسبان موظفينا، ثم أعدّل النص ليعبّر عني.'
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and model_answer_ar = '';
+سأتأكّد من أن كل وقت وموعد يطابق المعلومات تمامًا، وأن الأداة لم تُضف تفاصيل لم أذكرها مثل تواريخ أو استثناءات. وسأتأكّد كذلك من أن التهنئة والنبرة تناسبان موظفينا، ثم أعدّل النص ليعبّر عني.$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e0$c$) and model_answer_ar = '';
 
-update public.exercise_solutions set key_considerations = '["Says who is writing and for which organisation.","Names the audience: all staff.","Gives every fact in the prompt instead of leaving the tool to guess.","Sets the tone, the length and the format.","Shares only information the company allows, with no personal data.","Plans to check the facts and remove invented details before sending."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and key_considerations = '[]'::jsonb;
+update public.exercise_solutions set key_considerations = $c$["Says who is writing and for which organisation.","Names the audience: all staff.","Gives every fact in the prompt instead of leaving the tool to guess.","Sets the tone, the length and the format.","Shares only information the company allows, with no personal data.","Plans to check the facts and remove invented details before sending."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e0$c$) and key_considerations = '[]'::jsonb;
 
-update public.exercise_solutions set key_considerations_ar = '["يذكر من يكتب ولأي جهة.","يحدّد الجمهور: جميع الموظفين.","يقدّم كل المعلومات في الأمر بدل أن يترك الأداة تخمّن.","يحدّد النبرة والطول والشكل.","يشارك فقط ما تسمح به الشركة، دون بيانات شخصية.","يخطّط لمراجعة المعلومات وحذف التفاصيل المُختلَقة قبل الإرسال."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and key_considerations_ar = '[]'::jsonb;
+update public.exercise_solutions set key_considerations_ar = $c$["يذكر من يكتب ولأي جهة.","يحدّد الجمهور: جميع الموظفين.","يقدّم كل المعلومات في الأمر بدل أن يترك الأداة تخمّن.","يحدّد النبرة والطول والشكل.","يشارك فقط ما تسمح به الشركة، دون بيانات شخصية.","يخطّط لمراجعة المعلومات وحذف التفاصيل المُختلَقة قبل الإرسال."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e0$c$) and key_considerations_ar = '[]'::jsonb;
 
 -- pe-l2 Why Word Choice Matters
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Small changes in wording can change an AI tool''s answer completely. A vague verb or an unclear word leaves the tool to guess, and its guess may not match what you meant.
+update public.lesson_content set intro = $c$Small changes in wording can change an AI tool's answer completely. A vague verb or an unclear word leaves the tool to guess, and its guess may not match what you meant.
 
-In this lesson you learn to choose words that leave less room for guessing.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') and intro = '';
+In this lesson you learn to choose words that leave less room for guessing.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'قد تغيّر تعديلات صغيرة في الصياغة إجابة أداة الذكاء الاصطناعي تمامًا. فالفعل المبهم أو الكلمة غير الواضحة تترك الأداة تخمّن، وقد لا يطابق تخمينها ما قصدته.
+update public.lesson_content set intro_ar = $c$قد تغيّر تعديلات صغيرة في الصياغة إجابة أداة الذكاء الاصطناعي تمامًا. فالفعل المبهم أو الكلمة غير الواضحة تترك الأداة تخمّن، وقد لا يطابق تخمينها ما قصدته.
 
-في هذا الدرس تتعلّم اختيار كلمات تقلّل مساحة التخمين.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') and intro_ar = '';
+في هذا الدرس تتعلّم اختيار كلمات تقلّل مساحة التخمين.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Replace vague verbs with precise actions","Spot and remove ambiguous words in a prompt","Use specific nouns and numbers instead of general terms","Write instructions that say what to do, not only what to avoid"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Replace vague verbs with precise actions","Spot and remove ambiguous words in a prompt","Use specific nouns and numbers instead of general terms","Write instructions that say what to do, not only what to avoid"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["استبدال الأفعال المبهمة بأفعال تحدّد الإجراء بدقة","اكتشاف الكلمات الملتبسة في الأمر وإزالتها","استخدام أسماء وأرقام محدّدة بدل التعبيرات العامة","كتابة تعليمات تقول ماذا تفعل الأداة، لا ما تتجنّبه فقط"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["استبدال الأفعال المبهمة بأفعال تحدّد الإجراء بدقة","اكتشاف الكلمات الملتبسة في الأمر وإزالتها","استخدام أسماء وأرقام محدّدة بدل التعبيرات العامة","كتابة تعليمات تقول ماذا تفعل الأداة، لا ما تتجنّبه فقط"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## Precise verbs beat vague ones
+update public.lesson_content set body = $c$## Precise verbs beat vague ones
 
 Verbs such as "look at", "help with", "improve" or "deal with" do not tell the tool what action you want. "Improve this report" could mean correct the grammar, shorten it, change the tone or restructure it.
 
@@ -1790,7 +1790,7 @@ Watch for words that point to something the tool cannot see, such as "the usual 
 
 ## Say what to do, not only what to avoid
 
-A prompt full of "don''t" instructions tells the tool what you dislike but not what you want. "Don''t be too formal" leaves it guessing. "Write in a friendly, plain tone, as you would to a colleague you know well" gives it a target. Keep a negative instruction when it matters, such as "do not include prices", but pair it with a positive one.
+A prompt full of "don't" instructions tells the tool what you dislike but not what you want. "Don't be too formal" leaves it guessing. "Write in a friendly, plain tone, as you would to a colleague you know well" gives it a target. Keep a negative instruction when it matters, such as "do not include prices", but pair it with a positive one.
 
 ## Worked example
 
@@ -1799,14 +1799,14 @@ Noura has rough notes from a weekly operations meeting and wants a clean summary
 > Weak prompt: Look at these meeting notes and make them better.
 > Improved prompt: Rewrite the meeting notes below as a summary for the operations team. First list the three decisions we made. Then list each action with the person responsible and the deadline. Use plain English and keep the whole summary under 200 words.
 
-"Make them better" could produce anything. The improved prompt names the action (rewrite), the audience (the operations team), the structure (decisions, then actions) and the length (under 200 words). Before pasting her notes, Noura replaces staff names with job titles, as her organisation''s AI policy asks.
+"Make them better" could produce anything. The improved prompt names the action (rewrite), the audience (the operations team), the structure (decisions, then actions) and the length (under 200 words). Before pasting her notes, Noura replaces staff names with job titles, as her organisation's AI policy asks.
 
 ## Common mistake to avoid
 
-Do not assume the tool understands your internal shorthand. Project code names, department abbreviations and company jargon are clear to you and your colleagues, but an AI tool will either guess or ignore them. Spell out what an abbreviation means the first time, or describe the project in plain words.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') and body = '';
+Do not assume the tool understands your internal shorthand. Project code names, department abbreviations and company jargon are clear to you and your colleagues, but an AI tool will either guess or ignore them. Spell out what an abbreviation means the first time, or describe the project in plain words.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$) and body = '';
 
-update public.lesson_content set body_ar = '## الفعل الدقيق أفضل من الفعل المبهم
+update public.lesson_content set body_ar = $c$## الفعل الدقيق أفضل من الفعل المبهم
 
 أفعال مثل "انظر في" أو "ساعدني في" أو "حسّن" أو "تعامل مع" لا تخبر الأداة بالإجراء الذي تريده. فعبارة "حسّن هذا التقرير" قد تعني تصحيح القواعد، أو اختصاره، أو تغيير نبرته، أو إعادة ترتيبه.
 
@@ -1842,35 +1842,35 @@ update public.lesson_content set body_ar = '## الفعل الدقيق أفضل 
 
 ## خطأ شائع يجب تجنّبه
 
-لا تفترض أن الأداة تفهم اختصاراتك الداخلية. فالأسماء الرمزية للمشاريع واختصارات الأقسام ومصطلحات الشركة واضحة لك ولزملائك، لكن أداة الذكاء الاصطناعي إما أن تخمّن معناها أو تتجاهلها. اكتب معنى الاختصار كاملًا في أول مرة، أو صِف المشروع بكلمات بسيطة.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') and body_ar = '';
+لا تفترض أن الأداة تفهم اختصاراتك الداخلية. فالأسماء الرمزية للمشاريع واختصارات الأقسام ومصطلحات الشركة واضحة لك ولزملائك، لكن أداة الذكاء الاصطناعي إما أن تخمّن معناها أو تتجاهلها. اكتب معنى الاختصار كاملًا في أول مرة، أو صِف المشروع بكلمات بسيطة.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Choose verbs that name the exact action you want","Replace words like short or soon with measurable limits","Specific nouns and numbers shape the size and focus of the answer","Pair every important don''t with a clear do"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Choose verbs that name the exact action you want","Replace words like short or soon with measurable limits","Specific nouns and numbers shape the size and focus of the answer","Pair every important don't with a clear do"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["اختر أفعالًا تسمّي الإجراء المطلوب بالضبط","استبدل كلمات مثل قصير أو قريبًا بحدود قابلة للقياس","الأسماء والأرقام المحدّدة تضبط حجم الإجابة وتركيزها","أرفق كل تعليمة مهمة بصيغة النفي بتعليمة واضحة بصيغة الإثبات"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["اختر أفعالًا تسمّي الإجراء المطلوب بالضبط","استبدل كلمات مثل قصير أو قريبًا بحدود قابلة للقياس","الأسماء والأرقام المحدّدة تضبط حجم الإجابة وتركيزها","أرفق كل تعليمة مهمة بصيغة النفي بتعليمة واضحة بصيغة الإثبات"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$) and takeaways_ar = '[]'::jsonb;
 
 -- pe-q1 Knowledge Check: created if missing
 insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
-select (select id from public.courses where slug = 'prompt-engineering'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2'), 'knowledge_check', 'pe-q1', 'Knowledge Check', 'اختبار قصير', '', 70
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') is not null
+select (select id from public.courses where slug = $c$prompt-engineering$c$), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$), 'knowledge_check', $c$pe-q1$c$, $c$Knowledge Check$c$, $c$اختبار قصير$c$, '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l2$c$) is not null
 on conflict do nothing;
 
-update public.quizzes set title_ar = 'اختبار قصير'
- where key = 'pe-q1' and course_id = (select id from public.courses where slug = 'prompt-engineering') and title_ar = '';
+update public.quizzes set title_ar = $c$اختبار قصير$c$
+ where key = $c$pe-q1$c$ and course_id = (select id from public.courses where slug = $c$prompt-engineering$c$) and title_ar = '';
 
 -- pe-q1: 4 questions, only while it has none
 with target as (
   select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
-   where c.slug = 'prompt-engineering' and qz.key = 'pe-q1'
+   where c.slug = $c$prompt-engineering$c$ and qz.key = $c$pe-q1$c$
      and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
 ), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
   values
-    (1, 'You want an AI chat assistant to cut a long email down to about 150 words without losing any dates. Which instruction is the most precise?', '["Rewrite this email in a better way for the reader.","Edit this email and make it shorter if you can.","Shorten this email to about 150 words and keep every date and deadline.","Improve this email and make it clear and concise."]'::jsonb, 'تريد من مساعد محادثة يعمل بالذكاء الاصطناعي أن يختصر رسالة بريد طويلة إلى نحو 150 كلمة دون أن يحذف أي تاريخ. أيّ تعليمات هي الأدق؟', '["أعد كتابة هذه الرسالة بطريقة أفضل للقارئ.","عدّل هذه الرسالة واجعلها أقصر إن أمكن.","اختصر هذه الرسالة إلى نحو 150 كلمة واحتفظ بكل التواريخ والمواعيد النهائية.","حسّن هذه الرسالة واجعلها واضحة وموجزة."]'::jsonb, 2, '''Shorten'' names the exact action, ''about 150 words'' sets a measurable target, and ''keep every date'' says what must stay. Broad verbs such as improve, edit or rewrite leave the AI to guess what you want.', 'كلمة «اختصر» تحدّد الفعل المطلوب بدقة، و«نحو 150 كلمة» هدف يمكن قياسه، و«احتفظ بكل التواريخ» توضّح ما يجب أن يبقى. أما الأفعال العامة مثل «حسّن» أو «عدّل» أو «أعد كتابة» فتترك الذكاء الاصطناعي يخمّن ما تريده.'),
-    (2, 'A colleague types: ''Write something about the new policy for staff.'' What is the main problem with this prompt?', '["It is vague: ''something'' and ''the new policy'' leave the type of text and the topic unclear.","It does not start with ''please'', so the AI will give a less helpful answer.","It is too short, and a longer prompt always produces a better result.","It needs strong adjectives such as ''excellent'' and ''engaging'' to raise the quality."]'::jsonb, 'كتب زميل: «اكتب شيئًا عن السياسة الجديدة للموظفين». ما المشكلة الأساسية في هذا الأمر؟', '["إنه غامض: كلمتا «شيئًا» و«السياسة الجديدة» لا توضّحان نوع النص ولا موضوعه.","لا يبدأ بكلمة «من فضلك»، لذا سيقدّم الذكاء الاصطناعي إجابة أقل فائدة.","إنه قصير جدًا، والأمر الأطول يعطي دائمًا نتيجة أفضل.","يحتاج إلى صفات قوية مثل «ممتاز» و«جذّاب» لرفع جودة النتيجة."]'::jsonb, 0, 'The AI only knows what you tell it. ''Something'' does not say whether you want an email, a notice or a summary, and ''the new policy'' does not say which policy or what it contains.', 'لا يعرف الذكاء الاصطناعي إلا ما تخبره به. كلمة «شيئًا» لا تحدّد إن كنت تريد رسالة بريد أو إعلانًا أو ملخّصًا، و«السياسة الجديدة» لا تحدّد أيّ سياسة ولا مضمونها.'),
-    (3, 'Which instruction follows the advice to say what to do, not only what not to do?', '["Do not be too formal, and do not write too much.","Avoid jargon and do not make it boring for readers.","Do not use long sentences or any difficult words.","Use plain, friendly language and keep it under 120 words."]'::jsonb, 'أيّ تعليمات تتبع النصيحة بأن تقول ما يجب فعله، لا ما يجب تجنّبه فقط؟', '["لا تكن رسميًا أكثر من اللازم، ولا تكتب كثيرًا.","تجنّب المصطلحات المتخصصة ولا تجعل النص مملًّا للقرّاء.","لا تستخدم جملًا طويلة ولا أي كلمات صعبة.","استخدم لغة بسيطة وودودة، واجعل النص أقل من 120 كلمة."]'::jsonb, 3, 'A positive instruction gives the AI a clear target: plain, friendly language and a word limit. A list of things to avoid tells it what is wrong but not what good looks like.', 'التعليمات الإيجابية تعطي الذكاء الاصطناعي هدفًا واضحًا: لغة بسيطة وودودة وحدًّا لعدد الكلمات. أما قائمة المحظورات فتخبره بما هو خطأ دون أن توضّح شكل النتيجة الجيدة.'),
-    (4, 'You ask for ''a short summary of the meeting''. Why can the word ''short'' cause a problem?', '["Because an AI chat assistant is not able to summarise meetings.","Because ''short'' can mean one line or one page; ''five bullet points'' removes the guess.","Because summaries should always be long so that nothing important is lost.","Because the word ''short'' makes the AI ignore the rest of the prompt."]'::jsonb, 'طلبت «ملخّصًا قصيرًا للاجتماع». لماذا قد تسبّب كلمة «قصير» مشكلة؟', '["لأن مساعد المحادثة الذي يعمل بالذكاء الاصطناعي لا يستطيع تلخيص الاجتماعات.","لأن «قصير» قد تعني سطرًا واحدًا أو صفحة كاملة، أما «خمس نقاط» فلا تترك مجالًا للتخمين.","لأن الملخّصات يجب أن تكون طويلة دائمًا حتى لا يضيع أي شيء مهم.","لأن كلمة «قصير» تجعل الذكاء الاصطناعي يتجاهل بقية الأمر."]'::jsonb, 1, 'Words like short, brief or detailed mean different things to different readers. A specific number or format, such as five bullet points, tells the AI exactly what you expect.', 'كلمات مثل «قصير» أو «موجز» أو «مفصّل» يفهمها كل قارئ بطريقة مختلفة. أما الرقم أو الشكل المحدد، مثل خمس نقاط، فيوضّح للذكاء الاصطناعي ما تتوقعه بالضبط.')
+    (1, $c$You want an AI chat assistant to cut a long email down to about 150 words without losing any dates. Which instruction is the most precise?$c$, $c$["Rewrite this email in a better way for the reader.","Edit this email and make it shorter if you can.","Shorten this email to about 150 words and keep every date and deadline.","Improve this email and make it clear and concise."]$c$::jsonb, $c$تريد من مساعد محادثة يعمل بالذكاء الاصطناعي أن يختصر رسالة بريد طويلة إلى نحو 150 كلمة دون أن يحذف أي تاريخ. أيّ تعليمات هي الأدق؟$c$, $c$["أعد كتابة هذه الرسالة بطريقة أفضل للقارئ.","عدّل هذه الرسالة واجعلها أقصر إن أمكن.","اختصر هذه الرسالة إلى نحو 150 كلمة واحتفظ بكل التواريخ والمواعيد النهائية.","حسّن هذه الرسالة واجعلها واضحة وموجزة."]$c$::jsonb, 2, $c$'Shorten' names the exact action, 'about 150 words' sets a measurable target, and 'keep every date' says what must stay. Broad verbs such as improve, edit or rewrite leave the AI to guess what you want.$c$, $c$كلمة «اختصر» تحدّد الفعل المطلوب بدقة، و«نحو 150 كلمة» هدف يمكن قياسه، و«احتفظ بكل التواريخ» توضّح ما يجب أن يبقى. أما الأفعال العامة مثل «حسّن» أو «عدّل» أو «أعد كتابة» فتترك الذكاء الاصطناعي يخمّن ما تريده.$c$),
+    (2, $c$A colleague types: 'Write something about the new policy for staff.' What is the main problem with this prompt?$c$, $c$["It is vague: 'something' and 'the new policy' leave the type of text and the topic unclear.","It does not start with 'please', so the AI will give a less helpful answer.","It is too short, and a longer prompt always produces a better result.","It needs strong adjectives such as 'excellent' and 'engaging' to raise the quality."]$c$::jsonb, $c$كتب زميل: «اكتب شيئًا عن السياسة الجديدة للموظفين». ما المشكلة الأساسية في هذا الأمر؟$c$, $c$["إنه غامض: كلمتا «شيئًا» و«السياسة الجديدة» لا توضّحان نوع النص ولا موضوعه.","لا يبدأ بكلمة «من فضلك»، لذا سيقدّم الذكاء الاصطناعي إجابة أقل فائدة.","إنه قصير جدًا، والأمر الأطول يعطي دائمًا نتيجة أفضل.","يحتاج إلى صفات قوية مثل «ممتاز» و«جذّاب» لرفع جودة النتيجة."]$c$::jsonb, 0, $c$The AI only knows what you tell it. 'Something' does not say whether you want an email, a notice or a summary, and 'the new policy' does not say which policy or what it contains.$c$, $c$لا يعرف الذكاء الاصطناعي إلا ما تخبره به. كلمة «شيئًا» لا تحدّد إن كنت تريد رسالة بريد أو إعلانًا أو ملخّصًا، و«السياسة الجديدة» لا تحدّد أيّ سياسة ولا مضمونها.$c$),
+    (3, $c$Which instruction follows the advice to say what to do, not only what not to do?$c$, $c$["Do not be too formal, and do not write too much.","Avoid jargon and do not make it boring for readers.","Do not use long sentences or any difficult words.","Use plain, friendly language and keep it under 120 words."]$c$::jsonb, $c$أيّ تعليمات تتبع النصيحة بأن تقول ما يجب فعله، لا ما يجب تجنّبه فقط؟$c$, $c$["لا تكن رسميًا أكثر من اللازم، ولا تكتب كثيرًا.","تجنّب المصطلحات المتخصصة ولا تجعل النص مملًّا للقرّاء.","لا تستخدم جملًا طويلة ولا أي كلمات صعبة.","استخدم لغة بسيطة وودودة، واجعل النص أقل من 120 كلمة."]$c$::jsonb, 3, $c$A positive instruction gives the AI a clear target: plain, friendly language and a word limit. A list of things to avoid tells it what is wrong but not what good looks like.$c$, $c$التعليمات الإيجابية تعطي الذكاء الاصطناعي هدفًا واضحًا: لغة بسيطة وودودة وحدًّا لعدد الكلمات. أما قائمة المحظورات فتخبره بما هو خطأ دون أن توضّح شكل النتيجة الجيدة.$c$),
+    (4, $c$You ask for 'a short summary of the meeting'. Why can the word 'short' cause a problem?$c$, $c$["Because an AI chat assistant is not able to summarise meetings.","Because 'short' can mean one line or one page; 'five bullet points' removes the guess.","Because summaries should always be long so that nothing important is lost.","Because the word 'short' makes the AI ignore the rest of the prompt."]$c$::jsonb, $c$طلبت «ملخّصًا قصيرًا للاجتماع». لماذا قد تسبّب كلمة «قصير» مشكلة؟$c$, $c$["لأن مساعد المحادثة الذي يعمل بالذكاء الاصطناعي لا يستطيع تلخيص الاجتماعات.","لأن «قصير» قد تعني سطرًا واحدًا أو صفحة كاملة، أما «خمس نقاط» فلا تترك مجالًا للتخمين.","لأن الملخّصات يجب أن تكون طويلة دائمًا حتى لا يضيع أي شيء مهم.","لأن كلمة «قصير» تجعل الذكاء الاصطناعي يتجاهل بقية الأمر."]$c$::jsonb, 1, $c$Words like short, brief or detailed mean different things to different readers. A specific number or format, such as five bullet points, tells the AI exactly what you expect.$c$, $c$كلمات مثل «قصير» أو «موجز» أو «مفصّل» يفهمها كل قارئ بطريقة مختلفة. أما الرقم أو الشكل المحدد، مثل خمس نقاط، فيوضّح للذكاء الاصطناعي ما تتوقعه بالضبط.$c$)
 ), added as (
   insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
   select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s
@@ -1881,26 +1881,26 @@ select a.id, s.correct, s.explanation, s.explanation_ar from added a join src s 
 
 -- pe-l3 The Anatomy of a Strong Prompt
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l3') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l3') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l3$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l3$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Strong prompts tend to share the same building blocks. Once you know them, you can build a clear prompt for almost any task in a minute or two.
+update public.lesson_content set intro = $c$Strong prompts tend to share the same building blocks. Once you know them, you can build a clear prompt for almost any task in a minute or two.
 
-This lesson introduces six parts: role, task, context, format, constraints and examples. Use the Prompt Structure Worksheet alongside it to practise.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l3') and intro = '';
+This lesson introduces six parts: role, task, context, format, constraints and examples. Use the Prompt Structure Worksheet alongside it to practise.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l3$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'تشترك الأوامر القوية عادةً في المكوّنات نفسها. وحين تعرفها، تستطيع أن تبني أمرًا واضحًا لأي مهمة تقريبًا في دقيقة أو دقيقتين.
+update public.lesson_content set intro_ar = $c$تشترك الأوامر القوية عادةً في المكوّنات نفسها. وحين تعرفها، تستطيع أن تبني أمرًا واضحًا لأي مهمة تقريبًا في دقيقة أو دقيقتين.
 
-يعرّفك هذا الدرس بستة مكوّنات: الدور، والمهمة، والسياق، والشكل، والقيود، والأمثلة. استخدم معه ورقة عمل بنية الأمر لتتدرّب عليها.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l3') and intro_ar = '';
+يعرّفك هذا الدرس بستة مكوّنات: الدور، والمهمة، والسياق، والشكل، والقيود، والأمثلة. استخدم معه ورقة عمل بنية الأمر لتتدرّب عليها.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l3$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Name the six building blocks of a strong prompt","Explain what each block adds to the result","Decide which blocks a given task needs","Lay out a longer prompt so it is easy for the tool to follow"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l3') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Name the six building blocks of a strong prompt","Explain what each block adds to the result","Decide which blocks a given task needs","Lay out a longer prompt so it is easy for the tool to follow"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l3$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["تسمية المكوّنات الستة للأمر القوي","شرح ما يضيفه كل مكوّن إلى النتيجة","تحديد المكوّنات التي تحتاجها مهمة معيّنة","ترتيب الأمر الطويل بحيث يسهل على الأداة اتّباعه"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l3') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["تسمية المكوّنات الستة للأمر القوي","شرح ما يضيفه كل مكوّن إلى النتيجة","تحديد المكوّنات التي تحتاجها مهمة معيّنة","ترتيب الأمر الطويل بحيث يسهل على الأداة اتّباعه"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l3$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## The six building blocks
+update public.lesson_content set body = $c$## The six building blocks
 
 Think of a strong prompt as a short brief made of up to six parts.
 
@@ -1923,7 +1923,7 @@ There is no single correct order, but this one is easy to follow: role, task, co
 
 ## Worked example
 
-Noura''s company is hosting a visit from a new packaging supplier, and she needs a checklist for the day.
+Noura's company is hosting a visit from a new packaging supplier, and she needs a checklist for the day.
 
 > Weak prompt: Make a checklist for a supplier visit.
 > Improved prompt:
@@ -1934,14 +1934,14 @@ Noura''s company is hosting a visit from a new packaging supplier, and she needs
 > Constraints: No more than 20 items in total. Include safety and visitor-access steps.
 > Example: Use short action lines such as "Confirm visitor names with security".
 
-The weak prompt would return a generic list. The improved one produces a checklist Noura can almost use as it is. She still compares it with her company''s own visitor and safety procedures, because the tool does not know them.
+The weak prompt would return a generic list. The improved one produces a checklist Noura can almost use as it is. She still compares it with her company's own visitor and safety procedures, because the tool does not know them.
 
 ## Common mistake to avoid
 
-Do not cram every part into one long, unbroken paragraph. When role, context and rules are mixed together, important details get lost, both for the tool and for you when you reuse the prompt later. Use labels or line breaks so each part is easy to find and easy to change.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l3') and body = '';
+Do not cram every part into one long, unbroken paragraph. When role, context and rules are mixed together, important details get lost, both for the tool and for you when you reuse the prompt later. Use labels or line breaks so each part is easy to find and easy to change.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l3$c$) and body = '';
 
-update public.lesson_content set body_ar = '## المكوّنات الستة
+update public.lesson_content set body_ar = $c$## المكوّنات الستة
 
 انظر إلى الأمر القوي على أنه توجيه قصير يتكوّن من ستة أجزاء بحدّ أقصى.
 
@@ -1979,37 +1979,37 @@ update public.lesson_content set body_ar = '## المكوّنات الستة
 
 ## خطأ شائع يجب تجنّبه
 
-لا تحشر كل الأجزاء في فقرة طويلة واحدة. فحين يختلط الدور بالسياق بالقواعد، تضيع تفاصيل مهمة، على الأداة وعليك أنت حين تعيد استخدام الأمر لاحقًا. استخدم العناوين أو الأسطر المنفصلة ليسهل العثور على كل جزء وتعديله.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l3') and body_ar = '';
+لا تحشر كل الأجزاء في فقرة طويلة واحدة. فحين يختلط الدور بالسياق بالقواعد، تضيع تفاصيل مهمة، على الأداة وعليك أنت حين تعيد استخدام الأمر لاحقًا. استخدم العناوين أو الأسطر المنفصلة ليسهل العثور على كل جزء وتعديله.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l3$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["A strong prompt can include role, task, context, format, constraints and examples","Choose the blocks the task needs rather than always using all six","Ask what a new colleague would need to know, and include it","Labels and line breaks make long prompts easier to follow and reuse"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l3') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["A strong prompt can include role, task, context, format, constraints and examples","Choose the blocks the task needs rather than always using all six","Ask what a new colleague would need to know, and include it","Labels and line breaks make long prompts easier to follow and reuse"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l3$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["قد يتضمّن الأمر القوي الدور والمهمة والسياق والشكل والقيود والأمثلة","اختر المكوّنات التي تحتاجها المهمة بدل استخدام الستة دائمًا","اسأل ماذا يحتاج زميل جديد أن يعرف، ثم ضمّنه في الأمر","العناوين والأسطر المنفصلة تجعل الأوامر الطويلة أسهل في الاتّباع وإعادة الاستخدام"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l3') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["قد يتضمّن الأمر القوي الدور والمهمة والسياق والشكل والقيود والأمثلة","اختر المكوّنات التي تحتاجها المهمة بدل استخدام الستة دائمًا","اسأل ماذا يحتاج زميل جديد أن يعرف، ثم ضمّنه في الأمر","العناوين والأسطر المنفصلة تجعل الأوامر الطويلة أسهل في الاتّباع وإعادة الاستخدام"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l3$c$) and takeaways_ar = '[]'::jsonb;
 
 -- pe-l4 Context and Specificity
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Context is the information an AI tool cannot know unless you tell it: your situation, your reader and your reason for writing. It is usually the biggest difference between a generic answer and a useful one.
+update public.lesson_content set intro = $c$Context is the information an AI tool cannot know unless you tell it: your situation, your reader and your reason for writing. It is usually the biggest difference between a generic answer and a useful one.
 
-This lesson shows you what context to give, how much is enough, and what to keep out. The exercise Improve This Prompt follows it.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') and intro = '';
+This lesson shows you what context to give, how much is enough, and what to keep out. The exercise Improve This Prompt follows it.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'السياق هو المعلومات التي لا تعرفها أداة الذكاء الاصطناعي ما لم تخبرها بها: موقفك، وقارئك، وسبب كتابتك. وهو في الغالب الفرق الأكبر بين إجابة عامة وإجابة مفيدة.
+update public.lesson_content set intro_ar = $c$السياق هو المعلومات التي لا تعرفها أداة الذكاء الاصطناعي ما لم تخبرها بها: موقفك، وقارئك، وسبب كتابتك. وهو في الغالب الفرق الأكبر بين إجابة عامة وإجابة مفيدة.
 
-يوضّح لك هذا الدرس أي سياق تقدّمه، وكم يكفي منه، وما الذي يجب استبعاده. ويليه تمرين حسّن هذا الأمر.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') and intro_ar = '';
+يوضّح لك هذا الدرس أي سياق تقدّمه، وكم يكفي منه، وما الذي يجب استبعاده. ويليه تمرين حسّن هذا الأمر.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Give the background a task needs in a few clear sentences","State the audience and purpose of the output","Decide what to include and what to leave out, including sensitive data","Judge when a prompt has enough context"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Give the background a task needs in a few clear sentences","State the audience and purpose of the output","Decide what to include and what to leave out, including sensitive data","Judge when a prompt has enough context"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["تقديم الخلفية التي تحتاجها المهمة في جمل قليلة وواضحة","تحديد جمهور النتيجة والغرض منها","تحديد ما يُضمَّن وما يُستبعَد، ومنه البيانات الحسّاسة","الحكم على كفاية السياق في الأمر"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["تقديم الخلفية التي تحتاجها المهمة في جمل قليلة وواضحة","تحديد جمهور النتيجة والغرض منها","تحديد ما يُضمَّن وما يُستبعَد، ومنه البيانات الحسّاسة","الحكم على كفاية السياق في الأمر"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## Background
+update public.lesson_content set body = $c$## Background
 
 Background answers the question "what is going on?". Who are you, what is the situation, and what has already happened? One to three sentences are often enough: "I coordinate projects at a logistics company. We are moving staff from paper expense forms to a new online system next month."
 
@@ -2023,7 +2023,7 @@ A helpful pattern is: "This is for [audience] so that they can [purpose]."
 
 ## What to include and what to leave out
 
-Specificity means choosing the right details, not adding every detail. Include the facts the output must contain, the points it must cover and anything the tool must avoid, such as "do not mention the vendor''s name" or "avoid technical terms".
+Specificity means choosing the right details, not adding every detail. Include the facts the output must contain, the points it must cover and anything the tool must avoid, such as "do not mention the vendor's name" or "avoid technical terms".
 
 Leave out what does not change the answer. Above all, leave out anything sensitive. Do not paste confidential, personal or client data into tools your organisation has not approved. You can usually describe a situation without names: "a client in the retail sector" works as well as the real company name.
 
@@ -2038,14 +2038,14 @@ Noura needs a short FAQ to help staff with the new online expense system.
 > Weak prompt: Write an FAQ about the new expense system.
 > Improved prompt: I coordinate projects at a logistics company in Kuwait. Next month, staff move from paper expense forms to a new online system. Write an FAQ for warehouse and office staff, many of whom are not confident with new software. The goal is to reduce worry and cut down on repeated questions to the finance team. Cover how to log in, how to submit a claim, what receipts are needed and who to contact for help. Write six questions with answers of two or three sentences each. Avoid technical terms. Do not include any policy limits, as finance will add those.
 
-The improved prompt gives background, audience, purpose, content and limits. Noura then checks every answer against the finance team''s guidance before sharing it.
+The improved prompt gives background, audience, purpose, content and limits. Noura then checks every answer against the finance team's guidance before sharing it.
 
 ## Common mistake to avoid
 
-Do not paste everything you have and hope the tool sorts it out. Long, unfiltered material buries the important points, and it often carries names, figures or client details that should never leave your organisation. Choose the context deliberately, and summarise it in your own words when you can.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') and body = '';
+Do not paste everything you have and hope the tool sorts it out. Long, unfiltered material buries the important points, and it often carries names, figures or client details that should never leave your organisation. Choose the context deliberately, and summarise it in your own words when you can.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$) and body = '';
 
-update public.lesson_content set body_ar = '## الخلفية
+update public.lesson_content set body_ar = $c$## الخلفية
 
 تجيب الخلفية عن سؤال "ماذا يجري؟". من أنت، وما الموقف، وماذا حدث حتى الآن؟ تكفي في الغالب جملة إلى ثلاث جمل: "أنسّق المشاريع في شركة لوجستية. وسننقل الموظفين الشهر القادم من نماذج المصروفات الورقية إلى نظام إلكتروني جديد."
 
@@ -2078,25 +2078,25 @@ update public.lesson_content set body_ar = '## الخلفية
 
 ## خطأ شائع يجب تجنّبه
 
-لا تلصق كل ما لديك وتأمل أن ترتّبه الأداة. فالمواد الطويلة غير المنقّحة تدفن النقاط المهمة، وكثيرًا ما تحمل أسماء أو أرقامًا أو تفاصيل عملاء لا ينبغي أن تخرج من مؤسستك أبدًا. اختر السياق بعناية، ولخّصه بكلماتك حين تستطيع.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') and body_ar = '';
+لا تلصق كل ما لديك وتأمل أن ترتّبه الأداة. فالمواد الطويلة غير المنقّحة تدفن النقاط المهمة، وكثيرًا ما تحمل أسماء أو أرقامًا أو تفاصيل عملاء لا ينبغي أن تخرج من مؤسستك أبدًا. اختر السياق بعناية، ولخّصه بكلماتك حين تستطيع.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Give background, audience and purpose in a few clear sentences","Specific means the right details, not every detail","Describe situations without confidential, personal or client data","Test your prompt: could a capable stranger do the task without asking you a question?"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Give background, audience and purpose in a few clear sentences","Specific means the right details, not every detail","Describe situations without confidential, personal or client data","Test your prompt: could a capable stranger do the task without asking you a question?"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["قدّم الخلفية والجمهور والغرض في جمل قليلة وواضحة","التحديد يعني التفاصيل المناسبة، لا كل التفاصيل","صِف المواقف من دون بيانات سرّية أو شخصية أو خاصة بالعملاء","اختبر أمرك: هل يستطيع شخص كفء لا يعرفك أن ينجز المهمة من دون أن يسألك؟"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["قدّم الخلفية والجمهور والغرض في جمل قليلة وواضحة","التحديد يعني التفاصيل المناسبة، لا كل التفاصيل","صِف المواقف من دون بيانات سرّية أو شخصية أو خاصة بالعملاء","اختبر أمرك: هل يستطيع شخص كفء لا يعرفك أن ينجز المهمة من دون أن يسألك؟"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$) and takeaways_ar = '[]'::jsonb;
 
 -- pe-e1 Improve This Prompt: created if missing
 insert into public.exercises (lesson_id, key, title, title_ar)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4'), 'pe-e1', 'Improve This Prompt', 'حسّن هذا الأمر'
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$), $c$pe-e1$c$, $c$Improve This Prompt$c$, $c$حسّن هذا الأمر$c$
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l4$c$) is not null
 on conflict do nothing;
 
-update public.exercises set title_ar = 'حسّن هذا الأمر'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') and title_ar = '';
+update public.exercises set title_ar = $c$حسّن هذا الأمر$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e1$c$) and title_ar = '';
 
-update public.exercises set scenario = 'You are an administrative officer at an engineering consultancy in Kuwait City. Your manager has organised a half-day workshop on working safely in the summer heat. It runs next Tuesday from 9:00 to 12:30 in the main meeting room. Places are limited, so staff must register through the HR form by Sunday.
+update public.exercises set scenario = $c$You are an administrative officer at an engineering consultancy in Kuwait City. Your manager has organised a half-day workshop on working safely in the summer heat. It runs next Tuesday from 9:00 to 12:30 in the main meeting room. Places are limited, so staff must register through the HR form by Sunday.
 
 The invitation goes to two groups: site engineers, who mostly read messages on their phones between site visits, and office staff. Some colleagues prefer Arabic, others English. Your manager wants people to attend because they see the value, not because they feel forced, and asks you to keep the message free of technical jargon.
 
@@ -2104,10 +2104,10 @@ A colleague has already tried an AI chat assistant with this prompt:
 
 - Write an email about the safety workshop.
 
-The result was a long, generic email with no date, no time and no mention of registration.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') and scenario = '';
+The result was a long, generic email with no date, no time and no mention of registration.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e1$c$) and scenario = '';
 
-update public.exercises set scenario_ar = 'تعمل موظفًا إداريًا في مكتب استشارات هندسية في مدينة الكويت. نظّم مديرك ورشة عمل لنصف يوم عن العمل بأمان في حرّ الصيف، تُعقد يوم الثلاثاء المقبل من 9:00 إلى 12:30 في قاعة الاجتماعات الرئيسية. المقاعد محدودة، لذا يجب على الموظفين التسجيل عبر نموذج الموارد البشرية قبل يوم الأحد.
+update public.exercises set scenario_ar = $c$تعمل موظفًا إداريًا في مكتب استشارات هندسية في مدينة الكويت. نظّم مديرك ورشة عمل لنصف يوم عن العمل بأمان في حرّ الصيف، تُعقد يوم الثلاثاء المقبل من 9:00 إلى 12:30 في قاعة الاجتماعات الرئيسية. المقاعد محدودة، لذا يجب على الموظفين التسجيل عبر نموذج الموارد البشرية قبل يوم الأحد.
 
 الدعوة موجّهة إلى فئتين: مهندسو المواقع الذين يقرؤون الرسائل غالبًا على هواتفهم بين زيارات المواقع، وموظفو المكتب. بعض الزملاء يفضّلون العربية وبعضهم الإنجليزية. يريد مديرك أن يحضر الناس لأنهم يرون الفائدة، لا لأنهم مجبرون، ويطلب منك أن تخلو الرسالة من المصطلحات التقنية.
 
@@ -2115,20 +2115,20 @@ update public.exercises set scenario_ar = 'تعمل موظفًا إداريًا 
 
 - اكتب رسالة بريد إلكتروني عن ورشة السلامة.
 
-فجاءت النتيجة رسالة طويلة وعامة، بلا تاريخ ولا وقت ولا أي إشارة إلى التسجيل.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') and scenario_ar = '';
+فجاءت النتيجة رسالة طويلة وعامة، بلا تاريخ ولا وقت ولا أي إشارة إلى التسجيل.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e1$c$) and scenario_ar = '';
 
-update public.exercises set task = 'Rewrite the weak prompt so that it gives the AI the background, the audience, the purpose, and what to include and what to avoid. Then explain, in two or three sentences, the most important changes you made.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') and task = '';
+update public.exercises set task = $c$Rewrite the weak prompt so that it gives the AI the background, the audience, the purpose, and what to include and what to avoid. Then explain, in two or three sentences, the most important changes you made.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e1$c$) and task = '';
 
-update public.exercises set task_ar = 'أعد كتابة الأمر الضعيف بحيث يقدّم للذكاء الاصطناعي الخلفية والجمهور والغرض، وما يجب تضمينه وما يجب تجنّبه. ثم اشرح في جملتين أو ثلاث أهم التغييرات التي أجريتها.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') and task_ar = '';
+update public.exercises set task_ar = $c$أعد كتابة الأمر الضعيف بحيث يقدّم للذكاء الاصطناعي الخلفية والجمهور والغرض، وما يجب تضمينه وما يجب تجنّبه. ثم اشرح في جملتين أو ثلاث أهم التغييرات التي أجريتها.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e1$c$) and task_ar = '';
 
 insert into public.exercise_solutions (exercise_id)
-select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') is not null
+select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e1$c$) where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e1$c$) is not null
 on conflict (exercise_id) do nothing;
 
-update public.exercise_solutions set model_answer = 'Here is one strong version of the prompt:
+update public.exercise_solutions set model_answer = $c$Here is one strong version of the prompt:
 
 You are an internal communications officer at an engineering consultancy in Kuwait. Write an invitation email to staff for a half-day workshop on working safely in the summer heat.
 
@@ -2148,12 +2148,12 @@ Why these changes help:
 - The background gives facts the AI could not know, so it does not invent a date or forget registration.
 - Naming the audience explains the phone-friendly length and the need for both languages.
 - The purpose shifts the tone from an order to an invitation.
-- The include and avoid lists turn your manager''s wishes into clear instructions.
+- The include and avoid lists turn your manager's wishes into clear instructions.
 
-Before sending, check the draft against the real details, and ask a colleague whose first language is Arabic to review the Arabic version.'
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') and model_answer = '';
+Before sending, check the draft against the real details, and ask a colleague whose first language is Arabic to review the Arabic version.$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e1$c$) and model_answer = '';
 
-update public.exercise_solutions set model_answer_ar = 'إليك صيغة قوية للأمر:
+update public.exercise_solutions set model_answer_ar = $c$إليك صيغة قوية للأمر:
 
 أنت مسؤول اتصال داخلي في مكتب استشارات هندسية في الكويت. اكتب رسالة بريد إلكتروني تدعو فيها الموظفين إلى ورشة عمل لنصف يوم عن العمل بأمان في حرّ الصيف.
 
@@ -2175,37 +2175,37 @@ update public.exercise_solutions set model_answer_ar = 'إليك صيغة قوي
 - الغرض ينقل النبرة من الأمر إلى الدعوة.
 - قائمتا «ضمّن» و«تجنّب» تحوّلان رغبات مديرك إلى تعليمات واضحة.
 
-قبل الإرسال، راجع المسودة مقابل التفاصيل الحقيقية، واطلب من زميل يتقن الإنجليزية مراجعة النسخة الإنجليزية.'
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') and model_answer_ar = '';
+قبل الإرسال، راجع المسودة مقابل التفاصيل الحقيقية، واطلب من زميل يتقن الإنجليزية مراجعة النسخة الإنجليزية.$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e1$c$) and model_answer_ar = '';
 
-update public.exercise_solutions set key_considerations = '["Give the background facts the AI cannot know: date, time, place and deadline.","Name the audience and what they need: short enough for a phone, in Arabic and English.","State the purpose so the tone fits: invite people, do not order them.","Say what to include and what to avoid in specific terms.","Set a length and a layout, such as a subject line with the key details first.","Check the draft against the real details before it is sent."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') and key_considerations = '[]'::jsonb;
+update public.exercise_solutions set key_considerations = $c$["Give the background facts the AI cannot know: date, time, place and deadline.","Name the audience and what they need: short enough for a phone, in Arabic and English.","State the purpose so the tone fits: invite people, do not order them.","Say what to include and what to avoid in specific terms.","Set a length and a layout, such as a subject line with the key details first.","Check the draft against the real details before it is sent."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e1$c$) and key_considerations = '[]'::jsonb;
 
-update public.exercise_solutions set key_considerations_ar = '["قدّم حقائق الخلفية التي لا يعرفها الذكاء الاصطناعي: التاريخ والوقت والمكان والموعد النهائي.","حدّد الجمهور واحتياجاته: رسالة قصيرة تناسب الهاتف، بالعربية والإنجليزية.","اذكر الغرض لتأتي النبرة مناسبة: ادعُ الناس ولا تأمرهم.","حدّد ما يجب تضمينه وما يجب تجنّبه بعبارات واضحة.","حدّد الطول والترتيب، مثل عنوان واضح تليه التفاصيل الأساسية أولًا.","راجع المسودة مقابل التفاصيل الحقيقية قبل إرسالها."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') and key_considerations_ar = '[]'::jsonb;
+update public.exercise_solutions set key_considerations_ar = $c$["قدّم حقائق الخلفية التي لا يعرفها الذكاء الاصطناعي: التاريخ والوقت والمكان والموعد النهائي.","حدّد الجمهور واحتياجاته: رسالة قصيرة تناسب الهاتف، بالعربية والإنجليزية.","اذكر الغرض لتأتي النبرة مناسبة: ادعُ الناس ولا تأمرهم.","حدّد ما يجب تضمينه وما يجب تجنّبه بعبارات واضحة.","حدّد الطول والترتيب، مثل عنوان واضح تليه التفاصيل الأساسية أولًا.","راجع المسودة مقابل التفاصيل الحقيقية قبل إرسالها."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e1$c$) and key_considerations_ar = '[]'::jsonb;
 
 -- pe-l5 Role, Task and Objective
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Three parts of a prompt do most of the steering: the role you give the tool, the task you ask for and the objective you want to reach.
+update public.lesson_content set intro = $c$Three parts of a prompt do most of the steering: the role you give the tool, the task you ask for and the objective you want to reach.
 
-Get these three clear and the rest of the prompt has a solid frame to sit in.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') and intro = '';
+Get these three clear and the rest of the prompt has a solid frame to sit in.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'ثلاثة أجزاء من الأمر تتولّى معظم التوجيه: الدور الذي تعطيه للأداة، والمهمة التي تطلبها، والهدف الذي تريد بلوغه.
+update public.lesson_content set intro_ar = $c$ثلاثة أجزاء من الأمر تتولّى معظم التوجيه: الدور الذي تعطيه للأداة، والمهمة التي تطلبها، والهدف الذي تريد بلوغه.
 
-حين تتّضح هذه الأجزاء الثلاثة، يجد باقي الأمر إطارًا متينًا يستند إليه.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') and intro_ar = '';
+حين تتّضح هذه الأجزاء الثلاثة، يجد باقي الأمر إطارًا متينًا يستند إليه.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Assign a role that fits the task and the audience","State the task as a clear, single action","Describe the objective and what success looks like","Recognise the limits of what a role can do"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Assign a role that fits the task and the audience","State the task as a clear, single action","Describe the objective and what success looks like","Recognise the limits of what a role can do"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["تحديد دور يناسب المهمة والجمهور","صياغة المهمة إجراءً واحدًا واضحًا","وصف الهدف وشكل النجاح","إدراك حدود ما يمكن أن يحقّقه الدور"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["تحديد دور يناسب المهمة والجمهور","صياغة المهمة إجراءً واحدًا واضحًا","وصف الهدف وشكل النجاح","إدراك حدود ما يمكن أن يحقّقه الدور"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## Assigning a role
+update public.lesson_content set body = $c$## Assigning a role
 
 A role tells the tool which perspective, vocabulary and priorities to use. "Act as a procurement specialist" leads to different questions than "Act as a new employee". Good roles are specific and relevant: "an HR adviser who writes for frontline staff" is more useful than "an expert".
 
@@ -2240,10 +2240,10 @@ The role gives the questions a professional angle, the task sets the number and 
 
 ## Common mistake to avoid
 
-Do not confuse a role with real expertise. Asking the tool to "act as a lawyer" or "act as an accountant" changes its style, not its reliability. It can still give wrong or outdated information with confidence. For legal, financial, medical or policy questions, treat the answer as a starting point and confirm it with a qualified person or your organisation''s official guidance.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') and body = '';
+Do not confuse a role with real expertise. Asking the tool to "act as a lawyer" or "act as an accountant" changes its style, not its reliability. It can still give wrong or outdated information with confidence. For legal, financial, medical or policy questions, treat the answer as a starting point and confirm it with a qualified person or your organisation's official guidance.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$) and body = '';
 
-update public.lesson_content set body_ar = '## تحديد الدور
+update public.lesson_content set body_ar = $c$## تحديد الدور
 
 يخبر الدور الأداة بالزاوية والمفردات والأولويات التي تعتمدها. فعبارة "تصرّف كأخصائي مشتريات" تقود إلى أسئلة مختلفة عن عبارة "تصرّف كموظف جديد". والدور الجيد محدّد ومناسب: "مستشار موارد بشرية يكتب لموظفي الخطوط الأمامية" أنفع من "خبير".
 
@@ -2278,35 +2278,35 @@ update public.lesson_content set body_ar = '## تحديد الدور
 
 ## خطأ شائع يجب تجنّبه
 
-لا تخلط بين الدور والخبرة الحقيقية. فطلبك من الأداة أن "تتصرّف كمحامٍ" أو "كمحاسب" يغيّر أسلوبها لا موثوقيتها، وقد تقدّم مع ذلك معلومات خاطئة أو قديمة بثقة. وفي الأسئلة القانونية أو المالية أو الطبية أو المتعلقة بالسياسات، تعامل مع الإجابة على أنها نقطة بداية، وتأكّد منها لدى مختص مؤهّل أو من الإرشادات الرسمية لمؤسستك.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') and body_ar = '';
+لا تخلط بين الدور والخبرة الحقيقية. فطلبك من الأداة أن "تتصرّف كمحامٍ" أو "كمحاسب" يغيّر أسلوبها لا موثوقيتها، وقد تقدّم مع ذلك معلومات خاطئة أو قديمة بثقة. وفي الأسئلة القانونية أو المالية أو الطبية أو المتعلقة بالسياسات، تعامل مع الإجابة على أنها نقطة بداية، وتأكّد منها لدى مختص مؤهّل أو من الإرشادات الرسمية لمؤسستك.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["A specific, relevant role sets the tool''s viewpoint and vocabulary","State the task as one clear action, or as separate steps","An objective with success criteria keeps the output useful","A role changes style, not accuracy, so verify expert-sounding answers"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["A specific, relevant role sets the tool's viewpoint and vocabulary","State the task as one clear action, or as separate steps","An objective with success criteria keeps the output useful","A role changes style, not accuracy, so verify expert-sounding answers"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["الدور المحدّد والمناسب يضبط زاوية الأداة ومفرداتها","صُغ المهمة إجراءً واحدًا واضحًا، أو خطوات منفصلة","الهدف المصحوب بمعايير نجاح يُبقي النتيجة مفيدة","الدور يغيّر الأسلوب لا الدقة، فتحقّق من الإجابات التي تبدو صادرة عن خبير"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["الدور المحدّد والمناسب يضبط زاوية الأداة ومفرداتها","صُغ المهمة إجراءً واحدًا واضحًا، أو خطوات منفصلة","الهدف المصحوب بمعايير نجاح يُبقي النتيجة مفيدة","الدور يغيّر الأسلوب لا الدقة، فتحقّق من الإجابات التي تبدو صادرة عن خبير"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$) and takeaways_ar = '[]'::jsonb;
 
 -- pe-q2 Knowledge Check: created if missing
 insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
-select (select id from public.courses where slug = 'prompt-engineering'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5'), 'knowledge_check', 'pe-q2', 'Knowledge Check', 'اختبار قصير', '', 70
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') is not null
+select (select id from public.courses where slug = $c$prompt-engineering$c$), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$), 'knowledge_check', $c$pe-q2$c$, $c$Knowledge Check$c$, $c$اختبار قصير$c$, '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l5$c$) is not null
 on conflict do nothing;
 
-update public.quizzes set title_ar = 'اختبار قصير'
- where key = 'pe-q2' and course_id = (select id from public.courses where slug = 'prompt-engineering') and title_ar = '';
+update public.quizzes set title_ar = $c$اختبار قصير$c$
+ where key = $c$pe-q2$c$ and course_id = (select id from public.courses where slug = $c$prompt-engineering$c$) and title_ar = '';
 
 -- pe-q2: 4 questions, only while it has none
 with target as (
   select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
-   where c.slug = 'prompt-engineering' and qz.key = 'pe-q2'
+   where c.slug = $c$prompt-engineering$c$ and qz.key = $c$pe-q2$c$
      and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
 ), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
   values
-    (1, 'What does giving the AI a role, such as ''You are an experienced HR officer'', mainly do?', '["It gives the AI real HR qualifications, so its answers are guaranteed to be correct.","It sets the perspective, vocabulary and level of expertise the answer should reflect.","It replaces the need to describe the task, because the role already implies it.","It lets the AI open your company''s HR files and policies to answer accurately."]'::jsonb, 'ما الفائدة الأساسية من إعطاء الذكاء الاصطناعي دورًا، مثل «أنت موظف موارد بشرية متمرّس»؟', '["يمنح الذكاء الاصطناعي مؤهلات حقيقية في الموارد البشرية، فتصبح إجاباته صحيحة بالضرورة.","يحدّد زاوية النظر والمفردات ومستوى الخبرة التي يجب أن تظهر في الإجابة.","يغني عن وصف المهمة، لأن الدور يدلّ عليها تلقائيًا.","يتيح للذكاء الاصطناعي فتح ملفات الموارد البشرية وسياسات شركتك ليجيب بدقة."]'::jsonb, 1, 'A role shapes how the AI writes: the viewpoint, the words it chooses and the level of detail. It does not make the answer automatically correct, and you still need to state the task.', 'الدور يشكّل طريقة الكتابة: زاوية النظر والكلمات المختارة ومستوى التفصيل. لكنه لا يجعل الإجابة صحيحة تلقائيًا، وما زلت بحاجة إلى ذكر المهمة.'),
-    (2, 'Which line states the task as a clear action?', '["I have been thinking about our onboarding process for new hires lately.","Onboarding for new members of the sales team in our Kuwait office.","Something to help us with onboarding new staff would be really useful.","Create a one-week onboarding checklist for new members of the sales team."]'::jsonb, 'أيّ سطر يعبّر عن المهمة في صورة فعل واضح؟', '["كنت أفكر مؤخرًا في طريقة استقبال الموظفين الجدد وتهيئتهم.","تهيئة الأعضاء الجدد في فريق المبيعات بمكتبنا في الكويت.","سيكون مفيدًا جدًا لو وجدنا شيئًا يساعدنا في تهيئة الموظفين الجدد.","أعدّ قائمة مهام لأسبوع التهيئة الأول للأعضاء الجدد في فريق المبيعات."]'::jsonb, 3, 'A clear task starts with an action verb (create) and names the output (a one-week checklist) and who it is for. The other lines describe a topic or a wish, not something the AI should produce.', 'المهمة الواضحة تبدأ بفعل (أعدّ) وتحدّد الناتج (قائمة مهام لأسبوع واحد) والجهة المستفيدة منه. أما الأسطر الأخرى فتصف موضوعًا أو أمنية، لا شيئًا محددًا يُطلب من الذكاء الاصطناعي إنتاجه.'),
-    (3, 'Which prompt includes an objective, not only a task?', '["Draft a reminder email for Thursday''s training. Goal: staff register before Wednesday, so put the date and sign-up link at the top.","Draft a reminder email for Thursday''s training. Make it professional and well written, and check the spelling carefully.","You are a communications officer. Draft a reminder email to all staff about the training session on Thursday.","Draft a reminder email for Thursday''s training. Write it in English and keep it to one short paragraph."]'::jsonb, 'أيّ أمر يتضمّن هدفًا، لا مهمة فقط؟', '["اكتب مسودة رسالة تذكير بتدريب يوم الخميس. الهدف: أن يسجّل الموظفون قبل الأربعاء، لذا ضع التاريخ ورابط التسجيل في الأعلى.","اكتب مسودة رسالة تذكير بتدريب يوم الخميس. اجعلها مهنية ومكتوبة جيدًا، وراجع الإملاء بعناية.","أنت مسؤول اتصال مؤسسي. اكتب مسودة رسالة تذكير لجميع الموظفين بالجلسة التدريبية يوم الخميس.","اكتب مسودة رسالة تذكير بتدريب يوم الخميس. اكتبها بالإنجليزية واجعلها فقرة واحدة قصيرة."]'::jsonb, 0, 'The objective says what success looks like (staff register before Wednesday) and why the layout matters. The other prompts add a role, quality words or constraints, but none says what the email must achieve.', 'الهدف يوضّح شكل النجاح (أن يسجّل الموظفون قبل الأربعاء) وسبب أهمية ترتيب الرسالة. أما الأوامر الأخرى فتضيف دورًا أو كلمات عن الجودة أو قيودًا، لكن لا يذكر أيّ منها ما يجب أن تحققه الرسالة.'),
-    (4, 'A manager writes: ''You are a finance analyst. Summarise this budget report.'' What would improve this prompt the most?', '["Changing the role to ''a world-class genius analyst'' to raise the quality of the answer.","Adding ''please'' and ''thank you'' so the tone of the summary comes out friendlier.","Adding the objective, such as ''so the board can decide which costs to cut'', and a format.","Removing the role, because roles tend to confuse an AI chat assistant."]'::jsonb, 'كتب مدير: «أنت محلّل مالي. لخّص تقرير الميزانية هذا». ما الذي يحسّن هذا الأمر أكثر من غيره؟', '["تغيير الدور إلى «محلّل عبقري عالمي المستوى» لرفع جودة الإجابة.","إضافة «من فضلك» و«شكرًا» حتى تأتي نبرة الملخّص أكثر ودًّا.","إضافة الهدف، مثل «ليقرّر مجلس الإدارة أيّ التكاليف يخفّض»، مع تحديد الشكل.","حذف الدور، لأن الأدوار تربك مساعد المحادثة الذي يعمل بالذكاء الاصطناعي عادة."]'::jsonb, 2, 'The prompt has a role and a task but no goal. Saying who the summary is for and what decision it supports tells the AI what to focus on, and a format makes the result easy to use.', 'في الأمر دور ومهمة، لكن لا هدف فيه. حين توضّح لمن الملخّص وأيّ قرار سيدعمه، يعرف الذكاء الاصطناعي على ماذا يركّز، والشكل المحدد يجعل النتيجة سهلة الاستخدام.')
+    (1, $c$What does giving the AI a role, such as 'You are an experienced HR officer', mainly do?$c$, $c$["It gives the AI real HR qualifications, so its answers are guaranteed to be correct.","It sets the perspective, vocabulary and level of expertise the answer should reflect.","It replaces the need to describe the task, because the role already implies it.","It lets the AI open your company's HR files and policies to answer accurately."]$c$::jsonb, $c$ما الفائدة الأساسية من إعطاء الذكاء الاصطناعي دورًا، مثل «أنت موظف موارد بشرية متمرّس»؟$c$, $c$["يمنح الذكاء الاصطناعي مؤهلات حقيقية في الموارد البشرية، فتصبح إجاباته صحيحة بالضرورة.","يحدّد زاوية النظر والمفردات ومستوى الخبرة التي يجب أن تظهر في الإجابة.","يغني عن وصف المهمة، لأن الدور يدلّ عليها تلقائيًا.","يتيح للذكاء الاصطناعي فتح ملفات الموارد البشرية وسياسات شركتك ليجيب بدقة."]$c$::jsonb, 1, $c$A role shapes how the AI writes: the viewpoint, the words it chooses and the level of detail. It does not make the answer automatically correct, and you still need to state the task.$c$, $c$الدور يشكّل طريقة الكتابة: زاوية النظر والكلمات المختارة ومستوى التفصيل. لكنه لا يجعل الإجابة صحيحة تلقائيًا، وما زلت بحاجة إلى ذكر المهمة.$c$),
+    (2, $c$Which line states the task as a clear action?$c$, $c$["I have been thinking about our onboarding process for new hires lately.","Onboarding for new members of the sales team in our Kuwait office.","Something to help us with onboarding new staff would be really useful.","Create a one-week onboarding checklist for new members of the sales team."]$c$::jsonb, $c$أيّ سطر يعبّر عن المهمة في صورة فعل واضح؟$c$, $c$["كنت أفكر مؤخرًا في طريقة استقبال الموظفين الجدد وتهيئتهم.","تهيئة الأعضاء الجدد في فريق المبيعات بمكتبنا في الكويت.","سيكون مفيدًا جدًا لو وجدنا شيئًا يساعدنا في تهيئة الموظفين الجدد.","أعدّ قائمة مهام لأسبوع التهيئة الأول للأعضاء الجدد في فريق المبيعات."]$c$::jsonb, 3, $c$A clear task starts with an action verb (create) and names the output (a one-week checklist) and who it is for. The other lines describe a topic or a wish, not something the AI should produce.$c$, $c$المهمة الواضحة تبدأ بفعل (أعدّ) وتحدّد الناتج (قائمة مهام لأسبوع واحد) والجهة المستفيدة منه. أما الأسطر الأخرى فتصف موضوعًا أو أمنية، لا شيئًا محددًا يُطلب من الذكاء الاصطناعي إنتاجه.$c$),
+    (3, $c$Which prompt includes an objective, not only a task?$c$, $c$["Draft a reminder email for Thursday's training. Goal: staff register before Wednesday, so put the date and sign-up link at the top.","Draft a reminder email for Thursday's training. Make it professional and well written, and check the spelling carefully.","You are a communications officer. Draft a reminder email to all staff about the training session on Thursday.","Draft a reminder email for Thursday's training. Write it in English and keep it to one short paragraph."]$c$::jsonb, $c$أيّ أمر يتضمّن هدفًا، لا مهمة فقط؟$c$, $c$["اكتب مسودة رسالة تذكير بتدريب يوم الخميس. الهدف: أن يسجّل الموظفون قبل الأربعاء، لذا ضع التاريخ ورابط التسجيل في الأعلى.","اكتب مسودة رسالة تذكير بتدريب يوم الخميس. اجعلها مهنية ومكتوبة جيدًا، وراجع الإملاء بعناية.","أنت مسؤول اتصال مؤسسي. اكتب مسودة رسالة تذكير لجميع الموظفين بالجلسة التدريبية يوم الخميس.","اكتب مسودة رسالة تذكير بتدريب يوم الخميس. اكتبها بالإنجليزية واجعلها فقرة واحدة قصيرة."]$c$::jsonb, 0, $c$The objective says what success looks like (staff register before Wednesday) and why the layout matters. The other prompts add a role, quality words or constraints, but none says what the email must achieve.$c$, $c$الهدف يوضّح شكل النجاح (أن يسجّل الموظفون قبل الأربعاء) وسبب أهمية ترتيب الرسالة. أما الأوامر الأخرى فتضيف دورًا أو كلمات عن الجودة أو قيودًا، لكن لا يذكر أيّ منها ما يجب أن تحققه الرسالة.$c$),
+    (4, $c$A manager writes: 'You are a finance analyst. Summarise this budget report.' What would improve this prompt the most?$c$, $c$["Changing the role to 'a world-class genius analyst' to raise the quality of the answer.","Adding 'please' and 'thank you' so the tone of the summary comes out friendlier.","Adding the objective, such as 'so the board can decide which costs to cut', and a format.","Removing the role, because roles tend to confuse an AI chat assistant."]$c$::jsonb, $c$كتب مدير: «أنت محلّل مالي. لخّص تقرير الميزانية هذا». ما الذي يحسّن هذا الأمر أكثر من غيره؟$c$, $c$["تغيير الدور إلى «محلّل عبقري عالمي المستوى» لرفع جودة الإجابة.","إضافة «من فضلك» و«شكرًا» حتى تأتي نبرة الملخّص أكثر ودًّا.","إضافة الهدف، مثل «ليقرّر مجلس الإدارة أيّ التكاليف يخفّض»، مع تحديد الشكل.","حذف الدور، لأن الأدوار تربك مساعد المحادثة الذي يعمل بالذكاء الاصطناعي عادة."]$c$::jsonb, 2, $c$The prompt has a role and a task but no goal. Saying who the summary is for and what decision it supports tells the AI what to focus on, and a format makes the result easy to use.$c$, $c$في الأمر دور ومهمة، لكن لا هدف فيه. حين توضّح لمن الملخّص وأيّ قرار سيدعمه، يعرف الذكاء الاصطناعي على ماذا يركّز، والشكل المحدد يجعل النتيجة سهلة الاستخدام.$c$)
 ), added as (
   insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
   select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s
@@ -2317,26 +2317,26 @@ select a.id, s.correct, s.explanation, s.explanation_ar from added a join src s 
 
 -- pe-l6 Tone, Audience and Constraints
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l6') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l6') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l6$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l6$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'The same message can land well or badly depending on how it is said. Tone, length and reading level decide whether your reader feels respected, informed or lost.
+update public.lesson_content set intro = $c$The same message can land well or badly depending on how it is said. Tone, length and reading level decide whether your reader feels respected, informed or lost.
 
-In Gulf workplaces you often write for bilingual teams and mixed audiences, so this lesson also covers language choice and cultural fit. Use the Tone and Audience Worksheet to practise.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l6') and intro = '';
+In Gulf workplaces you often write for bilingual teams and mixed audiences, so this lesson also covers language choice and cultural fit. Use the Tone and Audience Worksheet to practise.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l6$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'قد تصل الرسالة نفسها بشكل حسن أو سيّئ بحسب طريقة قولها. فالنبرة والطول ومستوى اللغة تحدّد ما إذا كان القارئ يشعر بالاحترام، أو يفهم المقصود، أو يضيع.
+update public.lesson_content set intro_ar = $c$قد تصل الرسالة نفسها بشكل حسن أو سيّئ بحسب طريقة قولها. فالنبرة والطول ومستوى اللغة تحدّد ما إذا كان القارئ يشعر بالاحترام، أو يفهم المقصود، أو يضيع.
 
-وفي بيئات العمل الخليجية تكتب كثيرًا لفرق ثنائية اللغة وجماهير متنوّعة، لذلك يتناول هذا الدرس أيضًا اختيار اللغة والملاءمة الثقافية. استخدم ورقة عمل النبرة والجمهور للتدرّب.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l6') and intro_ar = '';
+وفي بيئات العمل الخليجية تكتب كثيرًا لفرق ثنائية اللغة وجماهير متنوّعة، لذلك يتناول هذا الدرس أيضًا اختيار اللغة والملاءمة الثقافية. استخدم ورقة عمل النبرة والجمهور للتدرّب.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l6$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Describe the tone you want in clear, concrete terms","Set length and reading-level limits that suit the reader","Prompt for bilingual Arabic and English audiences","Check AI output for cultural appropriateness in a Gulf workplace"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l6') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Describe the tone you want in clear, concrete terms","Set length and reading-level limits that suit the reader","Prompt for bilingual Arabic and English audiences","Check AI output for cultural appropriateness in a Gulf workplace"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l6$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["وصف النبرة المطلوبة بعبارات واضحة وملموسة","تحديد حدود للطول ومستوى اللغة تناسب القارئ","كتابة أوامر لجمهور يقرأ بالعربية والإنجليزية","مراجعة مخرجات الذكاء الاصطناعي من حيث الملاءمة الثقافية في بيئة العمل الخليجية"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l6') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["وصف النبرة المطلوبة بعبارات واضحة وملموسة","تحديد حدود للطول ومستوى اللغة تناسب القارئ","كتابة أوامر لجمهور يقرأ بالعربية والإنجليزية","مراجعة مخرجات الذكاء الاصطناعي من حيث الملاءمة الثقافية في بيئة العمل الخليجية"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l6$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## Choosing a tone
+update public.lesson_content set body = $c$## Choosing a tone
 
 Single words such as "professional" or "friendly" give the tool only a rough idea. Describe the tone with two or three qualities and the relationship: "formal and respectful, as to a senior director", "warm and encouraging, as to a new team member", or "concise and direct, as to busy colleagues who need the facts".
 
@@ -2356,10 +2356,10 @@ AI translation can be fluent yet still miss nuance, titles or terms your organis
 
 Ask the tool to respect local norms, then check that it did. Points to watch:
 
-- Greetings and titles suited to the reader''s seniority
+- Greetings and titles suited to the reader's seniority
 - Respectful, accurate references to religious and national occasions
 - Humour or idioms that may not translate well
-- Dates, working hours and public holidays, which must match official announcements, not the tool''s guess
+- Dates, working hours and public holidays, which must match official announcements, not the tool's guess
 
 ## Worked example
 
@@ -2372,10 +2372,10 @@ The improved prompt sets tone, audience, languages, length and a clear limit on 
 
 ## Common mistake to avoid
 
-Do not translate when you should adapt. Asking for a word-for-word translation of an English message often produces Arabic that is correct but stiff or unnatural. Ask for a version written for Arabic-speaking readers with the same meaning, and have it reviewed by a fluent speaker.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l6') and body = '';
+Do not translate when you should adapt. Asking for a word-for-word translation of an English message often produces Arabic that is correct but stiff or unnatural. Ask for a version written for Arabic-speaking readers with the same meaning, and have it reviewed by a fluent speaker.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l6$c$) and body = '';
 
-update public.lesson_content set body_ar = '## اختيار النبرة
+update public.lesson_content set body_ar = $c$## اختيار النبرة
 
 كلمات مفردة مثل "مهني" أو "ودود" لا تعطي الأداة إلا فكرة تقريبية. صِف النبرة بصفتين أو ثلاث، وبطبيعة العلاقة مع القارئ: "رسمية ومحترمة، كما تكتب لمدير تنفيذي"، أو "دافئة ومشجّعة، كما تكتب لعضو جديد في الفريق"، أو "موجزة ومباشرة، كما تكتب لزملاء مشغولين يريدون الحقائق".
 
@@ -2411,37 +2411,37 @@ update public.lesson_content set body_ar = '## اختيار النبرة
 
 ## خطأ شائع يجب تجنّبه
 
-لا تترجم حين ينبغي أن تكيّف. فطلب ترجمة حرفية لرسالة إنجليزية يُنتج غالبًا عربية صحيحة لكنها متكلّفة أو غير طبيعية. اطلب نسخة مكتوبة لقرّاء العربية تحمل المعنى نفسه، واجعل متحدّثًا متمكّنًا يراجعها.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l6') and body_ar = '';
+لا تترجم حين ينبغي أن تكيّف. فطلب ترجمة حرفية لرسالة إنجليزية يُنتج غالبًا عربية صحيحة لكنها متكلّفة أو غير طبيعية. اطلب نسخة مكتوبة لقرّاء العربية تحمل المعنى نفسه، واجعل متحدّثًا متمكّنًا يراجعها.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l6$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Describe tone with concrete qualities and the relationship to the reader","Set length and reading level to fit the channel and the audience","Say which language or languages you need, and have each version reviewed","Check greetings, titles, occasions and dates for cultural and factual fit"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l6') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Describe tone with concrete qualities and the relationship to the reader","Set length and reading level to fit the channel and the audience","Say which language or languages you need, and have each version reviewed","Check greetings, titles, occasions and dates for cultural and factual fit"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l6$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["صِف النبرة بصفات ملموسة وبطبيعة العلاقة مع القارئ","حدّد الطول ومستوى اللغة بما يناسب القناة والجمهور","اذكر اللغة أو اللغتين المطلوبتين، واجعل كل نسخة تُراجَع","راجع التحيّات والألقاب والمناسبات والتواريخ من حيث الملاءمة الثقافية والدقة"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l6') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["صِف النبرة بصفات ملموسة وبطبيعة العلاقة مع القارئ","حدّد الطول ومستوى اللغة بما يناسب القناة والجمهور","اذكر اللغة أو اللغتين المطلوبتين، واجعل كل نسخة تُراجَع","راجع التحيّات والألقاب والمناسبات والتواريخ من حيث الملاءمة الثقافية والدقة"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l6$c$) and takeaways_ar = '[]'::jsonb;
 
 -- pe-l7 Emails and Professional Writing
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l7') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l7') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l7$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l7$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Email is where many professionals first use AI tools, and where small mistakes are most visible. A good prompt can save you time on drafting, replying and polishing.
+update public.lesson_content set intro = $c$Email is where many professionals first use AI tools, and where small mistakes are most visible. A good prompt can save you time on drafting, replying and polishing.
 
-This lesson shows how to use AI help for emails while keeping your voice, your judgement and your reader''s trust.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l7') and intro = '';
+This lesson shows how to use AI help for emails while keeping your voice, your judgement and your reader's trust.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l7$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'البريد الإلكتروني هو المكان الذي يستخدم فيه كثير من المهنيين أدوات الذكاء الاصطناعي أول مرة، وهو أيضًا المكان الذي تظهر فيه الأخطاء الصغيرة بوضوح. والأمر الجيد يوفّر عليك وقتًا في الصياغة والردّ والتنقيح.
+update public.lesson_content set intro_ar = $c$البريد الإلكتروني هو المكان الذي يستخدم فيه كثير من المهنيين أدوات الذكاء الاصطناعي أول مرة، وهو أيضًا المكان الذي تظهر فيه الأخطاء الصغيرة بوضوح. والأمر الجيد يوفّر عليك وقتًا في الصياغة والردّ والتنقيح.
 
-يوضّح هذا الدرس كيف تستعين بالذكاء الاصطناعي في رسائل البريد مع الحفاظ على أسلوبك وحكمك وثقة قارئك.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l7') and intro_ar = '';
+يوضّح هذا الدرس كيف تستعين بالذكاء الاصطناعي في رسائل البريد مع الحفاظ على أسلوبك وحكمك وثقة قارئك.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l7$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Prompt for a first draft of a new email","Use AI tools to reply to and polish messages safely","Adjust tone without losing the core message","Review every AI-assisted email before sending it"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l7') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Prompt for a first draft of a new email","Use AI tools to reply to and polish messages safely","Adjust tone without losing the core message","Review every AI-assisted email before sending it"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l7$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["كتابة أمر للحصول على مسودة أولى لرسالة جديدة","استخدام أدوات الذكاء الاصطناعي للردّ على الرسائل وتنقيحها بأمان","تعديل النبرة من دون فقدان جوهر الرسالة","مراجعة كل رسالة كُتبت بمساعدة الذكاء الاصطناعي قبل إرسالها"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l7') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["كتابة أمر للحصول على مسودة أولى لرسالة جديدة","استخدام أدوات الذكاء الاصطناعي للردّ على الرسائل وتنقيحها بأمان","تعديل النبرة من دون فقدان جوهر الرسالة","مراجعة كل رسالة كُتبت بمساعدة الذكاء الاصطناعي قبل إرسالها"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l7$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## Drafting a new email
+update public.lesson_content set body = $c$## Drafting a new email
 
 For a new email, give the tool the essentials: who you are writing to, why, the key facts and what you want the reader to do. The call to action is often forgotten, yet it is what makes an email useful. "Ask them to confirm by Thursday" is clearer than hoping the reader works it out.
 
@@ -2478,10 +2478,10 @@ Read every AI-assisted email in full and check:
 
 ## Common mistake to avoid
 
-Do not keep asking the tool to make an email "more professional". Each round tends to add length, formality and stock phrases until the message sounds stiff and impersonal. If a draft feels heavy, ask for the opposite: "Make this shorter and plainer, and keep it friendly."'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l7') and body = '';
+Do not keep asking the tool to make an email "more professional". Each round tends to add length, formality and stock phrases until the message sounds stiff and impersonal. If a draft feels heavy, ask for the opposite: "Make this shorter and plainer, and keep it friendly."$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l7$c$) and body = '';
 
-update public.lesson_content set body_ar = '## صياغة رسالة جديدة
+update public.lesson_content set body_ar = $c$## صياغة رسالة جديدة
 
 حين تكتب رسالة جديدة، أعطِ الأداة الأساسيات: لمن تكتب، ولماذا، والحقائق الرئيسية، وما الذي تريد من القارئ أن يفعله. فالمطلوب من القارئ كثيرًا ما يُنسى، مع أنه ما يجعل الرسالة مفيدة. وعبارة "اطلب منهم التأكيد قبل يوم الخميس" أوضح من انتظار أن يستنتج القارئ ذلك بنفسه.
 
@@ -2518,41 +2518,41 @@ update public.lesson_content set body_ar = '## صياغة رسالة جديدة
 
 ## خطأ شائع يجب تجنّبه
 
-لا تكرّر طلب جعل الرسالة "أكثر مهنية". فكل جولة تضيف عادةً طولًا ورسمية وعبارات جاهزة، حتى تصبح الرسالة جامدة وباردة. وإذا شعرت أن المسودة ثقيلة، فاطلب العكس: "اجعلها أقصر وأبسط، وأبقِها ودودة."'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l7') and body_ar = '';
+لا تكرّر طلب جعل الرسالة "أكثر مهنية". فكل جولة تضيف عادةً طولًا ورسمية وعبارات جاهزة، حتى تصبح الرسالة جامدة وباردة. وإذا شعرت أن المسودة ثقيلة، فاطلب العكس: "اجعلها أقصر وأبسط، وأبقِها ودودة."$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l7$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Give the reader, the purpose, the facts and the action you need","Remove personal details and use placeholders before sharing a message","Tone changes should never change facts or commitments","You are responsible for every email you send, so read it fully first"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l7') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Give the reader, the purpose, the facts and the action you need","Remove personal details and use placeholders before sharing a message","Tone changes should never change facts or commitments","You are responsible for every email you send, so read it fully first"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l7$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["حدّد القارئ والغرض والحقائق والإجراء المطلوب","أزل البيانات الشخصية واستخدم عناصر مؤقتة قبل مشاركة أي رسالة","تعديل النبرة يجب ألّا يغيّر الحقائق أو الالتزامات أبدًا","أنت مسؤول عن كل رسالة ترسلها، فاقرأها كاملة أولًا"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l7') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["حدّد القارئ والغرض والحقائق والإجراء المطلوب","أزل البيانات الشخصية واستخدم عناصر مؤقتة قبل مشاركة أي رسالة","تعديل النبرة يجب ألّا يغيّر الحقائق أو الالتزامات أبدًا","أنت مسؤول عن كل رسالة ترسلها، فاقرأها كاملة أولًا"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l7$c$) and takeaways_ar = '[]'::jsonb;
 
 -- pe-l8 Reports, Presentations and Summaries
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Summaries, reports and slide outlines take time, and AI tools can speed up the first draft. The risk is that a confident summary can quietly change a figure or add a point that was never in the source.
+update public.lesson_content set intro = $c$Summaries, reports and slide outlines take time, and AI tools can speed up the first draft. The risk is that a confident summary can quietly change a figure or add a point that was never in the source.
 
-This lesson covers how to prompt for these documents and how to check them. The exercise Build a Reusable Workplace Prompt follows it.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') and intro = '';
+This lesson covers how to prompt for these documents and how to check them. The exercise Build a Reusable Workplace Prompt follows it.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'تستهلك الملخّصات والتقارير ومخططات العروض وقتًا، ويمكن لأدوات الذكاء الاصطناعي أن تسرّع المسودة الأولى. لكن الخطر أن الملخّص الواثق قد يغيّر رقمًا بهدوء أو يضيف نقطة لم ترد في المصدر أصلًا.
+update public.lesson_content set intro_ar = $c$تستهلك الملخّصات والتقارير ومخططات العروض وقتًا، ويمكن لأدوات الذكاء الاصطناعي أن تسرّع المسودة الأولى. لكن الخطر أن الملخّص الواثق قد يغيّر رقمًا بهدوء أو يضيف نقطة لم ترد في المصدر أصلًا.
 
-يتناول هذا الدرس كيف تكتب أوامر لهذه المستندات وكيف تراجعها. ويليه تمرين ابنِ أمرًا قابلًا لإعادة الاستخدام في العمل.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') and intro_ar = '';
+يتناول هذا الدرس كيف تكتب أوامر لهذه المستندات وكيف تراجعها. ويليه تمرين ابنِ أمرًا قابلًا لإعادة الاستخدام في العمل.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Prompt for accurate summaries of long documents","Generate clear outlines for presentations","Request structured output such as tables and headed sections","Build reusable prompt templates with placeholders"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Prompt for accurate summaries of long documents","Generate clear outlines for presentations","Request structured output such as tables and headed sections","Build reusable prompt templates with placeholders"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["كتابة أوامر لتلخيص المستندات الطويلة بدقة","إعداد مخططات واضحة للعروض التقديمية","طلب مخرجات منظّمة مثل الجداول والأقسام ذات العناوين","بناء قوالب أوامر قابلة لإعادة الاستخدام تتضمّن عناصر مؤقتة"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["كتابة أوامر لتلخيص المستندات الطويلة بدقة","إعداد مخططات واضحة للعروض التقديمية","طلب مخرجات منظّمة مثل الجداول والأقسام ذات العناوين","بناء قوالب أوامر قابلة لإعادة الاستخدام تتضمّن عناصر مؤقتة"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## Summarising long documents
+update public.lesson_content set body = $c$## Summarising long documents
 
 A good summary prompt says who the summary is for, what it is for and how long it should be. "Summarise this" gives you a generic shortening. "Summarise this report for the operations director in five bullet points, focusing on risks and decisions needed" gives you something you can use.
 
-Ask the tool to stay close to the source: "Use only information from the document. If something is unclear, say so rather than guessing." Only share documents your organisation''s AI policy allows you to share.
+Ask the tool to stay close to the source: "Use only information from the document. If something is unclear, say so rather than guessing." Only share documents your organisation's AI policy allows you to share.
 
 ## Outlines for slides
 
@@ -2570,17 +2570,17 @@ If you write the same kind of document every week or month, turn your best promp
 
 Every month Noura writes a short progress report for her director. She turns her prompt into a template.
 
-> Weak prompt: Summarise this month''s project progress.
+> Weak prompt: Summarise this month's project progress.
 > Template: Act as a project coordinator at a logistics company. Write a monthly progress report for [audience] covering [project name] for [month]. Use three headed sections: Progress, Issues and risks, Next steps. Under each, write no more than four bullet points. Use only the information below. If anything is missing, write [MISSING] instead of guessing. Keep the tone factual and concise. Information: [paste approved notes here]
 
 The template saves time and keeps reports consistent. The [MISSING] instruction stops the tool from filling gaps with invented content. Before sending, Noura checks every figure and date against her project tracker.
 
 ## Common mistake to avoid
 
-Do not trust numbers in a summary without checking them. AI tools can round figures, mix up dates, merge two points into one or add a detail that sounds right but is not in the source. For anything you will share, compare each fact, figure and name in the output with the original document.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') and body = '';
+Do not trust numbers in a summary without checking them. AI tools can round figures, mix up dates, merge two points into one or add a detail that sounds right but is not in the source. For anything you will share, compare each fact, figure and name in the output with the original document.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$) and body = '';
 
-update public.lesson_content set body_ar = '## تلخيص المستندات الطويلة
+update public.lesson_content set body_ar = $c$## تلخيص المستندات الطويلة
 
 الأمر الجيد للتلخيص يحدّد لمن الملخّص، ولأي غرض، وكم يجب أن يكون طوله. فعبارة "لخّص هذا" تعطيك اختصارًا عامًّا، أما "لخّص هذا التقرير لمدير العمليات في خمس نقاط، مع التركيز على المخاطر والقرارات المطلوبة" فتعطيك شيئًا يمكنك استخدامه.
 
@@ -2609,53 +2609,53 @@ update public.lesson_content set body_ar = '## تلخيص المستندات ا�
 
 ## خطأ شائع يجب تجنّبه
 
-لا تثق بالأرقام الواردة في الملخّص من دون التحقّق منها. فأدوات الذكاء الاصطناعي قد تقرّب الأرقام، أو تخلط التواريخ، أو تدمج نقطتين في نقطة واحدة، أو تضيف تفصيلًا يبدو صحيحًا لكنه غير موجود في المصدر. وفي كل ما ستشاركه، قارن كل حقيقة ورقم واسم في النتيجة بالمستند الأصلي.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') and body_ar = '';
+لا تثق بالأرقام الواردة في الملخّص من دون التحقّق منها. فأدوات الذكاء الاصطناعي قد تقرّب الأرقام، أو تخلط التواريخ، أو تدمج نقطتين في نقطة واحدة، أو تضيف تفصيلًا يبدو صحيحًا لكنه غير موجود في المصدر. وفي كل ما ستشاركه، قارن كل حقيقة ورقم واسم في النتيجة بالمستند الأصلي.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Say who a summary is for, why, and how long it should be","Ask for the exact structure you need, such as a table or headed sections","Turn repeated prompts into templates with placeholders in square brackets","Check every fact and figure in a summary against the source"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Say who a summary is for, why, and how long it should be","Ask for the exact structure you need, such as a table or headed sections","Turn repeated prompts into templates with placeholders in square brackets","Check every fact and figure in a summary against the source"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["حدّد لمن الملخّص، ولماذا، وكم يجب أن يكون طوله","اطلب البنية التي تحتاجها بالضبط، مثل جدول أو أقسام بعناوين","حوّل الأوامر المتكرّرة إلى قوالب تتضمّن عناصر مؤقتة بين قوسين مربعين","راجع كل حقيقة ورقم في الملخّص مقابل المصدر"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["حدّد لمن الملخّص، ولماذا، وكم يجب أن يكون طوله","اطلب البنية التي تحتاجها بالضبط، مثل جدول أو أقسام بعناوين","حوّل الأوامر المتكرّرة إلى قوالب تتضمّن عناصر مؤقتة بين قوسين مربعين","راجع كل حقيقة ورقم في الملخّص مقابل المصدر"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$) and takeaways_ar = '[]'::jsonb;
 
 -- pe-e2 Build a Reusable Workplace Prompt: created if missing
 insert into public.exercises (lesson_id, key, title, title_ar)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8'), 'pe-e2', 'Build a Reusable Workplace Prompt', 'ابنِ أمرًا قابلًا لإعادة الاستخدام في العمل'
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$), $c$pe-e2$c$, $c$Build a Reusable Workplace Prompt$c$, $c$ابنِ أمرًا قابلًا لإعادة الاستخدام في العمل$c$
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l8$c$) is not null
 on conflict do nothing;
 
-update public.exercises set title_ar = 'ابنِ أمرًا قابلًا لإعادة الاستخدام في العمل'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') and title_ar = '';
+update public.exercises set title_ar = $c$ابنِ أمرًا قابلًا لإعادة الاستخدام في العمل$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e2$c$) and title_ar = '';
 
-update public.exercises set scenario = 'You are a project coordinator at a construction company in Kuwait City. Every Thursday afternoon you send a weekly status update on your project to your director and to the client''s representative. During the week you write rough notes, then paste them into an AI chat assistant and type a new prompt each time.
+update public.exercises set scenario = $c$You are a project coordinator at a construction company in Kuwait City. Every Thursday afternoon you send a weekly status update on your project to your director and to the client's representative. During the week you write rough notes, then paste them into an AI chat assistant and type a new prompt each time.
 
 The results are uneven. Some weeks the update is one long block of text; other weeks it leaves out the risks or sounds too casual for the client. Once, the summary included a completion date that was not in your notes, and you only noticed after sending it.
 
-Your director now wants every update to look the same: short, structured and easy to read on a phone. Two other coordinators in your team also want to use whatever you build for their own projects.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') and scenario = '';
+Your director now wants every update to look the same: short, structured and easy to read on a phone. Two other coordinators in your team also want to use whatever you build for their own projects.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e2$c$) and scenario = '';
 
-update public.exercises set scenario_ar = 'تعمل منسّق مشاريع في شركة إنشاءات في مدينة الكويت. كل خميس بعد الظهر ترسل تحديثًا أسبوعيًا عن حالة مشروعك إلى مديرك وإلى ممثّل العميل. خلال الأسبوع تدوّن ملاحظات سريعة، ثم تلصقها في مساعد محادثة يعمل بالذكاء الاصطناعي وتكتب أمرًا جديدًا في كل مرة.
+update public.exercises set scenario_ar = $c$تعمل منسّق مشاريع في شركة إنشاءات في مدينة الكويت. كل خميس بعد الظهر ترسل تحديثًا أسبوعيًا عن حالة مشروعك إلى مديرك وإلى ممثّل العميل. خلال الأسبوع تدوّن ملاحظات سريعة، ثم تلصقها في مساعد محادثة يعمل بالذكاء الاصطناعي وتكتب أمرًا جديدًا في كل مرة.
 
 النتائج متفاوتة. في بعض الأسابيع يأتي التحديث كتلة نصية طويلة، وفي أسابيع أخرى يُغفل المخاطر أو تأتي نبرته غير رسمية بما لا يناسب العميل. وذات مرة تضمّن الملخّص موعد إنجاز لم يرد في ملاحظاتك، ولم تنتبه إلا بعد الإرسال.
 
-يريد مديرك الآن أن تأتي كل التحديثات بالشكل نفسه: قصيرة ومنظّمة وسهلة القراءة على الهاتف. كما يرغب منسّقان آخران في فريقك في استخدام ما ستعدّه لمشاريعهما.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') and scenario_ar = '';
+يريد مديرك الآن أن تأتي كل التحديثات بالشكل نفسه: قصيرة ومنظّمة وسهلة القراءة على الهاتف. كما يرغب منسّقان آخران في فريقك في استخدام ما ستعدّه لمشاريعهما.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e2$c$) and scenario_ar = '';
 
-update public.exercises set task = 'Build a reusable prompt template for the weekly status update. Use [PLACEHOLDERS] for everything that changes from week to week or from project to project. Include a role, the task, the readers, the output format, constraints and an instruction that protects accuracy. Add two or three short notes telling colleagues how to use it.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') and task = '';
+update public.exercises set task = $c$Build a reusable prompt template for the weekly status update. Use [PLACEHOLDERS] for everything that changes from week to week or from project to project. Include a role, the task, the readers, the output format, constraints and an instruction that protects accuracy. Add two or three short notes telling colleagues how to use it.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e2$c$) and task = '';
 
-update public.exercises set task_ar = 'ابنِ قالب أمر قابلًا لإعادة الاستخدام للتحديث الأسبوعي. استخدم [عناصر قابلة للاستبدال] لكل ما يتغيّر من أسبوع إلى آخر أو من مشروع إلى آخر. ضمّن القالب دورًا، والمهمة، والقرّاء، وشكل المخرجات، والقيود، وتعليمات تحمي الدقة. ثم أضف ملاحظتين أو ثلاثًا قصيرة توضّح لزملائك طريقة استخدامه.'
- where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') and task_ar = '';
+update public.exercises set task_ar = $c$ابنِ قالب أمر قابلًا لإعادة الاستخدام للتحديث الأسبوعي. استخدم [عناصر قابلة للاستبدال] لكل ما يتغيّر من أسبوع إلى آخر أو من مشروع إلى آخر. ضمّن القالب دورًا، والمهمة، والقرّاء، وشكل المخرجات، والقيود، وتعليمات تحمي الدقة. ثم أضف ملاحظتين أو ثلاثًا قصيرة توضّح لزملائك طريقة استخدامه.$c$
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e2$c$) and task_ar = '';
 
 insert into public.exercise_solutions (exercise_id)
-select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') is not null
+select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e2$c$) where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e2$c$) is not null
 on conflict (exercise_id) do nothing;
 
-update public.exercise_solutions set model_answer = 'Here is one possible template:
+update public.exercise_solutions set model_answer = $c$Here is one possible template:
 
 You are a project coordinator writing the weekly status update for [PROJECT NAME].
 
-Readers: [DIRECTOR NAME] and the client''s representative, [CLIENT CONTACT]. They read on their phones and want the essentials quickly.
+Readers: [DIRECTOR NAME] and the client's representative, [CLIENT CONTACT]. They read on their phones and want the essentials quickly.
 
 Task: turn my notes below into a status update for the week ending [DATE].
 
@@ -2670,7 +2670,7 @@ Format:
 
 Constraints: under 200 words; formal but friendly; plain English; no jargon.
 
-Accuracy: use only the information in my notes. Do not add dates, figures or names that are not in them. If something important seems missing, list it under ''To confirm'' at the end instead of guessing.
+Accuracy: use only the information in my notes. Do not add dates, figures or names that are not in them. If something important seems missing, list it under 'To confirm' at the end instead of guessing.
 
 My notes:
 [PASTE NOTES HERE]
@@ -2678,13 +2678,13 @@ My notes:
 Notes for colleagues:
 
 - Fill in every placeholder before you run the prompt. Do not paste confidential contract details into a tool your company has not approved.
-- Read the result against your notes before sending. The ''To confirm'' list shows you what to check.
-- If a reader prefers Arabic, add one line: ''Then give the same update in Arabic.''
+- Read the result against your notes before sending. The 'To confirm' list shows you what to check.
+- If a reader prefers Arabic, add one line: 'Then give the same update in Arabic.'
 
-Why it works: the fixed parts (role, format, constraints and the accuracy rule) keep every update consistent, while the placeholders hold only what changes. The accuracy rule deals directly with the invented completion date, and the ''To confirm'' list makes gaps visible instead of hiding them.'
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') and model_answer = '';
+Why it works: the fixed parts (role, format, constraints and the accuracy rule) keep every update consistent, while the placeholders hold only what changes. The accuracy rule deals directly with the invented completion date, and the 'To confirm' list makes gaps visible instead of hiding them.$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e2$c$) and model_answer = '';
 
-update public.exercise_solutions set model_answer_ar = 'إليك قالبًا ممكنًا:
+update public.exercise_solutions set model_answer_ar = $c$إليك قالبًا ممكنًا:
 
 أنت منسّق مشاريع تكتب التحديث الأسبوعي لمشروع [اسم المشروع].
 
@@ -2714,37 +2714,37 @@ update public.exercise_solutions set model_answer_ar = 'إليك قالبًا م
 - راجع النتيجة مقابل ملاحظاتك قبل الإرسال، فقائمة «للتأكيد» تدلّك على ما يجب التحقق منه.
 - إذا كان القارئ يفضّل الإنجليزية، فأضف سطرًا واحدًا: «ثم قدّم التحديث نفسه بالإنجليزية».
 
-لماذا ينجح هذا القالب: الأجزاء الثابتة (الدور والشكل والقيود وقاعدة الدقة) تجعل كل التحديثات متّسقة، بينما تحمل العناصر القابلة للاستبدال ما يتغيّر فقط. وقاعدة الدقة تعالج مباشرة مشكلة موعد الإنجاز المختلَق، وقائمة «للتأكيد» تُظهر الثغرات بدل أن تخفيها.'
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') and model_answer_ar = '';
+لماذا ينجح هذا القالب: الأجزاء الثابتة (الدور والشكل والقيود وقاعدة الدقة) تجعل كل التحديثات متّسقة، بينما تحمل العناصر القابلة للاستبدال ما يتغيّر فقط. وقاعدة الدقة تعالج مباشرة مشكلة موعد الإنجاز المختلَق، وقائمة «للتأكيد» تُظهر الثغرات بدل أن تخفيها.$c$
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e2$c$) and model_answer_ar = '';
 
-update public.exercise_solutions set key_considerations = '["The fixed parts (role, format, constraints) stay the same; only the placeholders change.","Placeholders are clearly named in capitals, such as [PROJECT NAME] and [DATE].","The format is spelled out section by section, so every update looks the same.","An accuracy rule limits the AI to your notes and asks it to flag gaps, not guess.","Short usage notes help colleagues use the template correctly and safely.","A person still checks every update before it is sent."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') and key_considerations = '[]'::jsonb;
+update public.exercise_solutions set key_considerations = $c$["The fixed parts (role, format, constraints) stay the same; only the placeholders change.","Placeholders are clearly named in capitals, such as [PROJECT NAME] and [DATE].","The format is spelled out section by section, so every update looks the same.","An accuracy rule limits the AI to your notes and asks it to flag gaps, not guess.","Short usage notes help colleagues use the template correctly and safely.","A person still checks every update before it is sent."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e2$c$) and key_considerations = '[]'::jsonb;
 
-update public.exercise_solutions set key_considerations_ar = '["الأجزاء الثابتة (الدور والشكل والقيود) تبقى كما هي، ولا يتغيّر إلا ما بين الأقواس.","العناصر القابلة للاستبدال لها أسماء واضحة بين أقواس، مثل [اسم المشروع] و[التاريخ].","الشكل موضّح قسمًا قسمًا، فيأتي كل تحديث بالترتيب نفسه.","قاعدة الدقة تُلزم الذكاء الاصطناعي بملاحظاتك وتطلب منه الإشارة إلى الثغرات بدل التخمين.","ملاحظات الاستخدام القصيرة تساعد الزملاء على استخدام القالب بطريقة صحيحة وآمنة.","يراجع شخص كل تحديث قبل إرساله."]'::jsonb
- where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') and key_considerations_ar = '[]'::jsonb;
+update public.exercise_solutions set key_considerations_ar = $c$["الأجزاء الثابتة (الدور والشكل والقيود) تبقى كما هي، ولا يتغيّر إلا ما بين الأقواس.","العناصر القابلة للاستبدال لها أسماء واضحة بين أقواس، مثل [اسم المشروع] و[التاريخ].","الشكل موضّح قسمًا قسمًا، فيأتي كل تحديث بالترتيب نفسه.","قاعدة الدقة تُلزم الذكاء الاصطناعي بملاحظاتك وتطلب منه الإشارة إلى الثغرات بدل التخمين.","ملاحظات الاستخدام القصيرة تساعد الزملاء على استخدام القالب بطريقة صحيحة وآمنة.","يراجع شخص كل تحديث قبل إرساله."]$c$::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and e.key = $c$pe-e2$c$) and key_considerations_ar = '[]'::jsonb;
 
 -- pe-l9 Improving and Iterating Prompts
 insert into public.lesson_content (lesson_id)
-select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') is not null
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$) where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$) is not null
 on conflict (lesson_id) do nothing;
 
-update public.lesson_content set intro = 'Even a well-built prompt does not always produce the right answer the first time. Skilled users treat prompting as a short conversation: they look at the result, work out what went wrong and refine.
+update public.lesson_content set intro = $c$Even a well-built prompt does not always produce the right answer the first time. Skilled users treat prompting as a short conversation: they look at the result, work out what went wrong and refine.
 
-This final lesson shows you how to improve output step by step and how to judge it critically before you use it.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') and intro = '';
+This final lesson shows you how to improve output step by step and how to judge it critically before you use it.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$) and intro = '';
 
-update public.lesson_content set intro_ar = 'حتى الأمر المُحكم لا يُنتج دائمًا الإجابة الصحيحة من المرة الأولى. والمستخدمون المتمكّنون يتعاملون مع كتابة الأوامر على أنها حوار قصير: ينظرون في النتيجة، ويحدّدون موضع الخلل، ثم يحسّنون.
+update public.lesson_content set intro_ar = $c$حتى الأمر المُحكم لا يُنتج دائمًا الإجابة الصحيحة من المرة الأولى. والمستخدمون المتمكّنون يتعاملون مع كتابة الأوامر على أنها حوار قصير: ينظرون في النتيجة، ويحدّدون موضع الخلل، ثم يحسّنون.
 
-يوضّح لك هذا الدرس الأخير كيف تحسّن النتائج خطوة بخطوة، وكيف تقيّمها بعين ناقدة قبل استخدامها.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') and intro_ar = '';
+يوضّح لك هذا الدرس الأخير كيف تحسّن النتائج خطوة بخطوة، وكيف تقيّمها بعين ناقدة قبل استخدامها.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$) and intro_ar = '';
 
-update public.lesson_content set objectives = '["Diagnose why an output missed the mark","Use follow-up prompts to refine a result","Ask the tool to ask you questions before it answers","Evaluate output for accuracy, bias and fit"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') and objectives = '[]'::jsonb;
+update public.lesson_content set objectives = $c$["Diagnose why an output missed the mark","Use follow-up prompts to refine a result","Ask the tool to ask you questions before it answers","Evaluate output for accuracy, bias and fit"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$) and objectives = '[]'::jsonb;
 
-update public.lesson_content set objectives_ar = '["تشخيص سبب ابتعاد النتيجة عن المطلوب","استخدام أوامر المتابعة لتحسين النتيجة","مطالبة الأداة بطرح أسئلة عليك قبل أن تجيب","تقييم النتيجة من حيث الدقة والتحيّز والملاءمة"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') and objectives_ar = '[]'::jsonb;
+update public.lesson_content set objectives_ar = $c$["تشخيص سبب ابتعاد النتيجة عن المطلوب","استخدام أوامر المتابعة لتحسين النتيجة","مطالبة الأداة بطرح أسئلة عليك قبل أن تجيب","تقييم النتيجة من حيث الدقة والتحيّز والملاءمة"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$) and objectives_ar = '[]'::jsonb;
 
-update public.lesson_content set body = '## Diagnose before you rewrite
+update public.lesson_content set body = $c$## Diagnose before you rewrite
 
 When an answer disappoints, name the problem before changing the prompt. Most weak outputs come from a small set of causes:
 
@@ -2772,7 +2772,7 @@ Before you use any output, check three things.
 
 - Accuracy: are the facts, figures, names and dates correct? Verify anything important against a reliable source.
 - Bias: does it make assumptions about people, roles or groups, or present only one side of an issue?
-- Fit: does it suit the audience, purpose, tone and your organisation''s standards?
+- Fit: does it suit the audience, purpose, tone and your organisation's standards?
 
 ## Worked example
 
@@ -2785,10 +2785,10 @@ The tool asks which screen staff see after scanning and what to do if a label wi
 
 ## Common mistake to avoid
 
-Do not keep adjusting wording when the real problem is missing information. If the tool does not know a fact, no amount of rephrasing will produce it, and it may simply invent one. When several rounds fail, stop and ask what the tool would need to know, then give it that information.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') and body = '';
+Do not keep adjusting wording when the real problem is missing information. If the tool does not know a fact, no amount of rephrasing will produce it, and it may simply invent one. When several rounds fail, stop and ask what the tool would need to know, then give it that information.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$) and body = '';
 
-update public.lesson_content set body_ar = '## شخّص قبل أن تعيد الكتابة
+update public.lesson_content set body_ar = $c$## شخّص قبل أن تعيد الكتابة
 
 حين تخيّب الإجابة ظنّك، سمِّ المشكلة قبل أن تغيّر الأمر. فمعظم النتائج الضعيفة ترجع إلى أسباب محدودة:
 
@@ -2829,35 +2829,35 @@ update public.lesson_content set body_ar = '## شخّص قبل أن تعيد ا�
 
 ## خطأ شائع يجب تجنّبه
 
-لا تواصل تعديل الصياغة حين تكون المشكلة الحقيقية نقصًا في المعلومات. فإذا كانت الأداة لا تعرف حقيقة ما، فلن تُنتجها أي إعادة صياغة، وقد تختلقها ببساطة. وحين تفشل عدة محاولات، توقّف واسأل نفسك ماذا تحتاج الأداة أن تعرف، ثم أعطها تلك المعلومة.'
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') and body_ar = '';
+لا تواصل تعديل الصياغة حين تكون المشكلة الحقيقية نقصًا في المعلومات. فإذا كانت الأداة لا تعرف حقيقة ما، فلن تُنتجها أي إعادة صياغة، وقد تختلقها ببساطة. وحين تفشل عدة محاولات، توقّف واسأل نفسك ماذا تحتاج الأداة أن تعرف، ثم أعطها تلك المعلومة.$c$
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$) and body_ar = '';
 
-update public.lesson_content set takeaways = '["Name the problem first, then fix the matching part of the prompt","Specific follow-up feedback beats starting again","Letting the tool ask questions often reveals missing context","Check every output for accuracy, bias and fit before you use it"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') and takeaways = '[]'::jsonb;
+update public.lesson_content set takeaways = $c$["Name the problem first, then fix the matching part of the prompt","Specific follow-up feedback beats starting again","Letting the tool ask questions often reveals missing context","Check every output for accuracy, bias and fit before you use it"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$) and takeaways = '[]'::jsonb;
 
-update public.lesson_content set takeaways_ar = '["سمِّ المشكلة أولًا، ثم أصلح الجزء المقابل لها في الأمر","الملاحظات المحدّدة في أوامر المتابعة أفضل من البدء من جديد","السماح للأداة بطرح الأسئلة يكشف غالبًا السياق الناقص","راجع كل نتيجة من حيث الدقة والتحيّز والملاءمة قبل استخدامها"]'::jsonb
- where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') and takeaways_ar = '[]'::jsonb;
+update public.lesson_content set takeaways_ar = $c$["سمِّ المشكلة أولًا، ثم أصلح الجزء المقابل لها في الأمر","الملاحظات المحدّدة في أوامر المتابعة أفضل من البدء من جديد","السماح للأداة بطرح الأسئلة يكشف غالبًا السياق الناقص","راجع كل نتيجة من حيث الدقة والتحيّز والملاءمة قبل استخدامها"]$c$::jsonb
+ where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$) and takeaways_ar = '[]'::jsonb;
 
 -- pe-q3 Knowledge Check: created if missing
 insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
-select (select id from public.courses where slug = 'prompt-engineering'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9'), 'knowledge_check', 'pe-q3', 'Knowledge Check', 'اختبار قصير', '', 70
- where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') is not null
+select (select id from public.courses where slug = $c$prompt-engineering$c$), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$), 'knowledge_check', $c$pe-q3$c$, $c$Knowledge Check$c$, $c$اختبار قصير$c$, '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = $c$prompt-engineering$c$ and l.key = $c$pe-l9$c$) is not null
 on conflict do nothing;
 
-update public.quizzes set title_ar = 'اختبار قصير'
- where key = 'pe-q3' and course_id = (select id from public.courses where slug = 'prompt-engineering') and title_ar = '';
+update public.quizzes set title_ar = $c$اختبار قصير$c$
+ where key = $c$pe-q3$c$ and course_id = (select id from public.courses where slug = $c$prompt-engineering$c$) and title_ar = '';
 
 -- pe-q3: 4 questions, only while it has none
 with target as (
   select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
-   where c.slug = 'prompt-engineering' and qz.key = 'pe-q3'
+   where c.slug = $c$prompt-engineering$c$ and qz.key = $c$pe-q3$c$
      and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
 ), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
   values
-    (1, 'The AI''s first draft of a client update is accurate but too formal for your audience. What is the best next step?', '["Open a new chat and paste exactly the same prompt, hoping for a different result.","Accept the draft as it is, since the AI knows the right tone better than you do.","Reply ''Wrong, try again'' so the AI understands that the draft was not good.","Follow up: ''Keep the content, but make the tone warmer and more conversational.''"]'::jsonb, 'جاءت المسودة الأولى لتحديث موجّه إلى عميل دقيقة، لكنها رسمية أكثر مما يناسب جمهورك. ما أفضل خطوة تالية؟', '["افتح محادثة جديدة والصق الأمر نفسه تمامًا، على أمل الحصول على نتيجة مختلفة.","اقبل المسودة كما هي، فالذكاء الاصطناعي يعرف النبرة المناسبة أفضل منك.","اكتب «خطأ، حاول مرة أخرى» حتى يفهم الذكاء الاصطناعي أن المسودة لم تكن جيدة.","أرسل متابعة: «احتفظ بالمحتوى، لكن اجعل النبرة أكثر دفئًا وأقرب إلى الحديث»."]'::jsonb, 3, 'A good follow-up keeps what works and names exactly what to change. Repeating the same prompt or saying only ''wrong'' gives the AI nothing new to work with.', 'المتابعة الجيدة تحتفظ بما ينجح وتحدّد بدقة ما يجب تغييره. أما تكرار الأمر نفسه أو الاكتفاء بكلمة «خطأ» فلا يعطي الذكاء الاصطناعي أي معلومة جديدة يبني عليها.'),
-    (2, 'Why ask the AI to ask you clarifying questions before it starts?', '["It makes the AI work faster, because it can skip the first draft entirely.","It brings out missing details, such as audience, purpose and limits, before the AI guesses.","It proves the AI has understood, so you no longer need to check the output.","It is required, because an AI chat assistant cannot answer without asking first."]'::jsonb, 'لماذا تطلب من الذكاء الاصطناعي أن يطرح عليك أسئلة توضيحية قبل أن يبدأ؟', '["لأن ذلك يجعله يعمل أسرع، إذ يستطيع تجاوز المسودة الأولى بالكامل.","لأن ذلك يكشف التفاصيل الناقصة، مثل الجمهور والغرض والقيود، قبل أن يلجأ إلى التخمين.","لأن ذلك يثبت أنه فهم المطلوب، فلا تعود بحاجة إلى مراجعة النتيجة.","لأن ذلك إلزامي، فمساعد المحادثة الذي يعمل بالذكاء الاصطناعي لا يجيب دون أن يسأل أولًا."]'::jsonb, 1, 'When the AI asks what it needs to know, gaps in your prompt become visible and you can fill them. You still need to review the final output.', 'حين يسأل الذكاء الاصطناعي عمّا يحتاج إلى معرفته، تظهر الثغرات في أمرك فتستطيع سدّها. ومع ذلك تبقى مراجعة النتيجة النهائية مسؤوليتك.'),
-    (3, 'A summary from the AI lists a deadline that does not appear anywhere in your source document. What should you do?', '["Keep it, since the AI probably found the date in another reliable place.","Remove the source document and ask the AI to write the summary from memory.","Check the source, correct or remove the date, and tell the AI to use only the document.","Leave it in, since small errors in an internal summary rarely matter at work."]'::jsonb, 'ذكر ملخّص أعدّه الذكاء الاصطناعي موعدًا نهائيًا لا يرد في أي مكان من المستند الأصلي. ماذا تفعل؟', '["تبقيه، فالأرجح أن الذكاء الاصطناعي وجد التاريخ في مصدر آخر موثوق.","تحذف المستند الأصلي وتطلب من الذكاء الاصطناعي كتابة الملخّص من ذاكرته.","تراجع المصدر، وتصحّح التاريخ أو تحذفه، وتطلب من الذكاء الاصطناعي الاعتماد على المستند وحده.","تتركه كما هو، فالأخطاء الصغيرة في ملخّص داخلي نادرًا ما تهمّ في العمل."]'::jsonb, 2, 'An AI can produce details that sound right but are not in your material. Check every fact against the source, fix it, and add an instruction that limits the AI to the document you provided.', 'قد يقدّم الذكاء الاصطناعي تفاصيل تبدو صحيحة وهي غير موجودة في مادتك. راجع كل معلومة مقابل المصدر، وصحّحها، وأضف تعليمات تُلزمه بالمستند الذي قدّمته.'),
-    (4, 'You have two versions of a prompt for the same task. What is the most useful way to compare them?', '["Run both on the same task and judge the outputs against the same criteria: accuracy, fit and tone.","Choose the longer prompt, because more words always lead to a better and fuller result.","Choose the prompt you wrote most recently, because it reflects your latest thinking.","Choose the version whose output sounds most confident, because confidence signals accuracy."]'::jsonb, 'لديك صيغتان لأمر واحد للمهمة نفسها. ما أفيد طريقة للمقارنة بينهما؟', '["جرّب الصيغتين على المهمة نفسها وقيّم النتيجتين بالمعايير نفسها: الدقة والملاءمة والنبرة.","اختر الأمر الأطول، لأن كثرة الكلمات تؤدي دائمًا إلى نتيجة أفضل وأشمل.","اختر الأمر الذي كتبته أخيرًا، لأنه يعكس أحدث أفكارك.","اختر الصيغة التي تبدو نتيجتها أكثر ثقة، لأن الثقة دليل على الدقة."]'::jsonb, 0, 'A fair comparison uses the same task and the same yardstick. Length, recency and a confident tone do not tell you whether an output is accurate or fits its readers.', 'المقارنة العادلة تستخدم المهمة نفسها والمقياس نفسه. أما الطول أو حداثة الكتابة أو النبرة الواثقة فلا تخبرك إن كانت النتيجة دقيقة أو مناسبة لقرّائها.')
+    (1, $c$The AI's first draft of a client update is accurate but too formal for your audience. What is the best next step?$c$, $c$["Open a new chat and paste exactly the same prompt, hoping for a different result.","Accept the draft as it is, since the AI knows the right tone better than you do.","Reply 'Wrong, try again' so the AI understands that the draft was not good.","Follow up: 'Keep the content, but make the tone warmer and more conversational.'"]$c$::jsonb, $c$جاءت المسودة الأولى لتحديث موجّه إلى عميل دقيقة، لكنها رسمية أكثر مما يناسب جمهورك. ما أفضل خطوة تالية؟$c$, $c$["افتح محادثة جديدة والصق الأمر نفسه تمامًا، على أمل الحصول على نتيجة مختلفة.","اقبل المسودة كما هي، فالذكاء الاصطناعي يعرف النبرة المناسبة أفضل منك.","اكتب «خطأ، حاول مرة أخرى» حتى يفهم الذكاء الاصطناعي أن المسودة لم تكن جيدة.","أرسل متابعة: «احتفظ بالمحتوى، لكن اجعل النبرة أكثر دفئًا وأقرب إلى الحديث»."]$c$::jsonb, 3, $c$A good follow-up keeps what works and names exactly what to change. Repeating the same prompt or saying only 'wrong' gives the AI nothing new to work with.$c$, $c$المتابعة الجيدة تحتفظ بما ينجح وتحدّد بدقة ما يجب تغييره. أما تكرار الأمر نفسه أو الاكتفاء بكلمة «خطأ» فلا يعطي الذكاء الاصطناعي أي معلومة جديدة يبني عليها.$c$),
+    (2, $c$Why ask the AI to ask you clarifying questions before it starts?$c$, $c$["It makes the AI work faster, because it can skip the first draft entirely.","It brings out missing details, such as audience, purpose and limits, before the AI guesses.","It proves the AI has understood, so you no longer need to check the output.","It is required, because an AI chat assistant cannot answer without asking first."]$c$::jsonb, $c$لماذا تطلب من الذكاء الاصطناعي أن يطرح عليك أسئلة توضيحية قبل أن يبدأ؟$c$, $c$["لأن ذلك يجعله يعمل أسرع، إذ يستطيع تجاوز المسودة الأولى بالكامل.","لأن ذلك يكشف التفاصيل الناقصة، مثل الجمهور والغرض والقيود، قبل أن يلجأ إلى التخمين.","لأن ذلك يثبت أنه فهم المطلوب، فلا تعود بحاجة إلى مراجعة النتيجة.","لأن ذلك إلزامي، فمساعد المحادثة الذي يعمل بالذكاء الاصطناعي لا يجيب دون أن يسأل أولًا."]$c$::jsonb, 1, $c$When the AI asks what it needs to know, gaps in your prompt become visible and you can fill them. You still need to review the final output.$c$, $c$حين يسأل الذكاء الاصطناعي عمّا يحتاج إلى معرفته، تظهر الثغرات في أمرك فتستطيع سدّها. ومع ذلك تبقى مراجعة النتيجة النهائية مسؤوليتك.$c$),
+    (3, $c$A summary from the AI lists a deadline that does not appear anywhere in your source document. What should you do?$c$, $c$["Keep it, since the AI probably found the date in another reliable place.","Remove the source document and ask the AI to write the summary from memory.","Check the source, correct or remove the date, and tell the AI to use only the document.","Leave it in, since small errors in an internal summary rarely matter at work."]$c$::jsonb, $c$ذكر ملخّص أعدّه الذكاء الاصطناعي موعدًا نهائيًا لا يرد في أي مكان من المستند الأصلي. ماذا تفعل؟$c$, $c$["تبقيه، فالأرجح أن الذكاء الاصطناعي وجد التاريخ في مصدر آخر موثوق.","تحذف المستند الأصلي وتطلب من الذكاء الاصطناعي كتابة الملخّص من ذاكرته.","تراجع المصدر، وتصحّح التاريخ أو تحذفه، وتطلب من الذكاء الاصطناعي الاعتماد على المستند وحده.","تتركه كما هو، فالأخطاء الصغيرة في ملخّص داخلي نادرًا ما تهمّ في العمل."]$c$::jsonb, 2, $c$An AI can produce details that sound right but are not in your material. Check every fact against the source, fix it, and add an instruction that limits the AI to the document you provided.$c$, $c$قد يقدّم الذكاء الاصطناعي تفاصيل تبدو صحيحة وهي غير موجودة في مادتك. راجع كل معلومة مقابل المصدر، وصحّحها، وأضف تعليمات تُلزمه بالمستند الذي قدّمته.$c$),
+    (4, $c$You have two versions of a prompt for the same task. What is the most useful way to compare them?$c$, $c$["Run both on the same task and judge the outputs against the same criteria: accuracy, fit and tone.","Choose the longer prompt, because more words always lead to a better and fuller result.","Choose the prompt you wrote most recently, because it reflects your latest thinking.","Choose the version whose output sounds most confident, because confidence signals accuracy."]$c$::jsonb, $c$لديك صيغتان لأمر واحد للمهمة نفسها. ما أفيد طريقة للمقارنة بينهما؟$c$, $c$["جرّب الصيغتين على المهمة نفسها وقيّم النتيجتين بالمعايير نفسها: الدقة والملاءمة والنبرة.","اختر الأمر الأطول، لأن كثرة الكلمات تؤدي دائمًا إلى نتيجة أفضل وأشمل.","اختر الأمر الذي كتبته أخيرًا، لأنه يعكس أحدث أفكارك.","اختر الصيغة التي تبدو نتيجتها أكثر ثقة، لأن الثقة دليل على الدقة."]$c$::jsonb, 0, $c$A fair comparison uses the same task and the same yardstick. Length, recency and a confident tone do not tell you whether an output is accurate or fits its readers.$c$, $c$المقارنة العادلة تستخدم المهمة نفسها والمقياس نفسه. أما الطول أو حداثة الكتابة أو النبرة الواثقة فلا تخبرك إن كانت النتيجة دقيقة أو مناسبة لقرّائها.$c$)
 ), added as (
   insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
   select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s
@@ -2868,29 +2868,29 @@ select a.id, s.correct, s.explanation, s.explanation_ar from added a join src s 
 
 -- pe-final Workplace Prompt Challenge
 
-update public.quizzes set description = 'Learners create and improve three prompts based on realistic workplace situations.'
- where key = 'pe-final' and course_id = (select id from public.courses where slug = 'prompt-engineering') and description = '';
+update public.quizzes set description = $c$Learners create and improve three prompts based on realistic workplace situations.$c$
+ where key = $c$pe-final$c$ and course_id = (select id from public.courses where slug = $c$prompt-engineering$c$) and description = '';
 
-update public.quizzes set description_ar = 'يكتب المتعلّمون ثلاثة أوامر ويحسّنونها انطلاقًا من مواقف عمل واقعية.'
- where key = 'pe-final' and course_id = (select id from public.courses where slug = 'prompt-engineering') and description_ar = '';
+update public.quizzes set description_ar = $c$يكتب المتعلّمون ثلاثة أوامر ويحسّنونها انطلاقًا من مواقف عمل واقعية.$c$
+ where key = $c$pe-final$c$ and course_id = (select id from public.courses where slug = $c$prompt-engineering$c$) and description_ar = '';
 
 -- pe-final: 10 questions, only while it has none
 with target as (
   select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
-   where c.slug = 'prompt-engineering' and qz.key = 'pe-final'
+   where c.slug = $c$prompt-engineering$c$ and qz.key = $c$pe-final$c$
      and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
 ), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
   values
-    (1, 'Situation 1: You coordinate projects at a logistics company in Kuwait City. A long-standing client''s shipment will arrive one week late because of a customs check, and you need to email them. Which prompt is strongest?', '["You are a project coordinator. Draft an email telling a long-standing client their shipment is one week late due to a customs check. Goal: keep their trust. Give the new date and next steps; under 150 words; polite and direct.","Write an email to a client about a delayed shipment. Make it professional, apologetic and really good, and make sure the client is not upset with our company in any way at all.","You are a world-class communications expert. Write the best possible email about our delay. It must be perfect, impressive and persuasive, so take your time and do your very best work.","Draft a client email about the shipment delay. Do not be too formal, do not make it too long, do not blame anyone, and do not forget to apologise for the trouble it causes them."]'::jsonb, 'الموقف 1: تعمل منسّق مشاريع في شركة لوجستية في مدينة الكويت. ستتأخر شحنة عميل قديم أسبوعًا واحدًا بسبب تفتيش جمركي، وعليك مراسلته. أيّ أمر هو الأقوى؟', '["أنت منسّق مشاريع. اكتب مسودة رسالة تخبر فيها عميلًا قديمًا بأن شحنته ستتأخر أسبوعًا بسبب تفتيش جمركي. الهدف: الحفاظ على ثقته. اذكر الموعد الجديد والخطوات التالية، في أقل من 150 كلمة، بنبرة مهذّبة ومباشرة.","اكتب رسالة إلى عميل عن شحنة متأخرة. اجعلها مهنية ومعتذرة وجيدة جدًا، وتأكّد من ألا يغضب العميل من شركتنا بأي شكل من الأشكال.","أنت خبير اتصال عالمي المستوى. اكتب أفضل رسالة ممكنة عن تأخّرنا. يجب أن تكون مثالية ومبهرة ومقنعة، فخذ وقتك وقدّم أفضل ما لديك.","اكتب مسودة رسالة للعميل عن تأخّر الشحنة. لا تكن رسميًا أكثر من اللازم، ولا تطِل، ولا تلُم أحدًا، ولا تنسَ الاعتذار عن الإزعاج الذي يسبّبه التأخير."]'::jsonb, 0, 'The strongest prompt has a role, a clear task, the facts the AI cannot know, a goal, and constraints on length and tone. The others rely on vague quality words, praise for the AI or a list of things to avoid.', 'الأمر الأقوى فيه دور ومهمة واضحة وحقائق لا يعرفها الذكاء الاصطناعي وهدف وقيود على الطول والنبرة. أما الأوامر الأخرى فتعتمد على كلمات عامة عن الجودة أو على مديح الذكاء الاصطناعي أو على قائمة محظورات.'),
-    (2, 'Situation 1, continued: The AI''s draft is accurate, but it spends three paragraphs apologising before it mentions the new delivery date. What is the best follow-up prompt?', '["Start again with a completely new prompt that does not mention the delay at all.","Make the email better and more professional this time, please.","Keep the facts, but open with the new delivery date, cut the apology to one sentence and end with next steps.","Remove every apology, because apologising to a client always looks like weakness."]'::jsonb, 'تابع الموقف 1: جاءت المسودة دقيقة، لكنها تقضي ثلاث فقرات في الاعتذار قبل أن تذكر موعد التسليم الجديد. ما أفضل أمر متابعة؟', '["ابدأ من جديد بأمر مختلف تمامًا لا يذكر التأخير أبدًا.","اجعل الرسالة أفضل وأكثر مهنية هذه المرة، من فضلك.","احتفظ بالحقائق، لكن ابدأ بموعد التسليم الجديد، واختصر الاعتذار في جملة واحدة، واختم بالخطوات التالية.","احذف كل عبارات الاعتذار، لأن الاعتذار للعميل يبدو دائمًا علامة ضعف."]'::jsonb, 2, 'A good follow-up keeps what works (the accurate facts) and names exactly what to change: order, length of the apology and the ending. ''Make it better'' gives the AI no direction.', 'المتابعة الجيدة تحتفظ بما ينجح (الحقائق الدقيقة) وتحدّد بدقة ما يجب تغييره: الترتيب وطول الاعتذار والخاتمة. أما «اجعلها أفضل» فلا تعطي الذكاء الاصطناعي أي اتجاه.'),
-    (3, 'Situation 1, continued: You would like the AI to use details from the client''s contract, which includes pricing and is marked confidential. What should you do?', '["Paste the full contract, because more context always produces a better email.","Follow company policy: use an approved tool, or give only the facts needed without the confidential details.","Paste the contract but add a line asking the AI to keep the information private.","Paste the contract into a personal account so that it is not linked to your work."]'::jsonb, 'تابع الموقف 1: تودّ أن يستخدم الذكاء الاصطناعي تفاصيل من عقد العميل، وهو يتضمّن الأسعار ومصنّف «سرّي». ماذا تفعل؟', '["تلصق العقد كاملًا، لأن المزيد من السياق يعطي دائمًا رسالة أفضل.","تتبع سياسة الشركة: تستخدم أداة معتمدة، أو تقدّم الحقائق اللازمة فقط دون التفاصيل السرّية.","تلصق العقد وتضيف سطرًا تطلب فيه من الذكاء الاصطناعي الحفاظ على سرّية المعلومات.","تلصق العقد في حساب شخصي حتى لا يرتبط بعملك."]'::jsonb, 1, 'Confidential information should never go into a tool your organisation has not approved. Usually the email needs only a few facts, such as the new date, which you can give without sharing the contract.', 'لا تُدخل معلومات سرّية في أداة لم تعتمدها جهة عملك. وغالبًا لا تحتاج الرسالة إلا إلى بضع حقائق، مثل الموعد الجديد، ويمكنك تقديمها دون مشاركة العقد.'),
-    (4, 'Situation 2: You work in HR at a family business in Kuwait whose staff speak Arabic or English. You need to announce the Ramadan working hours. Which prompt is strongest?', '["Write an announcement about the Ramadan hours for our staff. Make it nice and clear for everyone, and make sure that every single person understands it.","You are an HR officer. Write about Ramadan for our staff. Use a festive tone, add many greetings, and make it long so that it feels warm and respectful.","Take our usual summer hours memo, translate it into Arabic, and replace the word ''summer'' with ''Ramadan'' everywhere it appears in the text.","You are an HR officer. Write a short staff notice of the Ramadan working hours listed below. Readers speak Arabic or English, so give both versions. Warm, respectful tone; under 100 words each."]'::jsonb, 'الموقف 2: تعمل في الموارد البشرية لدى شركة عائلية في الكويت، يتحدث موظفوها العربية أو الإنجليزية. عليك الإعلان عن مواعيد الدوام في رمضان. أيّ أمر هو الأقوى؟', '["اكتب إعلانًا عن مواعيد الدوام في رمضان لموظفينا. اجعله لطيفًا وواضحًا للجميع، وتأكّد من أن كل شخص بلا استثناء سيفهمه.","أنت موظف موارد بشرية. اكتب عن رمضان لموظفينا. استخدم نبرة احتفالية، وأضف كثيرًا من التهاني، واجعله طويلًا ليبدو دافئًا ومحترمًا.","خذ تعميم دوام الصيف المعتاد، وترجمه إلى العربية، واستبدل كلمة «الصيف» بكلمة «رمضان» أينما وردت في النص.","أنت موظف موارد بشرية. اكتب إعلانًا قصيرًا للموظفين بمواعيد الدوام في رمضان المذكورة أدناه. القرّاء يتحدثون العربية أو الإنجليزية، فقدّم النسختين. نبرة دافئة ومحترمة، وأقل من 100 كلمة لكل نسخة."]'::jsonb, 3, 'The strongest prompt gives a role, the exact task, the facts to include, the audience and its languages, the tone and a length limit. The others are vague, set the wrong goal or reuse a memo that may not fit.', 'الأمر الأقوى يحدّد الدور والمهمة بدقة والحقائق المطلوبة والجمهور ولغتيه والنبرة وحدًّا للطول. أما الأوامر الأخرى فغامضة، أو تضع هدفًا خاطئًا، أو تعيد استخدام تعميم قد لا يناسب.'),
-    (5, 'Situation 2, continued: A colleague''s version reads: ''Write a formal Ramadan hours notice, under 100 words, with the new times.'' What important element is missing?', '["A role, because a prompt without a role cannot produce any useful output.","A request for emojis, so the notice looks more modern and more friendly.","The audience: who will read it, and that they need it in both Arabic and English.","A word limit, because otherwise the AI will write several pages of text."]'::jsonb, 'تابع الموقف 2: كتب زميل: «اكتب إعلانًا رسميًا بمواعيد الدوام في رمضان، أقل من 100 كلمة، مع المواعيد الجديدة». ما العنصر المهم الناقص؟', '["الدور، لأن الأمر الذي لا دور فيه لا يمكن أن يعطي أي نتيجة مفيدة.","طلب رموز تعبيرية، ليبدو الإعلان أكثر حداثة وودًّا.","الجمهور: من سيقرأ الإعلان، وأنهم يحتاجونه بالعربية والإنجليزية معًا.","حدّ لعدد الكلمات، وإلا سيكتب الذكاء الاصطناعي صفحات عدّة."]'::jsonb, 2, 'The prompt sets tone, length and content but never says who the readers are, so the AI cannot know it should write for a bilingual staff. The word limit is already there, and a role helps but is not essential.', 'يحدّد الأمر النبرة والطول والمحتوى، لكنه لا يذكر القرّاء أبدًا، فلا يعرف الذكاء الاصطناعي أنه يكتب لموظفين بلغتين. أما حدّ الكلمات فموجود أصلًا، والدور مفيد لكنه ليس ضروريًا.'),
-    (6, 'Situation 3: You are an analyst at a retail company in Kuwait. Senior managers want the main points of a long customer feedback report for a short meeting. Which prompt is strongest?', '["You are a business analyst. Using only the attached report, create a 6-slide outline for senior managers: a title and 3 bullets per slide, biggest issues first, and a final slide of recommended actions.","Summarise the attached report for management. Make it short, include everything that is important, and make it look like a proper professional presentation for them.","You are a business analyst. Create a presentation about customer feedback in Kuwait, using your general knowledge of what customers in the region usually say.","Read the attached report and tell me what you think about it. Be detailed and cover every page, so that management gets the full picture of everything."]'::jsonb, 'الموقف 3: تعمل محلّلًا في شركة تجزئة في الكويت. يريد كبار المديرين أبرز ما في تقرير طويل عن آراء العملاء لاجتماع قصير. أيّ أمر هو الأقوى؟', '["أنت محلّل أعمال. اعتمادًا على التقرير المرفق فقط، أعدّ مخطّطًا لعرض من 6 شرائح لكبار المديرين: عنوان و3 نقاط لكل شريحة، والمشكلات الأكبر أولًا، وشريحة أخيرة بالإجراءات المقترحة.","لخّص التقرير المرفق للإدارة. اجعله قصيرًا، وضمّنه كل ما هو مهم، واجعله يبدو عرضًا تقديميًا مهنيًا لائقًا بهم.","أنت محلّل أعمال. أعدّ عرضًا تقديميًا عن آراء العملاء في الكويت، معتمدًا على معرفتك العامة بما يقوله العملاء في المنطقة عادة.","اقرأ التقرير المرفق وأخبرني برأيك فيه. كن مفصّلًا وغطِّ كل صفحة، حتى تحصل الإدارة على الصورة الكاملة لكل شيء."]'::jsonb, 0, 'The strongest prompt limits the AI to the report, names the audience and sets a clear structure and order. The others are vague, ask for everything at once, or invite the AI to rely on general knowledge instead of your data.', 'الأمر الأقوى يُلزم الذكاء الاصطناعي بالتقرير، ويحدّد الجمهور، ويضع بنية وترتيبًا واضحين. أما الأوامر الأخرى فغامضة، أو تطلب كل شيء دفعة واحدة، أو تدفعه إلى الاعتماد على المعرفة العامة بدل بياناتك.'),
-    (7, 'Situation 3, continued: One slide says complaints ''doubled since last year'', but you cannot find this anywhere in the report. What should you do?', '["Keep it, because a clear figure makes the slide more convincing for managers.","Soften it to ''rose sharply'', so that the claim no longer needs a source.","Ask the AI whether it is sure, and keep the claim if it says yes.","Check the report; if it is not there, remove it and tell the AI to use only the report."]'::jsonb, 'تابع الموقف 3: تقول إحدى الشرائح إن الشكاوى «تضاعفت منذ العام الماضي»، لكنك لا تجد ذلك في أي مكان من التقرير. ماذا تفعل؟', '["تبقيها، لأن الرقم الواضح يجعل الشريحة أكثر إقناعًا للمديرين.","تخفّفها إلى «ارتفعت بشكل ملحوظ»، حتى لا تعود العبارة بحاجة إلى مصدر.","تسأل الذكاء الاصطناعي إن كان متأكدًا، وتبقي العبارة إن أجاب بنعم.","تراجع التقرير، فإن لم تجدها فيه حذفتها وطلبت من الذكاء الاصطناعي الاعتماد على التقرير وحده."]'::jsonb, 3, 'An AI can state things confidently that are not in your source. You are responsible for every fact you present, so verify it against the report and tighten the prompt to prevent it happening again.', 'قد يذكر الذكاء الاصطناعي بثقة أمورًا لا ترد في مصدرك. وأنت مسؤول عن كل معلومة تعرضها، فتحقّق منها مقابل التقرير، وأحكم صياغة الأمر حتى لا يتكرر ذلك.'),
-    (8, 'Situation 3, continued: Your manager wants this outline every month. To turn your prompt into a reusable template, what should become placeholders?', '["The role and the instruction to use only the report, since those change every month.","The details that change, such as [MONTH], [REPORT], [AUDIENCE] and [NUMBER OF SLIDES].","Nothing at all; a reusable prompt is copied exactly as it is, with this month''s details.","Every word of the prompt, so that each colleague can write their own version freely."]'::jsonb, 'تابع الموقف 3: يريد مديرك هذا المخطّط كل شهر. لتحويل أمرك إلى قالب قابل لإعادة الاستخدام، ما الذي يجب أن يصبح عناصر قابلة للاستبدال؟', '["الدور وتعليمات الاعتماد على التقرير وحده، لأنهما يتغيّران كل شهر.","التفاصيل التي تتغيّر، مثل [الشهر] و[التقرير] و[الجمهور] و[عدد الشرائح].","لا شيء، فالأمر القابل لإعادة الاستخدام يُنسخ كما هو بتفاصيل هذا الشهر.","كل كلمة في الأمر، حتى يكتب كل زميل صيغته الخاصة بحرية."]'::jsonb, 1, 'A good template keeps the parts that make it work (role, structure, accuracy rule) fixed and turns only the changing details into clearly named placeholders.', 'القالب الجيد يُبقي الأجزاء التي تجعله ناجحًا (الدور والبنية وقاعدة الدقة) ثابتة، ولا يحوّل إلى عناصر قابلة للاستبدال إلا التفاصيل المتغيّرة، بأسماء واضحة.'),
-    (9, 'Two colleagues use the same AI chat assistant for the same task and get very different results. What is the most likely reason?', '["The output depends on the input: different wording, context and detail lead to different answers.","The AI deliberately gives better answers to more senior employees in the organisation.","One of them must be using the tool wrongly, since correct use always gives identical results.","The AI checks company records to decide how detailed each person''s answer should be."]'::jsonb, 'استخدم زميلان مساعد المحادثة نفسه الذي يعمل بالذكاء الاصطناعي للمهمة نفسها، فحصلا على نتيجتين مختلفتين جدًا. ما السبب الأرجح؟', '["النتيجة تتبع المدخلات: اختلاف الصياغة والسياق والتفاصيل يؤدي إلى إجابات مختلفة.","الذكاء الاصطناعي يتعمّد تقديم إجابات أفضل للموظفين الأعلى منصبًا في المؤسسة.","لا بد أن أحدهما يستخدم الأداة بطريقة خاطئة، فالاستخدام الصحيح يعطي دائمًا نتائج متطابقة.","الذكاء الاصطناعي يراجع سجلات الشركة ليقرّر مقدار التفصيل في إجابة كل شخص."]'::jsonb, 0, 'An AI works only with what it is given. A prompt with clearer wording, more context and a defined format will usually produce a more useful result than a vague one.', 'يعمل الذكاء الاصطناعي بما يُقدَّم له فقط. والأمر الذي فيه صياغة أوضح وسياق أكثر وشكل محدد يعطي في العادة نتيجة أنفع من الأمر الغامض.'),
-    (10, 'Which list best describes the parts of a strong prompt covered in this course?', '["A polite greeting, the task and a thank-you, since politeness is what drives quality.","The task on its own, since extra parts such as format or examples mostly confuse the AI.","Role, task, context, format, constraints and, where helpful, examples.","A long list of rules about what the AI must never do, followed by the task."]'::jsonb, 'أيّ قائمة تصف أفضل وصف مكوّنات الأمر القوي التي تناولتها هذه الدورة؟', '["تحية مهذّبة، ثم المهمة، ثم الشكر، لأن التهذيب هو ما يرفع الجودة.","المهمة وحدها، لأن الإضافات مثل الشكل أو الأمثلة تربك الذكاء الاصطناعي في الغالب.","الدور، والمهمة، والسياق، والشكل، والقيود، والأمثلة عند الحاجة.","قائمة طويلة بما يجب ألا يفعله الذكاء الاصطناعي أبدًا، تليها المهمة."]'::jsonb, 2, 'A strong prompt combines a role, a clear task, relevant context, the format you want, constraints such as length and tone, and examples when they help. Not every prompt needs all six, but each one adds clarity.', 'الأمر القوي يجمع دورًا، ومهمة واضحة، وسياقًا مناسبًا، والشكل المطلوب، وقيودًا مثل الطول والنبرة، وأمثلة عند الحاجة. لا يحتاج كل أمر إلى المكوّنات الستة كلها، لكن كل واحد منها يزيد الوضوح.')
+    (1, $c$Situation 1: You coordinate projects at a logistics company in Kuwait City. A long-standing client's shipment will arrive one week late because of a customs check, and you need to email them. Which prompt is strongest?$c$, $c$["You are a project coordinator. Draft an email telling a long-standing client their shipment is one week late due to a customs check. Goal: keep their trust. Give the new date and next steps; under 150 words; polite and direct.","Write an email to a client about a delayed shipment. Make it professional, apologetic and really good, and make sure the client is not upset with our company in any way at all.","You are a world-class communications expert. Write the best possible email about our delay. It must be perfect, impressive and persuasive, so take your time and do your very best work.","Draft a client email about the shipment delay. Do not be too formal, do not make it too long, do not blame anyone, and do not forget to apologise for the trouble it causes them."]$c$::jsonb, $c$الموقف 1: تعمل منسّق مشاريع في شركة لوجستية في مدينة الكويت. ستتأخر شحنة عميل قديم أسبوعًا واحدًا بسبب تفتيش جمركي، وعليك مراسلته. أيّ أمر هو الأقوى؟$c$, $c$["أنت منسّق مشاريع. اكتب مسودة رسالة تخبر فيها عميلًا قديمًا بأن شحنته ستتأخر أسبوعًا بسبب تفتيش جمركي. الهدف: الحفاظ على ثقته. اذكر الموعد الجديد والخطوات التالية، في أقل من 150 كلمة، بنبرة مهذّبة ومباشرة.","اكتب رسالة إلى عميل عن شحنة متأخرة. اجعلها مهنية ومعتذرة وجيدة جدًا، وتأكّد من ألا يغضب العميل من شركتنا بأي شكل من الأشكال.","أنت خبير اتصال عالمي المستوى. اكتب أفضل رسالة ممكنة عن تأخّرنا. يجب أن تكون مثالية ومبهرة ومقنعة، فخذ وقتك وقدّم أفضل ما لديك.","اكتب مسودة رسالة للعميل عن تأخّر الشحنة. لا تكن رسميًا أكثر من اللازم، ولا تطِل، ولا تلُم أحدًا، ولا تنسَ الاعتذار عن الإزعاج الذي يسبّبه التأخير."]$c$::jsonb, 0, $c$The strongest prompt has a role, a clear task, the facts the AI cannot know, a goal, and constraints on length and tone. The others rely on vague quality words, praise for the AI or a list of things to avoid.$c$, $c$الأمر الأقوى فيه دور ومهمة واضحة وحقائق لا يعرفها الذكاء الاصطناعي وهدف وقيود على الطول والنبرة. أما الأوامر الأخرى فتعتمد على كلمات عامة عن الجودة أو على مديح الذكاء الاصطناعي أو على قائمة محظورات.$c$),
+    (2, $c$Situation 1, continued: The AI's draft is accurate, but it spends three paragraphs apologising before it mentions the new delivery date. What is the best follow-up prompt?$c$, $c$["Start again with a completely new prompt that does not mention the delay at all.","Make the email better and more professional this time, please.","Keep the facts, but open with the new delivery date, cut the apology to one sentence and end with next steps.","Remove every apology, because apologising to a client always looks like weakness."]$c$::jsonb, $c$تابع الموقف 1: جاءت المسودة دقيقة، لكنها تقضي ثلاث فقرات في الاعتذار قبل أن تذكر موعد التسليم الجديد. ما أفضل أمر متابعة؟$c$, $c$["ابدأ من جديد بأمر مختلف تمامًا لا يذكر التأخير أبدًا.","اجعل الرسالة أفضل وأكثر مهنية هذه المرة، من فضلك.","احتفظ بالحقائق، لكن ابدأ بموعد التسليم الجديد، واختصر الاعتذار في جملة واحدة، واختم بالخطوات التالية.","احذف كل عبارات الاعتذار، لأن الاعتذار للعميل يبدو دائمًا علامة ضعف."]$c$::jsonb, 2, $c$A good follow-up keeps what works (the accurate facts) and names exactly what to change: order, length of the apology and the ending. 'Make it better' gives the AI no direction.$c$, $c$المتابعة الجيدة تحتفظ بما ينجح (الحقائق الدقيقة) وتحدّد بدقة ما يجب تغييره: الترتيب وطول الاعتذار والخاتمة. أما «اجعلها أفضل» فلا تعطي الذكاء الاصطناعي أي اتجاه.$c$),
+    (3, $c$Situation 1, continued: You would like the AI to use details from the client's contract, which includes pricing and is marked confidential. What should you do?$c$, $c$["Paste the full contract, because more context always produces a better email.","Follow company policy: use an approved tool, or give only the facts needed without the confidential details.","Paste the contract but add a line asking the AI to keep the information private.","Paste the contract into a personal account so that it is not linked to your work."]$c$::jsonb, $c$تابع الموقف 1: تودّ أن يستخدم الذكاء الاصطناعي تفاصيل من عقد العميل، وهو يتضمّن الأسعار ومصنّف «سرّي». ماذا تفعل؟$c$, $c$["تلصق العقد كاملًا، لأن المزيد من السياق يعطي دائمًا رسالة أفضل.","تتبع سياسة الشركة: تستخدم أداة معتمدة، أو تقدّم الحقائق اللازمة فقط دون التفاصيل السرّية.","تلصق العقد وتضيف سطرًا تطلب فيه من الذكاء الاصطناعي الحفاظ على سرّية المعلومات.","تلصق العقد في حساب شخصي حتى لا يرتبط بعملك."]$c$::jsonb, 1, $c$Confidential information should never go into a tool your organisation has not approved. Usually the email needs only a few facts, such as the new date, which you can give without sharing the contract.$c$, $c$لا تُدخل معلومات سرّية في أداة لم تعتمدها جهة عملك. وغالبًا لا تحتاج الرسالة إلا إلى بضع حقائق، مثل الموعد الجديد، ويمكنك تقديمها دون مشاركة العقد.$c$),
+    (4, $c$Situation 2: You work in HR at a family business in Kuwait whose staff speak Arabic or English. You need to announce the Ramadan working hours. Which prompt is strongest?$c$, $c$["Write an announcement about the Ramadan hours for our staff. Make it nice and clear for everyone, and make sure that every single person understands it.","You are an HR officer. Write about Ramadan for our staff. Use a festive tone, add many greetings, and make it long so that it feels warm and respectful.","Take our usual summer hours memo, translate it into Arabic, and replace the word 'summer' with 'Ramadan' everywhere it appears in the text.","You are an HR officer. Write a short staff notice of the Ramadan working hours listed below. Readers speak Arabic or English, so give both versions. Warm, respectful tone; under 100 words each."]$c$::jsonb, $c$الموقف 2: تعمل في الموارد البشرية لدى شركة عائلية في الكويت، يتحدث موظفوها العربية أو الإنجليزية. عليك الإعلان عن مواعيد الدوام في رمضان. أيّ أمر هو الأقوى؟$c$, $c$["اكتب إعلانًا عن مواعيد الدوام في رمضان لموظفينا. اجعله لطيفًا وواضحًا للجميع، وتأكّد من أن كل شخص بلا استثناء سيفهمه.","أنت موظف موارد بشرية. اكتب عن رمضان لموظفينا. استخدم نبرة احتفالية، وأضف كثيرًا من التهاني، واجعله طويلًا ليبدو دافئًا ومحترمًا.","خذ تعميم دوام الصيف المعتاد، وترجمه إلى العربية، واستبدل كلمة «الصيف» بكلمة «رمضان» أينما وردت في النص.","أنت موظف موارد بشرية. اكتب إعلانًا قصيرًا للموظفين بمواعيد الدوام في رمضان المذكورة أدناه. القرّاء يتحدثون العربية أو الإنجليزية، فقدّم النسختين. نبرة دافئة ومحترمة، وأقل من 100 كلمة لكل نسخة."]$c$::jsonb, 3, $c$The strongest prompt gives a role, the exact task, the facts to include, the audience and its languages, the tone and a length limit. The others are vague, set the wrong goal or reuse a memo that may not fit.$c$, $c$الأمر الأقوى يحدّد الدور والمهمة بدقة والحقائق المطلوبة والجمهور ولغتيه والنبرة وحدًّا للطول. أما الأوامر الأخرى فغامضة، أو تضع هدفًا خاطئًا، أو تعيد استخدام تعميم قد لا يناسب.$c$),
+    (5, $c$Situation 2, continued: A colleague's version reads: 'Write a formal Ramadan hours notice, under 100 words, with the new times.' What important element is missing?$c$, $c$["A role, because a prompt without a role cannot produce any useful output.","A request for emojis, so the notice looks more modern and more friendly.","The audience: who will read it, and that they need it in both Arabic and English.","A word limit, because otherwise the AI will write several pages of text."]$c$::jsonb, $c$تابع الموقف 2: كتب زميل: «اكتب إعلانًا رسميًا بمواعيد الدوام في رمضان، أقل من 100 كلمة، مع المواعيد الجديدة». ما العنصر المهم الناقص؟$c$, $c$["الدور، لأن الأمر الذي لا دور فيه لا يمكن أن يعطي أي نتيجة مفيدة.","طلب رموز تعبيرية، ليبدو الإعلان أكثر حداثة وودًّا.","الجمهور: من سيقرأ الإعلان، وأنهم يحتاجونه بالعربية والإنجليزية معًا.","حدّ لعدد الكلمات، وإلا سيكتب الذكاء الاصطناعي صفحات عدّة."]$c$::jsonb, 2, $c$The prompt sets tone, length and content but never says who the readers are, so the AI cannot know it should write for a bilingual staff. The word limit is already there, and a role helps but is not essential.$c$, $c$يحدّد الأمر النبرة والطول والمحتوى، لكنه لا يذكر القرّاء أبدًا، فلا يعرف الذكاء الاصطناعي أنه يكتب لموظفين بلغتين. أما حدّ الكلمات فموجود أصلًا، والدور مفيد لكنه ليس ضروريًا.$c$),
+    (6, $c$Situation 3: You are an analyst at a retail company in Kuwait. Senior managers want the main points of a long customer feedback report for a short meeting. Which prompt is strongest?$c$, $c$["You are a business analyst. Using only the attached report, create a 6-slide outline for senior managers: a title and 3 bullets per slide, biggest issues first, and a final slide of recommended actions.","Summarise the attached report for management. Make it short, include everything that is important, and make it look like a proper professional presentation for them.","You are a business analyst. Create a presentation about customer feedback in Kuwait, using your general knowledge of what customers in the region usually say.","Read the attached report and tell me what you think about it. Be detailed and cover every page, so that management gets the full picture of everything."]$c$::jsonb, $c$الموقف 3: تعمل محلّلًا في شركة تجزئة في الكويت. يريد كبار المديرين أبرز ما في تقرير طويل عن آراء العملاء لاجتماع قصير. أيّ أمر هو الأقوى؟$c$, $c$["أنت محلّل أعمال. اعتمادًا على التقرير المرفق فقط، أعدّ مخطّطًا لعرض من 6 شرائح لكبار المديرين: عنوان و3 نقاط لكل شريحة، والمشكلات الأكبر أولًا، وشريحة أخيرة بالإجراءات المقترحة.","لخّص التقرير المرفق للإدارة. اجعله قصيرًا، وضمّنه كل ما هو مهم، واجعله يبدو عرضًا تقديميًا مهنيًا لائقًا بهم.","أنت محلّل أعمال. أعدّ عرضًا تقديميًا عن آراء العملاء في الكويت، معتمدًا على معرفتك العامة بما يقوله العملاء في المنطقة عادة.","اقرأ التقرير المرفق وأخبرني برأيك فيه. كن مفصّلًا وغطِّ كل صفحة، حتى تحصل الإدارة على الصورة الكاملة لكل شيء."]$c$::jsonb, 0, $c$The strongest prompt limits the AI to the report, names the audience and sets a clear structure and order. The others are vague, ask for everything at once, or invite the AI to rely on general knowledge instead of your data.$c$, $c$الأمر الأقوى يُلزم الذكاء الاصطناعي بالتقرير، ويحدّد الجمهور، ويضع بنية وترتيبًا واضحين. أما الأوامر الأخرى فغامضة، أو تطلب كل شيء دفعة واحدة، أو تدفعه إلى الاعتماد على المعرفة العامة بدل بياناتك.$c$),
+    (7, $c$Situation 3, continued: One slide says complaints 'doubled since last year', but you cannot find this anywhere in the report. What should you do?$c$, $c$["Keep it, because a clear figure makes the slide more convincing for managers.","Soften it to 'rose sharply', so that the claim no longer needs a source.","Ask the AI whether it is sure, and keep the claim if it says yes.","Check the report; if it is not there, remove it and tell the AI to use only the report."]$c$::jsonb, $c$تابع الموقف 3: تقول إحدى الشرائح إن الشكاوى «تضاعفت منذ العام الماضي»، لكنك لا تجد ذلك في أي مكان من التقرير. ماذا تفعل؟$c$, $c$["تبقيها، لأن الرقم الواضح يجعل الشريحة أكثر إقناعًا للمديرين.","تخفّفها إلى «ارتفعت بشكل ملحوظ»، حتى لا تعود العبارة بحاجة إلى مصدر.","تسأل الذكاء الاصطناعي إن كان متأكدًا، وتبقي العبارة إن أجاب بنعم.","تراجع التقرير، فإن لم تجدها فيه حذفتها وطلبت من الذكاء الاصطناعي الاعتماد على التقرير وحده."]$c$::jsonb, 3, $c$An AI can state things confidently that are not in your source. You are responsible for every fact you present, so verify it against the report and tighten the prompt to prevent it happening again.$c$, $c$قد يذكر الذكاء الاصطناعي بثقة أمورًا لا ترد في مصدرك. وأنت مسؤول عن كل معلومة تعرضها، فتحقّق منها مقابل التقرير، وأحكم صياغة الأمر حتى لا يتكرر ذلك.$c$),
+    (8, $c$Situation 3, continued: Your manager wants this outline every month. To turn your prompt into a reusable template, what should become placeholders?$c$, $c$["The role and the instruction to use only the report, since those change every month.","The details that change, such as [MONTH], [REPORT], [AUDIENCE] and [NUMBER OF SLIDES].","Nothing at all; a reusable prompt is copied exactly as it is, with this month's details.","Every word of the prompt, so that each colleague can write their own version freely."]$c$::jsonb, $c$تابع الموقف 3: يريد مديرك هذا المخطّط كل شهر. لتحويل أمرك إلى قالب قابل لإعادة الاستخدام، ما الذي يجب أن يصبح عناصر قابلة للاستبدال؟$c$, $c$["الدور وتعليمات الاعتماد على التقرير وحده، لأنهما يتغيّران كل شهر.","التفاصيل التي تتغيّر، مثل [الشهر] و[التقرير] و[الجمهور] و[عدد الشرائح].","لا شيء، فالأمر القابل لإعادة الاستخدام يُنسخ كما هو بتفاصيل هذا الشهر.","كل كلمة في الأمر، حتى يكتب كل زميل صيغته الخاصة بحرية."]$c$::jsonb, 1, $c$A good template keeps the parts that make it work (role, structure, accuracy rule) fixed and turns only the changing details into clearly named placeholders.$c$, $c$القالب الجيد يُبقي الأجزاء التي تجعله ناجحًا (الدور والبنية وقاعدة الدقة) ثابتة، ولا يحوّل إلى عناصر قابلة للاستبدال إلا التفاصيل المتغيّرة، بأسماء واضحة.$c$),
+    (9, $c$Two colleagues use the same AI chat assistant for the same task and get very different results. What is the most likely reason?$c$, $c$["The output depends on the input: different wording, context and detail lead to different answers.","The AI deliberately gives better answers to more senior employees in the organisation.","One of them must be using the tool wrongly, since correct use always gives identical results.","The AI checks company records to decide how detailed each person's answer should be."]$c$::jsonb, $c$استخدم زميلان مساعد المحادثة نفسه الذي يعمل بالذكاء الاصطناعي للمهمة نفسها، فحصلا على نتيجتين مختلفتين جدًا. ما السبب الأرجح؟$c$, $c$["النتيجة تتبع المدخلات: اختلاف الصياغة والسياق والتفاصيل يؤدي إلى إجابات مختلفة.","الذكاء الاصطناعي يتعمّد تقديم إجابات أفضل للموظفين الأعلى منصبًا في المؤسسة.","لا بد أن أحدهما يستخدم الأداة بطريقة خاطئة، فالاستخدام الصحيح يعطي دائمًا نتائج متطابقة.","الذكاء الاصطناعي يراجع سجلات الشركة ليقرّر مقدار التفصيل في إجابة كل شخص."]$c$::jsonb, 0, $c$An AI works only with what it is given. A prompt with clearer wording, more context and a defined format will usually produce a more useful result than a vague one.$c$, $c$يعمل الذكاء الاصطناعي بما يُقدَّم له فقط. والأمر الذي فيه صياغة أوضح وسياق أكثر وشكل محدد يعطي في العادة نتيجة أنفع من الأمر الغامض.$c$),
+    (10, $c$Which list best describes the parts of a strong prompt covered in this course?$c$, $c$["A polite greeting, the task and a thank-you, since politeness is what drives quality.","The task on its own, since extra parts such as format or examples mostly confuse the AI.","Role, task, context, format, constraints and, where helpful, examples.","A long list of rules about what the AI must never do, followed by the task."]$c$::jsonb, $c$أيّ قائمة تصف أفضل وصف مكوّنات الأمر القوي التي تناولتها هذه الدورة؟$c$, $c$["تحية مهذّبة، ثم المهمة، ثم الشكر، لأن التهذيب هو ما يرفع الجودة.","المهمة وحدها، لأن الإضافات مثل الشكل أو الأمثلة تربك الذكاء الاصطناعي في الغالب.","الدور، والمهمة، والسياق، والشكل، والقيود، والأمثلة عند الحاجة.","قائمة طويلة بما يجب ألا يفعله الذكاء الاصطناعي أبدًا، تليها المهمة."]$c$::jsonb, 2, $c$A strong prompt combines a role, a clear task, relevant context, the format you want, constraints such as length and tone, and examples when they help. Not every prompt needs all six, but each one adds clarity.$c$, $c$الأمر القوي يجمع دورًا، ومهمة واضحة، وسياقًا مناسبًا، والشكل المطلوب، وقيودًا مثل الطول والنبرة، وأمثلة عند الحاجة. لا يحتاج كل أمر إلى المكوّنات الستة كلها، لكن كل واحد منها يزيد الوضوح.$c$)
 ), added as (
   insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
   select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s

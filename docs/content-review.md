@@ -900,7 +900,7 @@ In this lesson you will learn how to read academic texts strategically, how to t
 **What you will learn**
 
 - Read an academic article strategically rather than from start to finish
-- Take clear notes that separate your words from the author’s
+- Take clear notes that separate your words from the author's
 - Build a synthesis matrix to organise sources by theme
 - Describe how a reference manager can help
 
@@ -1651,7 +1651,7 @@ In this final lesson you will learn the main forms of plagiarism, how citation p
 
 - Recognise the main types of plagiarism, including self-plagiarism
 - Know what needs a citation and what does not
-- Apply your university’s rules on AI tools responsibly
+- Apply your university's rules on AI tools responsibly
 - Revise sentences into clear academic style
 
 **Written lesson**
@@ -1706,7 +1706,7 @@ In this final lesson you will learn the main forms of plagiarism, how citation p
 
 - Plagiarism includes copying, patchwriting, uncredited ideas and self-plagiarism
 - Cite every quotation, paraphrase, summary and specific fact from others
-- Check your university’s AI policy and verify everything an AI tool produces
+- Check your university's AI policy and verify everything an AI tool produces
 - Clear academic style is precise, consistent and matched to your evidence
 
 **المقدمة**

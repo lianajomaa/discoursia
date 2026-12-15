@@ -50,7 +50,14 @@ function checkQuestion(q, where) {
 
 /* ---------------- SQL helpers ---------------- */
 
-const q = (text) => `'${String(text ?? '').replace(/'/g, "''")}'`
+// Every text is dollar-quoted ($c$ ... $c$): an apostrophe inside the text,
+// or one changed on the way to the SQL Editor (a curly ’ pasted as '), can
+// never end the text early and turn lesson words into SQL.
+const q = (text) => {
+  const s = String(text ?? '')
+  if (s.includes('$c$')) throw new Error(`Text contains "$c$": ${s.slice(0, 60)}`)
+  return `$c$${s}$c$`
+}
 const j = (value) => `${q(JSON.stringify(value))}::jsonb`
 const courseId = (slug) => `(select id from public.courses where slug = ${q(slug)})`
 const lessonId = (slug, key) =>
