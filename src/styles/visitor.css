@@ -1,0 +1,212 @@
+/* ---------------------------------------------------------------------------
+ * BEFORE SIGN-IN (platform upgrade part 8)
+ * Visitor menu with the Courses dropdown, the hero's small packages link,
+ * Meet your instructor, the welcome quiz (/start), the free lesson note,
+ * "Save your progress", and the visitor course page (included, certificate
+ * preview, questions and answers). Logical properties only (RTL).
+ * ------------------------------------------------------------------------- */
+
+/* ---------- header: Courses dropdown ---------- */
+.nav-drop { position: relative; display: flex; align-items: center; gap: 2px; }
+.nav-drop-btn {
+  display: grid; place-items: center; width: 24px; height: 28px; padding: 0; border: 0; background: none;
+  color: rgba(255, 255, 255, 0.7); cursor: pointer; border-radius: 2px;
+  transition: color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.nav-drop-btn:hover, .nav-drop.is-open .nav-drop-btn { color: #fff; }
+.nav-drop.is-open .nav-drop-btn svg { transform: rotate(180deg); }
+.nav-drop-btn svg { transition: transform 0.3s var(--ease); }
+.nav-drop-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nav-drop-menu {
+  position: absolute; top: calc(100% + 14px); inset-inline-start: -16px; min-width: 210px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--lift);
+  padding: 8px; display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0s linear 0.25s;
+}
+/* a bridge, so the pointer can travel from the link to the menu */
+.nav-drop-menu::before { content: ""; position: absolute; inset: -16px 0 auto; height: 16px; }
+.nav-drop.is-open .nav-drop-menu,
+.nav-drop:hover .nav-drop-menu,
+.nav-drop:focus-within .nav-drop-menu {
+  opacity: 1; visibility: visible; transform: none; transition-delay: 0s;
+}
+.nav .nav-drop-menu a {
+  color: var(--text); font-size: 14.5px; font-weight: 500; padding: 10px 12px; border-radius: 2px;
+}
+.nav .nav-drop-menu a::after { display: none; }
+.nav .nav-drop-menu a:hover, .nav .nav-drop-menu a:focus-visible { background: var(--tint); color: var(--navy-deep); }
+@media (prefers-reduced-motion: reduce) {
+  .nav-drop-menu, .nav-drop-btn svg { transition: none; }
+}
+
+/* "Start free" stays visible at every desktop width (it used to step aside) */
+@media (min-width: 881px) and (max-width: 1040px) {
+  .head-link + .btn.head-start { display: inline-flex; }
+  .site-header .nav { gap: 20px; }
+  .head-actions { gap: 16px; }
+}
+
+/* phone menu: the audience pages sit under Courses */
+.mobile-nav .m-group { display: flex; flex-direction: column; }
+.mobile-nav a.m-link.m-sub { padding-block: 13px; padding-inline-start: 18px; font-size: 15.5px; color: rgba(255, 255, 255, 0.74); }
+
+/* ---------- home: the small packages link under the hero buttons ---------- */
+.hero-small { margin-top: 14px; font-size: 14px; }
+.hero-small a {
+  color: rgba(255, 255, 255, 0.78); text-decoration: underline; text-underline-offset: 4px;
+  text-decoration-color: rgba(255, 255, 255, 0.35); transition: color 0.3s var(--ease), text-decoration-color 0.3s var(--ease);
+}
+.hero-small a:hover { color: #fff; text-decoration-color: #fff; }
+
+/* ---------- Meet your instructor ---------- */
+.ins-body {
+  margin-top: 34px; display: grid; gap: clamp(22px, 4vw, 48px); align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--surface); border: 1px solid var(--line); padding: clamp(22px, 4vw, 40px);
+}
+@media (min-width: 760px) { .ins-body { grid-template-columns: 200px minmax(0, 1fr); } }
+.ins-photo {
+  display: block; width: 200px; height: 200px; object-fit: cover; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--tint);
+}
+.ins-photo.is-empty { display: grid; place-items: center; color: var(--accent); font-family: var(--display); font-size: 3.2rem; letter-spacing: 0.02em; }
+.ins-photo.is-empty::after { content: none; }
+.ins-photo--sm { width: 96px; height: 96px; }
+.ins-photo--sm.is-empty { font-size: 1.7rem; }
+@media (max-width: 759px) { .ins-body > .ins-photo { width: 132px; height: 132px; } .ins-body > .ins-photo.is-empty { font-size: 2.3rem; } }
+.ins-name { font-size: clamp(1.5rem, 2.4vw, 1.9rem); line-height: 1.2; color: var(--navy-deep); }
+.ins-role { margin-top: 4px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.ins-bio { margin-top: 16px; max-width: 62ch; color: var(--muted); font-size: 15.5px; line-height: 1.7; }
+.ins-soon { margin-top: 8px; font-size: 13px; color: var(--muted); font-style: italic; }
+.ins-k { margin-top: 22px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.ins-areas { margin-top: 10px; }
+.ins-more {
+  margin-top: 24px; display: inline-flex; align-items: center; gap: 12px;
+  font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--text);
+  transition: color 0.35s var(--ease);
+}
+.ins-more:hover { color: var(--accent); }
+.ins-more:hover .orb { background: var(--navy-deep); border-color: var(--navy-deep); color: #fff; transform: translateX(calc(4px * var(--dir))); }
+
+/* admin: the photo slot */
+.ins-admin-photo { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+.ins-admin-photo-fields { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.ins-admin-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+
+/* ---------- the free lesson ---------- */
+.vz-free {
+  margin-top: 12px; display: inline-block; padding: 7px 12px; font-size: 13px; line-height: 1.5;
+  color: var(--navy-deep); background: var(--tint); border-inline-start: 2px solid var(--accent);
+}
+
+/* Save your progress (uses the Celebration dialog's frame) */
+.sp-card { text-align: start; width: min(520px, 100%); }
+.sp-card h2 { font-size: clamp(1.7rem, 4.6vw, 2.2rem); }
+.sp-lead { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.sp-list { margin: 16px 0 0; padding: 14px 16px; list-style: none; background: var(--paper); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 7px; }
+.sp-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; color: var(--text); line-height: 1.45; }
+.sp-list li svg { flex: none; margin-top: 3px; color: var(--accent); }
+.sp-form { margin-top: 18px; }
+.sp-actions { margin-top: 18px; }
+.sp-alt { margin-top: 18px; font-size: 14px; color: var(--muted); }
+.sp-alt a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- course page for visitors ---------- */
+.vz-for { margin-top: 10px; font-size: 14px; color: var(--accent); font-weight: 600; letter-spacing: 0.02em; }
+.vz-free-row { background: var(--tint); }
+.vz-free-row:hover { background: var(--accent-soft) !important; }
+.how--plain { border-top: 1px solid var(--line); }
+.how--plain:hover { background: var(--surface); }
+.vz-h2 { font-size: clamp(1.75rem, 3.2vw, 2.4rem); line-height: 1.15; color: var(--navy-deep); letter-spacing: -0.015em; }
+.vz-lead { margin-top: 10px; color: var(--muted); font-size: 15.5px; line-height: 1.6; max-width: 60ch; }
+.vz-inc-grid { display: grid; gap: clamp(24px, 4vw, 48px); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .vz-inc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+.vz-inc-list { margin-top: 26px; }
+.vz-cert { margin: 26px 0 0; }
+.vz-cert-sheet { position: relative; background: var(--surface); border: 1px solid var(--line); padding: 10px; }
+.vz-cert-sheet .cert-frame { padding: clamp(20px, 4vw, 36px) clamp(14px, 3vw, 28px); }
+.vz-cert-sheet .cert-k { margin-top: 18px; }
+.vz-cert-sheet .cert-small { margin-top: 14px; font-size: 13px; }
+.vz-cert-sheet .cert-name { font-size: clamp(1.5rem, 3.4vw, 2.1rem); color: var(--muted); }
+.vz-cert-sheet .cert-course { font-size: clamp(1.05rem, 2.2vw, 1.3rem); }
+.vz-cert-sheet .cert-brand img:first-child { height: 26px; }
+.vz-cert-sheet .cert-brand img:last-child { height: 15px; }
+.vz-cert-tag {
+  position: absolute; top: 14px; inset-inline-end: 14px; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase;
+  font-weight: 600; color: var(--accent); background: var(--tint); padding: 4px 8px;
+}
+.vz-cert figcaption { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); line-height: 1.55; }
+.vz-cert figcaption strong { color: var(--navy-deep); font-weight: 600; }
+.vz-ins-band .ins-body { margin-top: 22px; }
+
+/* questions and answers */
+.vz-faq-list { margin-top: 24px; max-width: 820px; border-top: 1px solid var(--line); }
+.vz-q { border-bottom: 1px solid var(--line); }
+.vz-q summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 18px 2px; font-size: 16.5px; font-weight: 600; color: var(--navy-deep);
+}
+.vz-q summary::-webkit-details-marker { display: none; }
+.vz-q summary svg { flex: none; color: var(--accent); transition: transform 0.3s var(--ease); }
+.vz-q[open] summary svg { transform: rotate(180deg); }
+.vz-q summary:hover { color: var(--accent); }
+.vz-q summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vz-q p { padding: 0 2px 20px; max-width: 70ch; color: var(--muted); font-size: 15px; line-height: 1.7; }
+
+/* students and professionals pages: the closing names the course */
+.vz-close-k { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--light); font-weight: 600; margin-top: 18px; }
+.closing h2 .vz-close-course { color: #fff; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 6px; text-decoration-thickness: 1px; transition: text-decoration-color 0.3s var(--ease); }
+.closing h2 .vz-close-course:hover { text-decoration-color: #fff; }
+
+/* ---------- welcome quiz (/start) ---------- */
+.wq-band { padding-block: clamp(28px, 4vw, 56px); }
+.wq-card { max-width: 680px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); padding: clamp(22px, 4.4vw, 44px); }
+.wq-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--muted); letter-spacing: 0.04em; }
+.wq-dots { display: flex; gap: 5px; }
+.wq-dots span { width: 26px; height: 3px; background: var(--line); transition: background 0.4s var(--ease); }
+.wq-dots .is-past { background: var(--light); }
+.wq-dots .is-now { background: var(--accent); }
+.wq-card h2 { margin-top: 18px; font-size: clamp(1.5rem, 3.4vw, 2rem); line-height: 1.2; color: var(--navy-deep); }
+.wq-options { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.wq-opt {
+  width: 100%; display: flex; align-items: center; gap: 14px; text-align: start; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); padding: 16px 18px; font: inherit; color: var(--text);
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease), transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.wq-opt:hover { border-color: var(--accent); background: var(--paper); transform: translateY(-2px); box-shadow: var(--lift); }
+.wq-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wq-opt.is-on { border-color: var(--navy-deep); background: var(--tint); }
+.wq-ic { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: var(--accent); transition: background 0.3s var(--ease), color 0.3s var(--ease); }
+.wq-opt:hover .wq-ic { background: var(--navy-deep); color: #fff; }
+.wq-opt-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wq-opt-text strong { font-size: 16px; font-weight: 600; color: var(--navy-deep); }
+.wq-opt-text span { font-size: 13.5px; color: var(--muted); }
+.wq-foot { margin-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13.5px; }
+.wq-back { display: inline-flex; align-items: center; gap: 6px; }
+.wq-skip { color: var(--muted); }
+.wq-private { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .wq-opt, .wq-opt:hover { transition: none; transform: none; } }
+
+.wq-result { text-align: center; }
+.wq-k { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.wq-result h2 { margin-top: 10px; }
+.wq-result h2:focus { outline: none; }
+.wq-course { color: var(--navy-deep); transition: color 0.3s var(--ease); }
+.wq-course:hover { color: var(--accent); }
+.wq-sub { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.wq-facts { margin: 24px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); }
+.wq-facts li { padding: 14px 8px; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.wq-facts li + li { border-inline-start: 1px solid var(--line); }
+.wq-facts strong { font-family: var(--display); font-weight: 500; font-size: clamp(1.05rem, 2.6vw, 1.35rem); color: var(--navy-deep); line-height: 1.2; }
+.wq-facts span { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+.wq-note { margin-top: 12px; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.wq-actions { margin-top: 24px; display: flex; justify-content: center; }
+.wq-quiet { margin-top: 14px; font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+@media (max-width: 420px) { .wq-facts li { padding-inline: 4px; } }
+
+/* The phone menu's own button ("Start free", or "Admin dashboard"): the
+   rule that hides header buttons on phones also matched inside the menu. */
+@media (max-width: 880px) {
+  .site-header .mobile-nav .wrap > .btn { display: inline-flex; }
+}

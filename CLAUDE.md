@@ -36,7 +36,8 @@ React 19, Vite, React Router 7, Tailwind v4, Supabase (see Backend).
 
 ## Decisions already made
 - Sign-in: email and password, email confirmation required.
-- Visitors can browse everything except lessons without an account.
+- Visitors can browse everything except lessons without an account; the free
+  first (preview) lesson of each course opens without one too (part 8).
 - Backend: Supabase (auth, database, storage). Build order: accounts,
   then progress in the database, then the admin dashboard, then payments.
 - Payments: MyFatoorah or Tap, because Stripe does not support KNET.
@@ -157,8 +158,21 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   Written-lesson format (LessonText.jsx): "## " heading, "- " bullet,
   "> " highlighted box, blank line = new paragraph. No video = no video box,
   the written lesson is the main content.
-- Styles for parts 5 and 6 live in src/styles/*.css, imported at the top of
-  src/index.css.
+- Before sign-in (upgrade part 8): visitor header = Home, Courses (dropdown:
+  For students / For professionals), Packages, About, Contact, Sign in,
+  "Start free" (/start = WelcomeQuiz.jsx: role, goal, days -> course and
+  finish date). The free preview lesson (and its check and exercise) opens
+  signed out (RequireAuth allowPreview); update 009 lets anon read only
+  preview lessons of published courses, check_preview_answer() marks a
+  preview check and saves nothing. Visitor work lives in localStorage
+  "discoursia.visitor" (+ ".welcome") via src/lib/visitor.js, the same
+  useProgress() API; SaveProgress.jsx signs up and the first signed-in load
+  moves it into the account (importVisitorWork). profiles.study_goal and
+  study_days. "Meet your instructor" (Instructor.jsx) is edited in Site
+  settings (setting "instructor"); the course page has a visitor order
+  (CourseVisitor.jsx: included, certificate preview, questions and answers).
+- Styles for parts 5, 6 and 8 live in src/styles/*.css, imported at the top
+  of src/index.css.
 - Pending updates: node scripts/build-pending.mjs writes
   supabase/updates/run-all-pending.sql (edit its PENDING list once run).
 - Database changes after phase 1 go in supabase/updates/NNN-*.sql (run

@@ -13,15 +13,23 @@
  *
  * The database is the authority. Changes show at once on screen and are
  * undone, with a message, if the database refuses them.
+ *
+ * Signed out (a visitor in a free preview lesson, part 8): the same API
+ * reads and writes the browser instead (src/lib/visitor.js), and the first
+ * signed-in load moves that work into the account.
  * ---------------------------------------------------------------------------
  */
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
 import { useCatalog } from './CatalogContext'
 import { currentLang, translate } from '../i18n/core'
 import { getCompletableItems, getLesson, getLessons } from '../lib/courseHelpers'
+import {
+  checkVisitorAnswer, hasVisitorWork, importVisitorWork, onVisitorChange, readVisitor, readWelcome,
+  updateVisitor, visitorProgressData,
+} from '../lib/visitor'
 
 const ProgressContext = createContext(null)
 
@@ -150,6 +158,10 @@ export function ProgressProvider({ children }) {
   const [store, setStore] = useState({ userId: null, status: 'idle', data: EMPTY, error: null })
   const [attempt, setAttempt] = useState(0)
   const [syncError, setSyncError] = useState('')
+  // a visitor's work in this browser (signed out)
+  const [visitorStore, setVisitorStore] = useState(readVisitor)
+  useEffect(() => onVisitorChange(() => setVisitorStore(readVisitor())), [])
+  const visitorData = useMemo(() => visitorProgressData(visitorStore), [visitorStore])
 
   useEffect(() => {
     if (!userId || !supabase) return undefined
@@ -163,7 +175,7 @@ export function ProgressProvider({ children }) {
   }, [userId, attempt])
 
   const mine = Boolean(userId) && store.userId === userId
-  const data = mine ? store.data : EMPTY
+  const data = !userId ? visitorData : mine ? store.data : EMPTY
   const status = !userId ? 'signed-out' : mine ? store.status : 'loading'
 
   /** Change the stored data (only if it still belongs to this user). */
@@ -175,6 +187,29 @@ export function ProgressProvider({ children }) {
 
   const fail = useCallback((error) => setSyncError(describe(error)), [])
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
+
+  /* ---------------- a visitor's work moves into the account ---------------- */
+
+  // The first signed-in load after sign-up (or any sign-in in a browser
+  // that has visitor work) moves it into the account, once.
+  const importing = useRef(false)
+  const catalogCourses = catalog.courses
+  useEffect(() => {
+    if (!userId || !catalogReady || !profile || importing.current || !supabase) return
+    if (!hasVisitorWork() && !readWelcome()) return
+    importing.current = true
+    importVisitorWork({ userId, profile, courses: catalogCourses })
+      .then((moved) => {
+        if (moved) {
+          reload()
+          refreshProfile()
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        importing.current = false
+      })
+  }, [userId, catalogReady, profile, catalogCourses, reload, refreshProfile])
 
   /* ---------------- looking things up ---------------- */
 
@@ -222,7 +257,12 @@ export function ProgressProvider({ children }) {
   /** Make sure an enrolment exists, optionally moving the resume point. */
   const touchEnrollment = useCallback(
     async (course, lessonDbId) => {
-      if (!userId || !course) return
+      if (!course) return
+      if (!userId) {
+        // a visitor: only the free lesson's resume point, in the browser
+        if (lessonDbId) updateVisitor((s) => ({ ...s, last: { ...s.last, [course.id]: lessonDbId } }))
+        return
+      }
       const existing = data.enrollments.get(course.id)
       if (existing && (!lessonDbId || existing.lastLessonId === lessonDbId)) return
 
@@ -281,7 +321,17 @@ export function ProgressProvider({ children }) {
   const completeLesson = useCallback(
     async (slug, key) => {
       const { course, lesson } = findLesson(slug, key)
-      if (!userId || !lesson || data.lessons.has(lesson.dbId)) return
+      if (!lesson || data.lessons.has(lesson.dbId)) return
+      if (!userId) {
+        if (lesson.isPreview) {
+          updateVisitor((s) => ({
+            ...s,
+            lessons: { ...s.lessons, [lesson.dbId]: new Date().toISOString() },
+            last: { ...s.last, [course.id]: lesson.dbId },
+          }))
+        }
+        return
+      }
       update((d) => ({ lessons: new Map(d.lessons).set(lesson.dbId, new Date().toISOString()) }))
       touchEnrollment(course, lesson.dbId)
       const { error } = await supabase
@@ -302,7 +352,15 @@ export function ProgressProvider({ children }) {
   const uncompleteLesson = useCallback(
     async (slug, key) => {
       const { lesson } = findLesson(slug, key)
-      if (!userId || !lesson || !data.lessons.has(lesson.dbId)) return
+      if (!lesson || !data.lessons.has(lesson.dbId)) return
+      if (!userId) {
+        updateVisitor((s) => {
+          const lessons = { ...s.lessons }
+          delete lessons[lesson.dbId]
+          return { ...s, lessons }
+        })
+        return
+      }
       const when = data.lessons.get(lesson.dbId)
       update((d) => {
         const lessons = new Map(d.lessons)
@@ -341,6 +399,7 @@ export function ProgressProvider({ children }) {
     async (slug, quizKey, answers) => {
       const quiz = findQuiz(slug, quizKey)
       if (!quiz) return { data: null, error: new Error('quiz_not_found') }
+      if (!userId) return { data: null, error: new Error('sign_in_required') }
       const { data: result, error } = await supabase.rpc('submit_quiz', {
         p_quiz_id: quiz.dbId,
         p_answers: answers,
@@ -363,7 +422,7 @@ export function ProgressProvider({ children }) {
       }))
       return { data: result, error: null }
     },
-    [findQuiz, update]
+    [findQuiz, update, userId]
   )
 
   /**
@@ -376,15 +435,18 @@ export function ProgressProvider({ children }) {
     async (slug, quizKey, questionId, chosenIndex) => {
       const quiz = findQuiz(slug, quizKey)
       if (!quiz) return { data: null, error: new Error('quiz_not_found') }
-      const { data: answer, error } = await supabase.rpc('check_knowledge_answer', {
-        p_question_id: questionId,
-        p_chosen_index: chosenIndex,
-      })
+      // a visitor in the free lesson: marked by check_preview_answer, kept in the browser
+      const { data: answer, error } = userId
+        ? await supabase.rpc('check_knowledge_answer', {
+            p_question_id: questionId,
+            p_chosen_index: chosenIndex,
+          })
+        : await checkVisitorAnswer(quiz, questionId, chosenIndex)
       if (error) return { data: null, error }
       // the Arabic explanation, when Arabic is on and one has been written
       if (answer && currentLang() === 'ar' && answer.explanation_ar) answer.explanation = answer.explanation_ar
       const result = answer?.result
-      if (result) {
+      if (result && userId) {
         update((d) => ({
           attempts: new Map(d.attempts).set(
             quiz.dbId,
@@ -400,7 +462,7 @@ export function ProgressProvider({ children }) {
       }
       return { data: answer, error: null }
     },
-    [findQuiz, update]
+    [findQuiz, update, userId]
   )
 
   const getQuizScore = useCallback(
@@ -424,7 +486,15 @@ export function ProgressProvider({ children }) {
   const saveExercise = useCallback(
     async (slug, exerciseKey, response) => {
       const exercise = findExercise(slug, exerciseKey)
-      if (!userId || !exercise) return { error: new Error('exercise_not_found') }
+      if (!exercise) return { error: new Error('exercise_not_found') }
+      if (!userId) {
+        // a visitor: the answer stays in this browser until they sign up
+        updateVisitor((s) => ({
+          ...s,
+          exercises: { ...s.exercises, [exercise.dbId]: { response, submittedAt: new Date().toISOString() } },
+        }))
+        return { error: null }
+      }
       const exists = data.submissions.has(exercise.dbId)
       const { data: row, error } = exists
         ? await supabase

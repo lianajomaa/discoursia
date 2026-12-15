@@ -13,6 +13,8 @@ import { Check, RotateCcw, X } from 'lucide-react'
 import { useProgress } from '../../context/ProgressContext'
 import { isNetworkError, useQuizQuestions } from '../../lib/learning'
 import { loadRoundAnswers } from '../../lib/lessonTools'
+import { visitorRoundAnswers } from '../../lib/visitor'
+import { useAuth } from '../../context/AuthContext'
 import { questionCount } from '../../lib/courseHelpers'
 import { ProgressRing } from '../academy/Progress'
 import LoadError from './LoadError'
@@ -29,19 +31,22 @@ function friendly(error) {
   return isNetworkError(error) ? 'learn.err.network' : 'learn.kc.errOther'
 }
 
-/** Where to start: the first question without a first choice in the round under way. */
-function useRound(quizDbId, enabled) {
+/**
+ * Where to start: the first question without a first choice in the round
+ * under way. A visitor's round is kept in the browser (src/lib/visitor.js).
+ */
+function useRound(quizDbId, enabled, visitor) {
   const [round, setRound] = useState({ key: null, answers: new Map() })
   useEffect(() => {
     if (!enabled || !quizDbId) return undefined
     let active = true
-    loadRoundAnswers(quizDbId)
+    ;(visitor ? Promise.resolve(visitorRoundAnswers(quizDbId)) : loadRoundAnswers(quizDbId))
       .then((answers) => active && setRound({ key: quizDbId, answers }))
       .catch(() => active && setRound({ key: quizDbId, answers: new Map() }))
     return () => {
       active = false
     }
-  }, [quizDbId, enabled])
+  }, [quizDbId, enabled, visitor])
   return round.key === quizDbId ? round.answers : null
 }
 
@@ -83,11 +88,12 @@ function Result({ result, best, onRetry, onContinue, continueLabel }) {
 
 function KnowledgeCheck({ course, quiz, onContinue, continueLabel }) {
   const { checkKnowledgeAnswer, getQuizScore } = useProgress()
+  const { user } = useAuth()
   const { t } = useT()
   const letters = t('learn.letters').split(',')
   const expected = questionCount(quiz)
   const loaded = useQuizQuestions(expected > 0 ? quiz.dbId : null, expected)
-  const round = useRound(quiz.dbId, loaded.status === 'ready')
+  const round = useRound(quiz.dbId, loaded.status === 'ready', !user)
   const questions = loaded.data || []
   const best = getQuizScore(course.slug, quiz.id)
 

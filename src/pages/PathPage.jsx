@@ -17,6 +17,8 @@
 import { Link, Navigate } from 'react-router-dom'
 import { ArrowRight, Briefcase, Check, GraduationCap, Layers } from 'lucide-react'
 import { useCatalog } from '../context/CatalogContext'
+import { getPreviewLesson } from '../lib/courseHelpers'
+import { recommendCourse } from '../lib/visitor'
 import CourseCard from '../components/academy/CourseCard'
 import PageHead from '../components/academy/PageHead'
 import Reveal from '../components/academy/Reveal'
@@ -25,7 +27,7 @@ import markWhite from '../assets/mark-white.png'
 import { useT } from '../i18n/index.jsx'
 
 function PathPage({ audience }) {
-  const { getCoursesByAudience, getPath } = useCatalog()
+  const { getCoursesByAudience, getPath, courses } = useCatalog()
   const { t, tr, isAr } = useT()
   const path = getPath(audience)
   const audienceCourses = getCoursesByAudience(audience)
@@ -41,6 +43,9 @@ function PathPage({ audience }) {
   }
 
   const featured = audienceCourses[0] || null
+  // the page ends with its recommended course and the free lesson (part 8)
+  const recommended = recommendCourse(courses, { role: audience === 'professionals' ? 'professional' : 'student' })
+  const freeLesson = recommended ? getPreviewLesson(recommended) : null
   const others = audienceCourses.slice(1)
   const forStudents = audience === 'students'
 
@@ -180,18 +185,38 @@ function PathPage({ audience }) {
         </div>
       </section>
 
-      {/* ---------------- CLOSING ---------------- */}
+      {/* ---------------- CLOSING: the recommended course and its free lesson (part 8) ---------------- */}
       <section className="closing">
         <div className="glow" aria-hidden="true" />
         <div className="wrap">
           <img src={markWhite} alt="" aria-hidden="true" />
-          <h2>
-            {tr('site.pathPage.close.title', { em: <em>{t('site.pathPage.close.titleEm')}</em> })}
-          </h2>
-          <p>{t('site.pathPage.close.text')}</p>
+          {recommended ? (
+            <>
+              <p className="vz-close-k">{t('visitor.path.recommended')}</p>
+              <h2>
+                <Link to={`/courses/${recommended.slug}`} className="vz-close-course">
+                  {recommended.title}
+                </Link>
+              </h2>
+              <p>{t('visitor.path.closeText')}</p>
+            </>
+          ) : (
+            <>
+              <h2>
+                {tr('site.pathPage.close.title', { em: <em>{t('site.pathPage.close.titleEm')}</em> })}
+              </h2>
+              <p>{t('site.pathPage.close.text')}</p>
+            </>
+          )}
           <div className="actions">
-            <Link className="btn btn--light" to="/contact">
-              {t('site.pathPage.close.ask')}<span className="arw">&rarr;</span>
+            {freeLesson ? (
+              <Link className="btn btn--light" to={`/courses/${recommended.slug}/lessons/${freeLesson.id}`}>
+                {t('journey.cta.free')}<span className="arw">&rarr;</span>
+              </Link>
+            ) : null}
+            <Link className={freeLesson ? 'btn btn--outline-light' : 'btn btn--light'} to="/contact">
+              {t('site.pathPage.close.ask')}
+              {freeLesson ? null : <span className="arw">&rarr;</span>}
             </Link>
             <Link className="btn btn--outline-light" to="/courses">
               {t('site.cta.browseCourses')}

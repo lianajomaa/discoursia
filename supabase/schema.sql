@@ -39,6 +39,12 @@ alter table public.profiles
   add column if not exists weekly_goal integer not null default 5
   check (weekly_goal between 1 and 14);
 
+-- The welcome quiz answers: goal and days a week (supabase/updates/009).
+alter table public.profiles add column if not exists study_goal text
+  check (study_goal is null or study_goal in ('research', 'ai', 'career'));
+alter table public.profiles add column if not exists study_days integer
+  check (study_days is null or study_days in (2, 3, 5));
+
 -- Packages shown on /packages. Prices in KWD with three decimals.
 create table if not exists public.plans (
   id                    text primary key
@@ -116,7 +122,7 @@ create table if not exists public.lessons (
   foreign key (module_id, course_id) references public.modules (id, course_id) on delete cascade
 );
 
--- Protected: only a student with access (or any signed-in user for a preview lesson).
+-- Protected: only a student with access (or anyone, signed in or not, for a free preview lesson).
 create table if not exists public.lesson_content (
   lesson_id   uuid primary key references public.lessons (id) on delete cascade,
   video_url   text not null default '' check (char_length(video_url) <= 500),
@@ -485,9 +491,10 @@ as $$
       );
 $$;
 
--- May the signed-in user open this lesson's content?
+-- May this person (signed in or not) open this lesson's content?
 -- Yes for an admin; otherwise the lesson and its course must be published
--- and the lesson must be a preview or the user must have course access.
+-- and the lesson must be a free preview (open to everyone, update 009) or
+-- the signed-in user must have course access.
 create or replace function public.can_read_lesson(p_lesson_id uuid)
 returns boolean
 language sql
@@ -496,17 +503,15 @@ security definer
 set search_path = ''
 as $$
   select public.is_admin()
-      or (
-        auth.uid() is not null
-        and exists (
-          select 1
-          from public.lessons l
-          join public.courses c on c.id = l.course_id
-          where l.id = p_lesson_id
-            and l.status = 'published'
-            and c.status = 'published'
-            and (l.is_preview or public.has_course_access(c.id))
-        )
+      or exists (
+        select 1
+        from public.lessons l
+        join public.courses c on c.id = l.course_id
+        where l.id = p_lesson_id
+          and l.status = 'published'
+          and c.status = 'published'
+          and (l.is_preview
+               or (auth.uid() is not null and public.has_course_access(c.id)))
       );
 $$;
 
@@ -1243,15 +1248,19 @@ as $$
 declare
   v_track text := new.raw_user_meta_data ->> 'track';
   v_lang  text := new.raw_user_meta_data ->> 'language';
+  v_goal  text := new.raw_user_meta_data ->> 'study_goal';
+  v_days  text := new.raw_user_meta_data ->> 'study_days';
 begin
-  insert into public.profiles (id, email, full_name, track, role, language)
+  insert into public.profiles (id, email, full_name, track, role, language, study_goal, study_days)
   values (
     new.id,
     left(new.email, 320),
     left(btrim(coalesce(new.raw_user_meta_data ->> 'full_name', '')), 120),
     case when v_track in ('student', 'professional') then v_track else 'student' end,
     'student',
-    case when v_lang in ('en', 'ar') then v_lang else 'en' end
+    case when v_lang in ('en', 'ar') then v_lang else 'en' end,
+    case when v_goal in ('research', 'ai', 'career') then v_goal end,
+    case when v_days in ('2', '3', '5') then v_days::integer end
   )
   on conflict (id) do nothing;
   return new;
@@ -2058,6 +2067,78 @@ $$;
 -- END CONTACT FORM
 
 
+-- BEGIN VISITOR PREVIEW
+-- Visitors (signed out) read the free lesson's material. The rules are the
+-- same functions students use, so only preview lessons pass for them.
+drop policy if exists "visitor: read preview content" on public.lesson_content;
+create policy "visitor: read preview content" on public.lesson_content
+  for select to anon
+  using (public.can_read_lesson(lesson_id));
+
+drop policy if exists "visitor: read preview questions" on public.quiz_questions;
+create policy "visitor: read preview questions" on public.quiz_questions
+  for select to anon
+  using (public.can_read_quiz(quiz_id));
+
+drop policy if exists "visitor: read preview exercise" on public.exercises;
+create policy "visitor: read preview exercise" on public.exercises
+  for select to anon
+  using (public.can_read_lesson(lesson_id));
+
+drop policy if exists "visitor: read preview model answer" on public.exercise_solutions;
+create policy "visitor: read preview model answer" on public.exercise_solutions
+  for select to anon
+  using (exists (select 1 from public.exercises e
+                 where e.id = exercise_solutions.exercise_id
+                   and public.can_read_lesson(e.lesson_id)));
+
+-- Marks one answer of a knowledge check in a free preview lesson, for
+-- visitors and students alike. Returns whether it is right and the
+-- explanation. Writes nothing: the visitor's answers stay in the browser.
+create or replace function public.check_preview_answer(p_question_id uuid, p_chosen_index integer)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_options    integer;
+  v_key        integer;
+  v_explain    text;
+  v_explain_ar text;
+begin
+  select jsonb_array_length(qq.options) into v_options
+  from public.quiz_questions qq
+  join public.quizzes q  on q.id = qq.quiz_id
+  join public.lessons l  on l.id = q.lesson_id
+  join public.courses c  on c.id = q.course_id
+  where qq.id = p_question_id
+    and q.kind = 'knowledge_check'
+    and l.is_preview
+    and l.status = 'published'
+    and c.status = 'published';
+  if not found then
+    raise exception 'no_access' using errcode = '42501';
+  end if;
+
+  if p_chosen_index is null or p_chosen_index < 0 or p_chosen_index >= v_options then
+    raise exception 'invalid_answer' using errcode = '22023';
+  end if;
+
+  select k.correct_index, coalesce(k.explanation, ''), coalesce(k.explanation_ar, '')
+    into v_key, v_explain, v_explain_ar
+  from public.quiz_answer_keys k where k.question_id = p_question_id;
+
+  return jsonb_build_object(
+    'is_correct',     v_key is not null and p_chosen_index = v_key,
+    'explanation',    coalesce(v_explain, ''),
+    'explanation_ar', coalesce(v_explain_ar, '')
+  );
+end;
+$$;
+-- END VISITOR PREVIEW
+
 -- =====================================================================
 -- 5. PRIVILEGES
 -- RLS decides WHICH ROWS; these grants decide WHICH TABLES AND COLUMNS.
@@ -2074,6 +2155,11 @@ revoke all on all functions in schema public from public, anon, authenticated;
 grant select on public.courses, public.modules, public.lessons, public.resources,
                 public.quizzes, public.plans, public.site_settings
   to anon;
+-- signed out: the free preview lesson's material (RLS lets only preview
+-- lessons of published courses through; answer keys are never granted)
+grant select on public.lesson_content, public.quiz_questions, public.exercises,
+                public.exercise_solutions
+  to anon;
 
 -- signed in: read everything (RLS filters the rows)
 grant select on all tables in schema public to authenticated;
@@ -2089,7 +2175,7 @@ grant delete on public.quiz_attempts, public.contact_messages to authenticated;
 grant update (status) on public.contact_messages to authenticated;
 
 -- signed in: the student's own records, column by column
-grant update (full_name, phone, track, weekly_goal, language) on public.profiles to authenticated;
+grant update (full_name, phone, track, weekly_goal, language, study_goal, study_days) on public.profiles to authenticated;
 grant insert (user_id, course_id, last_lesson_id) on public.enrollments      to authenticated;
 grant update (last_lesson_id)                 on public.enrollments          to authenticated;
 grant delete                                  on public.enrollments          to authenticated;
@@ -2115,6 +2201,7 @@ grant execute on function public.my_learning_stats()           to authenticated;
 grant execute on function public.admin_analytics(text)       to authenticated;
 grant execute on function public.record_lesson_view(uuid)      to authenticated;
 grant execute on function public.check_knowledge_answer(uuid, integer) to authenticated;
+grant execute on function public.check_preview_answer(uuid, integer)   to anon, authenticated;
 
 grant execute on function public.unlock_course(uuid)           to authenticated;
 grant execute on function public.submit_quiz(uuid, jsonb)      to authenticated;

@@ -25,7 +25,7 @@ import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import { getLesson, getLessonNeighbours, videoEmbedUrl } from '../lib/courseHelpers'
 import { useExercise, useLessonContent } from '../lib/learning'
-import { exerciseIsEmpty, lessonForward, lessonParts, recordLessonView, stepLabel } from '../lib/lessonTools'
+import { exerciseIsEmpty, lessonForward, lessonParts, leavesFreeLesson, recordLessonView, stepLabel } from '../lib/lessonTools'
 import LockedCourse from '../components/academy/LockedCourse'
 import ResourceLink from '../components/academy/ResourceLink'
 import LearnBar from '../components/learn/LearnBar'
@@ -35,6 +35,7 @@ import LessonText from '../components/learn/LessonText'
 import KnowledgeCheck from '../components/learn/KnowledgeCheck'
 import NotesPanel from '../components/learn/NotesPanel'
 import Celebration from '../components/learn/Celebration'
+import SaveProgress from '../components/learn/SaveProgress'
 import NotFoundPanel from '../components/learn/NotFoundPanel'
 import LoadError from '../components/learn/LoadError'
 import ComingSoon from '../components/learn/ComingSoon'
@@ -219,6 +220,9 @@ function LessonPage() {
   const exerciseBrief = useExercise(content.status === 'ready' ? found?.exercise?.dbId : null)
   const { visitLesson, completeLesson, uncompleteLesson, isLessonComplete, getQuizScore, getExercise } = progress
   const [celebrate, setCelebrate] = useState(false)
+  // a visitor (signed out) in the free lesson: its end offers "Save your progress"
+  const visitor = !user
+  const [saving, setSaving] = useState(false)
 
   const opened = content.status === 'ready'
   const courseSlug = course?.slug
@@ -229,8 +233,8 @@ function LessonPage() {
   useEffect(() => {
     if (!opened || !courseSlug || !key) return
     visitLesson(courseSlug, key)
-    recordLessonView(dbId)
-  }, [opened, courseSlug, key, dbId, visitLesson])
+    recordLessonView(dbId, Boolean(user))
+  }, [opened, courseSlug, key, dbId, visitLesson, user])
 
   if (!course || !lesson) {
     return (
@@ -283,9 +287,16 @@ function LessonPage() {
   // from inside the exercise tab, "on" means past the exercise
   const afterExercise = lessonForward(course, lesson, progress, { skipCheck: true, exerciseEmpty: true })
 
+  // the button's words: a visitor's way out of the free lesson is "Save your progress"
+  const label = (target) => (visitor && leavesFreeLesson(target) ? t('visitor.save.next') : stepLabel(target, t))
+
   const go = (target) => {
     // the lesson counts as done once the student moves on from it
     if (opened && !complete) completeLesson(course.slug, lesson.id)
+    if (visitor && leavesFreeLesson(target)) {
+      setSaving(true)
+      return
+    }
     if (target.kind === 'check') {
       setTab('check')
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -335,6 +346,7 @@ function LessonPage() {
                 </button>
               ) : null}
             </p>
+            {visitor && opened ? <p className="vz-free">{t('visitor.lesson.free')}</p> : null}
             {noVideo ? (
               <p className="lp-novideo">
                 <PlayCircle size={15} aria-hidden="true" />
@@ -373,7 +385,7 @@ function LessonPage() {
                     kicker={t('learn.tab.check')}
                     title={t('learn.soon.checkTitle')}
                     text={t('learn.soon.checkText')}
-                    action={{ label: stepLabel(afterCheck, t), onClick: () => go(afterCheck) }}
+                    action={{ label: label(afterCheck), onClick: () => go(afterCheck) }}
                   />
                 ) : null}
                 {active === 'check' && parts.checkReady ? (
@@ -381,7 +393,7 @@ function LessonPage() {
                     key={lesson.quiz.dbId}
                     course={course}
                     quiz={lesson.quiz}
-                    continueLabel={stepLabel(afterCheck, t)}
+                    continueLabel={label(afterCheck)}
                     onContinue={() => go(afterCheck)}
                   />
                 ) : null}
@@ -390,11 +402,11 @@ function LessonPage() {
                     course={course}
                     lesson={lesson}
                     empty={exerciseEmpty}
-                    onward={{ label: stepLabel(afterExercise, t), onClick: () => go(afterExercise) }}
+                    onward={{ label: label(afterExercise), onClick: () => go(afterExercise) }}
                   />
                 ) : null}
                 {active === 'resources' ? (
-                  <ResourcesTab resources={[lesson.resource]} onward={{ label: stepLabel(step, t), onClick: () => go(step) }} />
+                  <ResourcesTab resources={[lesson.resource]} onward={{ label: label(step), onClick: () => go(step) }} />
                 ) : null}
               </div>
             </>
@@ -415,7 +427,7 @@ function LessonPage() {
             {opened ? (
               // in the Knowledge check the check's own buttons lead; this one stays quiet
               <button type="button" className={`btn ${inCheck && parts.checkReady ? 'btn--ghost' : 'btn--solid'} lf-next`} onClick={() => go(step)}>
-                <span>{stepLabel(step, t)}</span>
+                <span>{label(step)}</span>
                 <span className="arw" aria-hidden="true">&rarr;</span>
               </button>
             ) : content.status === 'loading' ? (
@@ -444,6 +456,7 @@ function LessonPage() {
         <CourseContent course={course} currentLessonId={lesson.id} />
       </div>
       {celebrate ? <Celebration course={course} onClose={() => setCelebrate(false)} /> : null}
+      {saving ? <SaveProgress course={course} onClose={() => setSaving(false)} /> : null}
     </>
   )
 }

@@ -34,6 +34,9 @@ import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import ResourceLink from '../components/academy/ResourceLink'
+import HowItWorks from '../components/academy/HowItWorks'
+import Instructor from '../components/academy/Instructor'
+import { CourseFaq, CourseIncluded } from '../components/academy/CourseVisitor'
 import { useT } from '../i18n/index.jsx'
 
 /* Small labels for what a lesson contains: every part it has, written yet or not. */
@@ -101,7 +104,7 @@ function ModuleRow({ module, index, slug, isLessonComplete, defaultOpen }) {
               <li key={lesson.id}>
                 <Link
                   to={`/courses/${slug}/lessons/${lesson.id}`}
-                  className="flex gap-4 rounded-lg px-3 py-3 transition hover:bg-slate-50"
+                  className={`flex gap-4 rounded-lg px-3 py-3 transition hover:bg-slate-50${lesson.isPreview ? ' vz-free-row' : ''}`}
                 >
                   <span
                     className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border text-[10px] ${
@@ -174,8 +177,9 @@ function mainAction({ course, user, progressApi, progress, t }) {
 
   // no access yet: the free lesson first, then unlocking
   if (preview && !isLessonComplete(course.slug, preview.id)) {
-    const to = user ? lessonUrl(preview) : `/signup?next=${encodeURIComponent(lessonUrl(preview))}`
-    return { kind: 'free', label: t('journey.cta.free'), to, hint: t('journey.hint.free', { title: preview.title }) }
+    // no account needed for the free lesson (part 8)
+    const hint = user ? t('journey.hint.free', { title: preview.title }) : t('visitor.course.freeHint', { title: preview.title })
+    return { kind: 'free', label: t('journey.cta.free'), to: lessonUrl(preview), hint }
   }
   if (user && subscription && canUnlock(course.slug).ok) {
     return { kind: 'unlockNow', label: t('journey.cta.unlock'), unlock: true }
@@ -283,6 +287,8 @@ function CourseLanding() {
   const certificate = getCertificate(course.slug)
   const access = hasAccess(course.slug)
   const action = mainAction({ course, user, progressApi, progress, t })
+  // signed out: the visitor version of this page (part 8)
+  const visitor = !user
   // counted as the course was always counted: every knowledge check and exercise, written yet or not
   const checks = getLessons(course).filter((l) => lessonParts(l).check).length
   const final = finalParts(course)
@@ -317,11 +323,9 @@ function CourseLanding() {
     },
   ]
 
-  return (
+  /* TOP COURSE HEADER: the outcome, who it is for, the one main button */
+  const headerSection = (
     <>
-      {/* ============================================================
-       * TOP COURSE HEADER
-       * ============================================================ */}
       <section className="border-b border-slate-100 bg-white px-8 py-16 md:px-12 md:py-20">
         <div className="mx-auto max-w-5xl">
           <div className="mb-5 flex items-center gap-3">
@@ -345,6 +349,12 @@ function CourseLanding() {
               {course.subtitle}
             </p>
           )}
+
+          {visitor ? (
+            <p className="vz-for">
+              {t(course.audience === 'students' ? 'visitor.course.forStudents' : 'visitor.course.forProfessionals')}
+            </p>
+          ) : null}
 
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-navy/80 md:text-base">
             {course.longDescription || course.description}
@@ -397,12 +407,12 @@ function CourseLanding() {
           </div>
         </div>
       </section>
+    </>
+  )
 
-      {/* ============================================================
-       * COURSE STRUCTURE — high on the page, right after the main button:
-       * every module and lesson with its tags, the final assessment and
-       * the certificate.
-       * ============================================================ */}
+  /* COURSE STRUCTURE: every module and lesson with its tags (the free lesson marked), the final assessment and the certificate */
+  const structureSection = (
+    <>
       <section className="border-b border-slate-100 bg-white px-8 py-16 md:px-12 md:py-20">
         <div className="mx-auto max-w-5xl">
           <h2 className="font-serif text-3xl font-medium tracking-tight text-navy md:text-4xl">
@@ -477,10 +487,12 @@ function CourseLanding() {
           )}
         </div>
       </section>
+    </>
+  )
 
-      {/* ============================================================
-       * FILES INCLUDED — the course downloads and every lesson worksheet
-       * ============================================================ */}
+  /* FILES INCLUDED: the course downloads and every lesson worksheet */
+  const filesSection = (
+    <>
       {files.length > 0 && (
         <section className="border-b border-slate-100 bg-slate-50 px-8 py-16 md:px-12 md:py-20">
           <div className="mx-auto max-w-5xl">
@@ -530,10 +542,12 @@ function CourseLanding() {
           </div>
         </section>
       )}
+    </>
+  )
 
-      {/* ============================================================
-       * WHAT YOU'LL LEARN
-       * ============================================================ */}
+  /* WHAT YOU'LL LEARN */
+  const learnSection = (
+    <>
       <section className="border-b border-slate-100 bg-white px-8 py-16 md:px-12 md:py-20">
         <div className="mx-auto max-w-5xl">
           <h2 className="font-serif text-3xl font-medium tracking-tight text-navy md:text-4xl">
@@ -553,10 +567,12 @@ function CourseLanding() {
           </ul>
         </div>
       </section>
+    </>
+  )
 
-      {/* ============================================================
-       * CERTIFICATE
-       * ============================================================ */}
+  /* CERTIFICATE */
+  const certificateSection = (
+    <>
       {course.hasCertificate && (
         <section className="bg-navy px-8 py-16 md:px-12 md:py-20">
           <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
@@ -583,13 +599,12 @@ function CourseLanding() {
           </div>
         </section>
       )}
-      {/* ============================================================
-       * PACKAGES
-       *
-       * The course page is where someone decides they want the course, so it
-       * has to offer a way to buy it. Without this the page is a dead end:
-       * every link on it led further into the course or back to the path.
-       * ============================================================ */}
+    </>
+  )
+
+  /* PACKAGES (the closing): the course page is where someone decides, so it offers a way on; without it the page is a dead end */
+  const packagesSection = (
+    <>
       {action.kind !== 'loading' ? (
         <section className="band band--surface">
           <div className="wrap">
@@ -619,6 +634,44 @@ function CourseLanding() {
           </div>
         </section>
       ) : null}
+    </>
+  )
+
+  /*
+   * The order. Signed in: as before (part 9 redoes it). A visitor (part 8):
+   * headline and the free lesson button; what you will be able to do; the
+   * course map with the free lesson marked; how every course works; what is
+   * included (files and a certificate preview); the instructor; questions
+   * and answers; the closing button. Every section is on both.
+   */
+  if (visitor) {
+    return (
+      <>
+        {headerSection}
+        {learnSection}
+        {structureSection}
+        <HowItWorks className="how--course" />
+        <CourseIncluded course={course} />
+        {filesSection}
+        <section className="band band--paper vz-ins-band">
+          <div className="wrap">
+            <Instructor heading={<h2 className="vz-h2">{t('visitor.course.instructor')}</h2>} />
+          </div>
+        </section>
+        <CourseFaq course={course} />
+        {packagesSection}
+      </>
+    )
+  }
+
+  return (
+    <>
+      {headerSection}
+      {structureSection}
+      {filesSection}
+      {learnSection}
+      {certificateSection}
+      {packagesSection}
     </>
   )
 }

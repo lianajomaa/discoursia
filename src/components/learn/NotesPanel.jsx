@@ -6,13 +6,16 @@
 
 import { useState } from 'react'
 import { Check, Download, Lock } from 'lucide-react'
-import { downloadCourseNotes, useLessonNote } from '../../lib/lessonTools'
+import { downloadCourseNotes, useLessonNote, useVisitorNote } from '../../lib/lessonTools'
 import { errorKey } from '../../lib/learning'
 import { useT } from '../../i18n/index.jsx'
 
 function NotesPanel({ course, lesson, userId }) {
   const { t } = useT()
-  const note = useLessonNote(userId, lesson.dbId)
+  const accountNote = useLessonNote(userId, lesson.dbId)
+  // a visitor in the free lesson: the note stays in this browser until sign-up
+  const visitorNote = useVisitorNote(lesson.dbId)
+  const note = userId ? accountNote : visitorNote
   const [download, setDownload] = useState({ busy: false, message: '' })
 
   const save = async () => {
@@ -57,7 +60,7 @@ function NotesPanel({ course, lesson, userId }) {
       <div className="notes-head">
         <label htmlFor={`note-${lesson.id}`}>{t('learn.notes.label')}</label>
         <span className="notes-private">
-          <Lock size={13} aria-hidden="true" /> {t('learn.notes.private')}
+          <Lock size={13} aria-hidden="true" /> {userId ? t('learn.notes.private') : t('visitor.notes.private')}
         </span>
       </div>
       <textarea

@@ -6,12 +6,14 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, LogOut } from 'lucide-react'
 import { useProgress } from '../../context/ProgressContext'
+import { useAuth } from '../../context/AuthContext'
 import { ProgressBar } from '../academy/Progress'
 import LanguageSwitch from '../LanguageSwitch'
 import { useT } from '../../i18n/index.jsx'
 
 function LearnBar({ course, exitLabel }) {
   const { getCourseProgress } = useProgress()
+  const { user } = useAuth()
   const { t } = useT()
   const progress = getCourseProgress(course)
   return (
@@ -29,7 +31,8 @@ function LearnBar({ course, exitLabel }) {
           </span>
         </div>
         <LanguageSwitch tone="dark" className="lbar-lang" />
-        <Link to="/dashboard" className="lbar-exit">
+        {/* a visitor (free lesson) has no My learning yet: back to the course page */}
+        <Link to={user ? '/dashboard' : `/courses/${course.slug}`} className="lbar-exit">
           <LogOut size={15} aria-hidden="true" />
           <span>{exitLabel || t('learn.bar.exitLesson')}</span>
         </Link>

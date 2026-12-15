@@ -97,7 +97,9 @@ export function AuthProvider({ children }) {
   /* ---------------- actions ---------------- */
   // Each returns { error } (a Supabase error or null) so pages can show it.
 
-  const signUp = useCallback(async ({ fullName, email, password, track, next }) => {
+  // studyGoal / studyDays: the welcome quiz answers (part 8), kept on the
+  // profile by the database's sign-up trigger when they are on its list
+  const signUp = useCallback(async ({ fullName, email, password, track, next, studyGoal, studyDays }) => {
     if (!supabase) return { error: new Error('not_configured') }
     const callback = `/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ''}`
     const { data, error } = await supabase.auth.signUp({
@@ -107,7 +109,13 @@ export function AuthProvider({ children }) {
         // Only a name and a track. The role is never sent: the database
         // makes every new account a student, whatever is sent here.
         // the language the visitor is using becomes their profile language
-        data: { full_name: fullName.trim(), track, language: currentLang() },
+        data: {
+          full_name: fullName.trim(),
+          track,
+          language: currentLang(),
+          ...(studyGoal ? { study_goal: studyGoal } : {}),
+          ...(studyDays ? { study_days: String(studyDays) } : {}),
+        },
         emailRedirectTo: siteUrl(callback),
       },
     })

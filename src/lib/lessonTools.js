@@ -9,10 +9,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { getLessons, questionCount } from './courseHelpers'
 import { currentLang, formatDate, translate } from '../i18n/core'
+import { readVisitor, updateVisitor } from './visitor'
 
 /** Counts a lesson open (at most once per 10 minutes, decided by the database). */
-export async function recordLessonView(lessonDbId) {
-  if (!supabase || !lessonDbId) return
+export async function recordLessonView(lessonDbId, signedIn = true) {
+  // visitors are not counted (the database would refuse them anyway)
+  if (!supabase || !lessonDbId || !signedIn) return
   // A failed count must never get in the way of the lesson.
   await supabase.rpc('record_lesson_view', { p_lesson_id: lessonDbId }).then(
     () => {},
@@ -105,6 +107,15 @@ export function lessonForward(course, lesson, progress, { skipCheck = false, exe
     return { kind: 'exercise', to: `/courses/${course.slug}/lessons/${lesson.id}/exercise` }
   }
   return stepAfterLesson(course, lesson.id, progress)
+}
+
+/**
+ * True when a step leaves the lesson for another lesson or the end of the
+ * course. For a visitor (part 8) that is the end of the free lesson, where
+ * "Save your progress" takes the place of the next step.
+ */
+export function leavesFreeLesson(step) {
+  return ['lesson', 'final', 'certificate', 'done'].includes(step?.kind)
 }
 
 /** "Next: Knowledge check", "Next: Formulating Research Questions", "Finish the course". */
@@ -229,19 +240,49 @@ export function useLessonNote(userId, lessonDbId) {
 }
 
 /**
+ * A visitor's note for one lesson (the free lesson), kept in this browser
+ * and saved at every keystroke. Same shape as useLessonNote.
+ */
+export function useVisitorNote(lessonDbId) {
+  const [state, setState] = useState(() => ({
+    key: lessonDbId,
+    body: readVisitor().notes[lessonDbId]?.body || '',
+    status: 'idle',
+  }))
+  const current =
+    state.key === lessonDbId ? state : { key: lessonDbId, body: readVisitor().notes[lessonDbId]?.body || '', status: 'idle' }
+  const change = useCallback(
+    (body) => {
+      updateVisitor((s) => ({ ...s, notes: { ...s.notes, [lessonDbId]: { body, updatedAt: new Date().toISOString() } } }))
+      setState({ key: lessonDbId, body, status: 'saved' })
+    },
+    [lessonDbId]
+  )
+  return { body: current.body, status: current.status, change, retry: () => {} }
+}
+
+/**
  * Downloads every note the student wrote in a course as a text file.
+ * Without a userId (a visitor) the notes come from this browser.
  * Returns the number of notes included (0 = nothing downloaded).
  */
 export async function downloadCourseNotes(course, userId) {
   const lessons = getLessons(course)
   const ids = lessons.map((l) => l.dbId)
-  const { data, error } = await supabase
-    .from('lesson_notes')
-    .select('lesson_id, body, updated_at')
-    .eq('user_id', userId)
-    .in('lesson_id', ids)
-  if (error) throw error
-  const byLesson = new Map((data || []).filter((n) => n.body.trim()).map((n) => [n.lesson_id, n]))
+  let rows
+  if (userId) {
+    const { data, error } = await supabase
+      .from('lesson_notes')
+      .select('lesson_id, body, updated_at')
+      .eq('user_id', userId)
+      .in('lesson_id', ids)
+    if (error) throw error
+    rows = data || []
+  } else {
+    const notes = readVisitor().notes
+    rows = ids.filter((id) => notes[id]).map((id) => ({ lesson_id: id, body: String(notes[id].body || '') }))
+  }
+  const byLesson = new Map(rows.filter((n) => n.body.trim()).map((n) => [n.lesson_id, n]))
   if (byLesson.size === 0) return 0
 
   // headings and the date follow the language on screen

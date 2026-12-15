@@ -11,7 +11,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check } from 'lucide-react'
 import { getLesson } from '../lib/courseHelpers'
 import { errorKey, useExercise, useExerciseSolution } from '../lib/learning'
-import { exerciseIsEmpty, stepAfterLesson, stepLabel } from '../lib/lessonTools'
+import { exerciseIsEmpty, leavesFreeLesson, stepAfterLesson, stepLabel } from '../lib/lessonTools'
+import { useAuth } from '../context/AuthContext'
+import SaveProgress from '../components/learn/SaveProgress'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import LockedCourse from '../components/academy/LockedCourse'
@@ -45,6 +47,9 @@ function ExercisePage() {
   const [busy, setBusy] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [celebrate, setCelebrate] = useState(false)
+  // a visitor (signed out) in the free lesson: moving on offers "Save your progress"
+  const { user } = useAuth()
+  const [saving, setSaving] = useState(false)
 
   if (!course || !lesson || !outline) {
     return (
@@ -78,8 +83,13 @@ function ExercisePage() {
     setDraft(null)
   }
 
+  const visitorEnd = !user && leavesFreeLesson(step)
   const continueOn = () => {
     completeLesson(course.slug, lesson.id)
+    if (visitorEnd) {
+      setSaving(true)
+      return
+    }
     if (step.kind === 'certificate' && !step.earned) setCelebrate(true)
     else if (step.kind === 'done') setCelebrate(true)
     else navigate(step.to)
@@ -216,7 +226,7 @@ function ExercisePage() {
             {brief.status === 'ready' ? (
               // before the response is in, moving on is possible but quiet: Submit leads
               <button type="button" className={`btn ${submitted || comingSoon ? 'btn--solid' : 'btn--ghost'} lf-next`} onClick={continueOn}>
-                <span>{stepLabel(step, t)}</span>
+                <span>{visitorEnd ? t('visitor.save.next') : stepLabel(step, t)}</span>
                 <span className="arw" aria-hidden="true">&rarr;</span>
               </button>
             ) : null}
@@ -225,6 +235,7 @@ function ExercisePage() {
         <CourseContent course={course} currentLessonId={lesson.id} />
       </div>
       {celebrate ? <Celebration course={course} onClose={() => setCelebrate(false)} /> : null}
+      {saving ? <SaveProgress course={course} onClose={() => setSaving(false)} /> : null}
     </>
   )
 }

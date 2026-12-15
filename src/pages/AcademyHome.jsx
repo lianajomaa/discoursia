@@ -15,10 +15,9 @@
  * below hold their keys.
  */
 
-import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, ArrowUpRight, Briefcase, Building2, Check, Globe,
+  ArrowRight, ArrowUpRight, Briefcase, Building2, Globe,
   GraduationCap, MessagesSquare, Scale, Search, Sparkles,
 } from 'lucide-react'
 import markWhite from '../assets/mark-white.png'
@@ -26,16 +25,11 @@ import Explorer from '../components/academy/Explorer'
 import Reveal from '../components/academy/Reveal'
 import Rotator from '../components/academy/Rotator'
 import SectionHead from '../components/academy/SectionHead'
+import Instructor from '../components/academy/Instructor'
+import HowItWorks from '../components/academy/HowItWorks'
 import { useT } from '../i18n/index.jsx'
 
 const outcomeKeys = ['site.home.outcome1', 'site.home.outcome2', 'site.home.outcome3', 'site.home.outcome4']
-
-const steps = [
-  { n: '01', id: 'watch' },
-  { n: '02', id: 'practice' },
-  { n: '03', id: 'check' },
-  { n: '04', id: 'apply' },
-]
 
 const pillars = [
   { icon: Search, id: 'research' },
@@ -100,14 +94,19 @@ function Home() {
             <Rotator lines={outcomes} />
           </div>
 
+          {/* part 8: the free lesson first (through the short welcome quiz),
+              courses second, packages as a small link underneath */}
           <div className="actions rise d4">
-            <Link className="btn btn--light" to="/courses">
-              {t('site.home.hero.explore')}<span className="arw">&rarr;</span>
+            <Link className="btn btn--light" to="/start">
+              {t('visitor.home.startFree')}<span className="arw">&rarr;</span>
             </Link>
-            <Link className="btn btn--outline-light" to="/packages">
-              {t('site.cta.seePackages')}
+            <Link className="btn btn--outline-light" to="/courses">
+              {t('site.home.hero.explore')}
             </Link>
           </div>
+          <p className="hero-small rise d4">
+            <Link to="/packages">{t('site.cta.seePackages')}</Link>
+          </p>
         </div>
       </section>
 
@@ -121,36 +120,7 @@ function Home() {
       </div>
 
       {/* ---------------- HOW EVERY COURSE WORKS ---------------- */}
-      <Link className="how" to="/courses" aria-label={t('site.home.how.aria')}>
-        <div className="wrap">
-          <div className="how-lb">{t('site.home.how.label')}</div>
-          <div className="how-steps">
-            {/* kept flat (a Fragment, no wrapper): the reveal order is driven by
-                each node's position among its siblings */}
-            {steps.map((step, i) => (
-              <Fragment key={step.n}>
-                <div className="hs">
-                  <span className="dot">{step.n}</span>
-                  <div className="tx">
-                    <h4>{t(`site.home.step.${step.id}`)}</h4>
-                    <p>{t(`site.home.step.${step.id}Short`)}</p>
-                  </div>
-                </div>
-                <span className={`hl l${i + 1}`} aria-hidden="true" />
-              </Fragment>
-            ))}
-            <div className="hs hs--cert">
-              <span className="dot">
-                <Check size={15} aria-hidden="true" />
-              </span>
-              <div className="tx">
-                <h4>{t('site.home.how.cert')}</h4>
-                <p>{t('site.home.how.certShort')}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Link>
+      <HowItWorks to="/courses" />
 
       {/* ---------------- 01 THE IDEA ---------------- */}
       <section className="band band--paper">
@@ -256,6 +226,24 @@ function Home() {
               </span>
             </Link>
           </Reveal>
+        </div>
+      </section>
+
+      {/* ---------------- 05 MEET YOUR INSTRUCTOR (part 8) ---------------- */}
+      <section className="band band--paper">
+        <div className="wrap">
+          <Instructor
+            heading={
+              <SectionHead
+                no="05"
+                label={t('visitor.instructor.label')}
+                to="/about"
+                go={t('visitor.instructor.go')}
+                title={tr('visitor.instructor.title', { em: <em>{t('visitor.instructor.titleEm')}</em> })}
+                lead={t('visitor.instructor.lead')}
+              />
+            }
+          />
         </div>
       </section>
 

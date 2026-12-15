@@ -19,6 +19,7 @@ import Contact from './pages/Contact'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
+import WelcomeQuiz from './pages/WelcomeQuiz'
 
 import RequireAuth from './components/auth/RequireAuth'
 import SignIn from './pages/auth/SignIn'
@@ -59,10 +60,13 @@ function App() {
     <Routes>
       {/* Learning pages: the slim lesson bar instead of the site header. */}
       <Route element={<LearnLayout />}>
-        <Route element={<RequireAuth />}>
-          <Route element={<CatalogGate />}>
+        <Route element={<CatalogGate />}>
+          {/* the free preview lesson (and its exercise) opens without an account */}
+          <Route element={<RequireAuth allowPreview />}>
             <Route path="/courses/:slug/lessons/:lessonId" element={<LessonPage />} />
             <Route path="/courses/:slug/lessons/:lessonId/exercise" element={<ExercisePage />} />
+          </Route>
+          <Route element={<RequireAuth />}>
             <Route path="/courses/:slug/assessment" element={<AssessmentPage />} />
           </Route>
         </Route>
@@ -80,6 +84,8 @@ function App() {
           <Route path="/packages" element={<Packages />} />
           <Route path="/courses/:slug" element={<CourseLanding />} />
           <Route path="/checkout/:planId" element={<Checkout />} />
+          {/* the welcome quiz behind "Start free" (no account needed) */}
+          <Route path="/start" element={<WelcomeQuiz />} />
         </Route>
 
         {/* Lessons and personal pages need an account; visitors browse the rest. */}

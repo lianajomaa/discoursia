@@ -23,6 +23,7 @@ import {
   PasswordField,
 } from '../../components/auth/AuthParts'
 import CheckEmail from './CheckEmail'
+import { readWelcome } from '../../lib/visitor'
 import { useT } from '../../i18n/index.jsx'
 
 function validate({ fullName, email, password, track }, t) {
@@ -45,7 +46,10 @@ function SignUp() {
   // '' when there is no page to return to: the email link then opens My learning
   const next = safeNext(nextParam, '')
 
-  const [form, setForm] = useState({ fullName: '', email: '', password: '', track: '' })
+  // the welcome quiz answers (part 8), if the visitor took it: the track is
+  // chosen for them, and the goal and days go on the new profile
+  const [welcome] = useState(readWelcome)
+  const [form, setForm] = useState({ fullName: '', email: '', password: '', track: welcome?.role || '' })
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -82,7 +86,7 @@ function SignUp() {
     if (Object.keys(found).length) return
 
     setBusy(true)
-    const { error } = await signUp({ ...form, next })
+    const { error } = await signUp({ ...form, next, studyGoal: welcome?.goal || null, studyDays: welcome?.days || null })
     setBusy(false)
 
     if (error) {

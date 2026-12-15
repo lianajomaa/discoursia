@@ -20,6 +20,7 @@ const PENDING = [
   '006-arabic-content.sql',
   '007-contact-form.sql',
   '008-course-content.sql',
+  '009-visitor-preview.sql',
 ]
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'updates')
@@ -42,6 +43,8 @@ const out = `-- ================================================================
 --   008 course content: the written lesson field, and a first draft of every
 --       lesson, knowledge check, exercise and final assessment (fills empty
 --       fields only, never replaces what is already written)
+--   009 visitor preview: the free first lesson opens without an account,
+--       preview-only answer checks that save nothing, study goal and days
 -- The last result is one row: every column should be true.
 -- =====================================================================
 
@@ -81,7 +84,15 @@ select
       join public.courses c on c.id = l.course_id
      where c.slug in ('academic-research-writing', 'prompt-engineering')
        and (e.scenario = '' or e.task = '')
-  ) as content_ready;
+  ) as content_ready,
+  exists (select 1 from pg_proc where proname = 'check_preview_answer')
+    and has_function_privilege('anon', 'public.check_preview_answer(uuid, integer)', 'execute')
+    and has_table_privilege('anon', 'public.lesson_content', 'SELECT')
+    and not has_table_privilege('anon', 'public.quiz_answer_keys', 'SELECT')
+    and has_column_privilege('authenticated', 'public.profiles', 'study_days', 'UPDATE')
+    and exists (select 1 from pg_policies where schemaname = 'public'
+                and tablename = 'lesson_content' and policyname = 'visitor: read preview content')
+    as visitor_preview_ready;
 `
 writeFileSync(join(dir, 'run-all-pending.sql'), out)
 console.log('Wrote run-all-pending.sql')

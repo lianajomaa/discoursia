@@ -6,8 +6,9 @@
  * behaviour only.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { ChevronDown } from 'lucide-react'
 
 import { useAuth } from '../../context/AuthContext'
 import { useProgress } from '../../context/ProgressContext'
@@ -19,15 +20,74 @@ import { useT } from '../../i18n/index.jsx'
 import markWhite from '../../assets/mark-white.png'
 import wordWhite from '../../assets/wordmark-white.png'
 
-// Signed-out visitors: the marketing links.
+// Signed-out visitors: only the important pages (part 8). "For students"
+// and "For professionals" open from a small dropdown under Courses, and
+// stay in the footer.
 const links = [
   { nameKey: 'site.nav.home', path: '/', end: true },
-  { nameKey: 'site.nav.about', path: '/about' },
-  { nameKey: 'site.nav.students', path: '/students' },
-  { nameKey: 'site.nav.professionals', path: '/professionals' },
-  { nameKey: 'site.nav.courses', path: '/courses' },
+  {
+    nameKey: 'site.nav.courses',
+    path: '/courses',
+    children: [
+      { nameKey: 'visitor.nav.forStudents', path: '/students' },
+      { nameKey: 'visitor.nav.forProfessionals', path: '/professionals' },
+    ],
+  },
   { nameKey: 'site.nav.packages', path: '/packages' },
+  { nameKey: 'site.nav.about', path: '/about' },
+  { nameKey: 'site.nav.contact', path: '/contact' },
 ]
+
+/** Courses, with a small dropdown for the two audience pages. */
+function NavDrop({ link }) {
+  const { t } = useT()
+  const { pathname } = useLocation()
+  const [openAt, setOpenAt] = useState(null)
+  const open = openAt === pathname
+  const ref = useRef(null)
+  const active = pathname.startsWith(link.path) || link.children.some((c) => pathname === c.path)
+
+  useEffect(() => {
+    if (!open) return undefined
+    const onDown = (event) => {
+      if (!ref.current?.contains(event.target)) setOpenAt(null)
+    }
+    const onKey = (event) => {
+      if (event.key === 'Escape') setOpenAt(null)
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div className={`nav-drop${open ? ' is-open' : ''}`} ref={ref}>
+      <NavLink to={link.path} className={active ? 'is-active' : undefined}>
+        {t(link.nameKey)}
+      </NavLink>
+      <button
+        type="button"
+        className="nav-drop-btn"
+        aria-expanded={open}
+        aria-controls="nav-drop-courses"
+        aria-label={t('visitor.nav.moreCourses')}
+        onClick={() => setOpenAt(open ? null : pathname)}
+      >
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      <div className="nav-drop-menu" id="nav-drop-courses">
+        {link.children.map((child) => (
+          <Link key={child.path} to={child.path} onClick={() => setOpenAt(null)}>
+            {t(child.nameKey)}
+          </Link>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 // Signed in: a short header (Home first). The other pages live in the footer.
 const memberLinks = [
@@ -127,17 +187,21 @@ function SiteLayout() {
           <Brand onClick={() => setMenuOpen(false)} />
 
           <nav className="nav" aria-label={t('site.nav.main')}>
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                end={link.end}
-                aria-current={undefined}
-                className={({ isActive }) => (isActive ? 'is-active' : undefined)}
-              >
-                {t(link.nameKey)}
-              </NavLink>
-            ))}
+            {navLinks.map((link) =>
+              link.children ? (
+                <NavDrop key={link.path} link={link} />
+              ) : (
+                <NavLink
+                  key={link.path}
+                  to={link.path}
+                  end={link.end}
+                  aria-current={undefined}
+                  className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+                >
+                  {t(link.nameKey)}
+                </NavLink>
+              )
+            )}
           </nav>
 
           <div className="head-actions">
@@ -158,8 +222,8 @@ function SiteLayout() {
                     {t('site.nav.signIn')}
                   </Link>
                 ) : null}
-                <Link className="btn btn--light btn--sm" to="/packages">
-                  {t('site.nav.getStarted')}<span className="arw">&rarr;</span>
+                <Link className="btn btn--light btn--sm head-start" to="/start">
+                  {t('visitor.nav.startFree')}<span className="arw">&rarr;</span>
                 </Link>
               </>
             )}
@@ -206,10 +270,18 @@ function SiteLayout() {
               ) : (
                 <>
                   {links.map((link) => (
-                    <Link key={link.path} className="m-link" to={link.path}>
-                      {t(link.nameKey)}
-                      <span className="chev">&rarr;</span>
-                    </Link>
+                    <div key={link.path} className="m-group">
+                      <Link className="m-link" to={link.path}>
+                        {t(link.nameKey)}
+                        <span className="chev">&rarr;</span>
+                      </Link>
+                      {(link.children || []).map((child) => (
+                        <Link key={child.path} className="m-link m-sub" to={child.path}>
+                          {t(child.nameKey)}
+                          <span className="chev">&rarr;</span>
+                        </Link>
+                      ))}
+                    </div>
                   ))}
                   {configured ? (
                     <Link className="m-link" to={signInPath}>
@@ -217,8 +289,8 @@ function SiteLayout() {
                       <span className="chev">&rarr;</span>
                     </Link>
                   ) : null}
-                  <Link className="btn btn--light" to="/packages">
-                    {t('site.nav.getStarted')}<span className="arw">&rarr;</span>
+                  <Link className="btn btn--light" to="/start">
+                    {t('visitor.nav.startFree')}<span className="arw">&rarr;</span>
                   </Link>
                 </>
               )}
