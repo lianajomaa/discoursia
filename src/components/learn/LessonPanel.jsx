@@ -4,9 +4,12 @@
  * note (NotesPanel, saved automatically) and the lesson's worksheet plus the
  * course files. A drawer from the side on every screen size, so the lesson
  * keeps its width; Escape or the scrim closes it and focus returns.
+ * Part 10: "Ask about this lesson" (signed-in students) opens the Help
+ * form with this lesson attached (/help?lesson=<lesson uuid>#message).
  */
 
 import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { FileText, X } from 'lucide-react'
 import ResourceLink from '../academy/ResourceLink'
 import NotesPanel from './NotesPanel'
@@ -109,6 +112,16 @@ function LessonPanel({ open, tab, onTab, onClose, course, lesson, userId }) {
             </>
           )}
         </div>
+        {userId && lesson.dbId ? (
+          <div className="hp-ask">
+            <h3>{t('help.panel.h')}</h3>
+            <p>{t('help.panel.text')}</p>
+            <Link className="btn btn--ghost btn--sm" to={`/help?lesson=${lesson.dbId}#message`}>
+              {t('help.panel.ask')}
+              <span className="arw" aria-hidden="true">&rarr;</span>
+            </Link>
+          </div>
+        ) : null}
       </div>
     </div>
   )

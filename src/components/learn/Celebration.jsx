@@ -7,6 +7,8 @@
  *     streak, and the next lesson (or the final assessment).
  *   kind 'module' (part 9): the lesson that completed a module: the module,
  *     what it held, the streak, and what comes next.
+ * Part 10: a student whose plan cannot open the rest of the course (the
+ * free lesson after sign-up) also gets a quiet "See plans" link.
  */
 
 import { useEffect, useRef } from 'react'
@@ -29,7 +31,7 @@ function useStreak() {
 
 function Celebration({ course, onClose, kind = 'course', lesson = null, module = null, next = null }) {
   const progress = useProgress()
-  const { getQuizScore, getExercise, getAssessment, getCertificate } = progress
+  const { getQuizScore, getExercise, getAssessment, getCertificate, canUnlock } = progress
   const { profile } = useAuth()
   const { courses } = useCatalog()
   const { t } = useT()
@@ -115,6 +117,12 @@ function Celebration({ course, onClose, kind = 'course', lesson = null, module =
               </Link>
             )}
           </div>
+          {canUnlock && !canUnlock(course.slug).ok ? (
+            <p className="hp-plans">
+              {t('help.plans.text')}{' '}
+              <Link to="/packages">{t('journey.link.plans')}</Link>
+            </p>
+          ) : null}
           <p className="lf-quiet">
             <Link to={`/courses/${course.slug}`} className="link-btn">
               {t('flow.end.map')}

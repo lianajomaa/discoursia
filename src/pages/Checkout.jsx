@@ -23,6 +23,7 @@
 
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Lock, Mail, CreditCard, ShieldCheck } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
 import { useT } from '../i18n/index.jsx'
 import PageHead from '../components/academy/PageHead'
@@ -43,6 +44,7 @@ function PreviewNotice() {
 function Checkout() {
   const { planId } = useParams()
   const { getPlan } = useCatalog()
+  const { user, isAdmin } = useAuth()
   const { t, tr, isAr, money: kwd } = useT()
   const plan = getPlan(planId)
 
@@ -230,7 +232,8 @@ function Checkout() {
                   <h3>{t('info.checkout.enrolNow.title')}</h3>
                   <p>{t('info.checkout.enrolNow.text', { plan: plan.name })}</p>
                 </div>
-                <Link className="btn btn--solid" to="/contact">
+                {/* a student asks the team from Help (part 10); a visitor uses Contact */}
+                <Link className="btn btn--solid" to={user && !isAdmin ? '/help?topic=plan#message' : '/contact'}>
                   <Mail size={15} aria-hidden="true" />
                   {t('info.checkout.contact')}
                 </Link>

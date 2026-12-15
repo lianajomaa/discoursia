@@ -4,6 +4,10 @@
  * Styling comes from the design system in index.css (.site-header, .nav,
  * .menu-btn, .mobile-nav, .site-footer), so this file carries structure and
  * behaviour only.
+ *
+ * Part 10: a small dot on Help (desktop menu, phone menu, phone bar) when
+ * the team has replied and the student has not read it yet, and the public
+ * contact address in the footer as "Email us" (Site settings contact_email).
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -16,6 +20,7 @@ import { useCatalog } from '../../context/CatalogContext'
 import AccountMenu, { displayName } from './AccountMenu'
 import LanguageSwitch from '../LanguageSwitch'
 import { useT } from '../../i18n/index.jsx'
+import { useHelpUnread } from '../../lib/help'
 
 import markWhite from '../../assets/mark-white.png'
 import wordWhite from '../../assets/wordmark-white.png'
@@ -95,8 +100,21 @@ const memberLinks = [
   { nameKey: 'site.nav.home', path: '/', end: true, icon: Home },
   { nameKey: 'site.nav.courses', path: '/courses', icon: BookOpen },
   { nameKey: 'site.nav.myLearning', path: '/dashboard', icon: GraduationCap },
-  { nameKey: 'flow.nav.help', path: '/help', icon: LifeBuoy },
+  { nameKey: 'flow.nav.help', path: '/help', icon: LifeBuoy, dot: true },
 ]
+
+/** A link's words, with the "new reply" dot on Help when one is waiting. */
+function LinkLabel({ link, unread }) {
+  const { t } = useT()
+  if (!link.dot || !unread) return t(link.nameKey)
+  return (
+    <span className="hp-has-dot">
+      {t(link.nameKey)}
+      <span className="hp-dot" aria-hidden="true" />
+      <span className="hp-sr">{t('help.dot')}</span>
+    </span>
+  )
+}
 
 // the account menu's items, repeated in the phone menu
 const accountLinks = [
@@ -113,7 +131,7 @@ const accountLinks = [
  * the final assessment use their own layout (LearnLayout) with the slim
  * bar's way back and their own Back / Next buttons, so it is not shown there.
  */
-function PhoneBar() {
+function PhoneBar({ unread }) {
   const { t } = useT()
   return (
     <nav className="phbar" aria-label={t('flow.nav.phone')}>
@@ -126,6 +144,12 @@ function PhoneBar() {
         >
           <link.icon size={20} aria-hidden="true" />
           <span>{t(link.nameKey)}</span>
+          {link.dot && unread ? (
+            <>
+              <span className="hp-dot" aria-hidden="true" />
+              <span className="hp-sr">{t('help.dot')}</span>
+            </>
+          ) : null}
         </NavLink>
       ))}
     </nav>
@@ -178,6 +202,8 @@ function SiteLayout() {
   // from Site settings in the admin dashboard
   const linkedin = settings.social_links?.linkedin || 'https://www.linkedin.com/in/jana-saab/'
   const navLinks = user ? memberLinks : links
+  const unread = useHelpUnread(user?.id, pathname)
+  const contactEmail = settings.contact_email || 'discoursiaai@gmail.com'
 
   // "Sign in" brings people back to the page they were on.
   const signInPath =
@@ -234,7 +260,7 @@ function SiteLayout() {
                   aria-current={undefined}
                   className={({ isActive }) => (isActive ? 'is-active' : undefined)}
                 >
-                  {t(link.nameKey)}
+                  <LinkLabel link={link} unread={unread} />
                 </NavLink>
               )
             )}
@@ -286,7 +312,7 @@ function SiteLayout() {
                   <div className="m-who">{t('site.nav.signedInAs', { name: displayName(profile, user) })}</div>
                   {memberLinks.map((link) => (
                     <Link key={link.path} className="m-link" to={link.path}>
-                      {t(link.nameKey)}
+                      <LinkLabel link={link} unread={unread} />
                       <span className="chev">&rarr;</span>
                     </Link>
                   ))}
@@ -341,7 +367,7 @@ function SiteLayout() {
         <Outlet />
       </main>
 
-      {user ? <PhoneBar /> : null}
+      {user ? <PhoneBar unread={unread} /> : null}
 
       {syncError ? (
         <div className="toast" role="alert">
@@ -359,6 +385,11 @@ function SiteLayout() {
               <img src={wordWhite} alt="Discoursia.ai" style={{ height: '19px', width: 'auto' }} />
               <p style={{ marginTop: '16px', maxWidth: '30ch', fontSize: '14.5px', lineHeight: 1.7 }}>
                 {t('site.footer.tagline')}
+              </p>
+              {/* the public address, apart from the forms (part 10) */}
+              <p className="foot-email">
+                <span>{t('help.footer.email')}</span>
+                <a href={`mailto:${contactEmail}`} dir="ltr">{contactEmail}</a>
               </p>
             </div>
 

@@ -26,9 +26,9 @@ export default {
   'contact.err.name': 'Please add your name.',
   'contact.err.email': 'Please enter an email address we can reply to, like name@example.com.',
   'contact.err.message': 'Please write your message.',
-  'contact.problem.tooMany': 'You have sent several messages in a short time. Please wait an hour and try again, or email us at',
-  'contact.problem.offline': 'We could not reach Discoursia. Check your connection and try again, or email us at',
-  'contact.problem.failed': 'Your message could not be sent just now. Please try again in a moment, or email us at',
+  'contact.problem.tooMany': 'You have sent several messages in a short time. Please wait an hour and try again, or use the email address on this page.',
+  'contact.problem.offline': 'We could not reach Discoursia. Check your connection and try again, or use the email address on this page.',
+  'contact.problem.failed': 'Your message could not be sent just now. Please try again in a moment, or use the email address on this page.',
 
   'contact.done.title': 'Thank you, {name}. Your message is on its way.',
   'contact.done.text': 'We have received it and will reply by email, usually within two working days.',

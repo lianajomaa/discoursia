@@ -302,6 +302,7 @@ function TodayGoal({ stats, target }) {
 
 function ContinueCard({ current, finishedAll, stats }) {
   const { t } = useT()
+  const { canUnlock } = useProgress()
   if (!current) {
     return (
       <Reveal className="pt-continue is-empty fl-today">
@@ -362,6 +363,13 @@ function ContinueCard({ current, finishedAll, stats }) {
             {t('portal.cont.outline')}
           </Link>
         </div>
+        {/* the free lesson is done and the plan cannot open the rest: the way to Packages (part 10) */}
+        {!canUnlock(course.slug).ok ? (
+          <p className="hp-plans">
+            {t('help.plans.text')}{' '}
+            <Link to="/packages">{t('journey.link.plans')}</Link>
+          </p>
+        ) : null}
       </div>
       <div className="pt-continue-ring">
         <ProgressRing value={progress.percent} size={132} stroke={9} label={t('portal.cont.ringLabel', { pct: progress.percent, course: course.title })}>

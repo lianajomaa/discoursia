@@ -3,17 +3,18 @@
  *
  * A sidebar with five items (Home, Courses, Students, Messages, Settings)
  * and a quiet "How to use this dashboard" link, and the page beside it.
- * Messages shows how many new messages are waiting. On phones the sidebar
+ * Messages shows, separately, how many students wait for a reply and how
+ * many website enquiries are new (part 10), each linking to its tab of the
+ * inbox. On phones the sidebar
  * folds into a "Menu" button above the page. Only admins reach this
  * (RequireAuth admin in App.jsx); the database checks admin rights again on
  * every read and write.
  */
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ArrowUpRight, ChevronDown, CircleHelp } from 'lucide-react'
-import { supabase } from '../../lib/supabase'
-import { MESSAGES_CHANGED } from '../../lib/admin'
+import { useInboxCounts } from '../../lib/inbox'
 import { AdminProvider } from '../../components/admin/AdminUI'
 import { useT } from '../../i18n/index.jsx'
 
@@ -40,40 +41,13 @@ function currentLabel(pathname) {
   return best
 }
 
-/** How many messages are still new (a count only, no rows). Null when unknown. */
-function useNewMessages(pathname) {
-  const [count, setCount] = useState(null)
-  const [tick, setTick] = useState(0)
-
-  useEffect(() => {
-    const again = () => setTick((n) => n + 1)
-    window.addEventListener(MESSAGES_CHANGED, again)
-    return () => window.removeEventListener(MESSAGES_CHANGED, again)
-  }, [])
-
-  useEffect(() => {
-    if (!supabase) return undefined
-    let active = true
-    supabase
-      .from('contact_messages')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'new')
-      .then(({ count: n, error }) => active && setCount(error ? null : n ?? 0))
-    return () => {
-      active = false
-    }
-  }, [pathname, tick])
-
-  return count
-}
-
 function AdminLayout() {
   const { pathname } = useLocation()
   const { t, num } = useT()
   // the phone menu closes when the page changes (remembered per page)
   const [openOn, setOpenOn] = useState(null)
   const open = openOn === pathname
-  const newMessages = useNewMessages(pathname)
+  const counts = useInboxCounts(pathname)
 
   const linkClass = ({ isActive }) => (isActive ? 'adm-link is-active' : 'adm-link')
 
@@ -103,16 +77,26 @@ function AdminLayout() {
             <nav className={open ? 'adm-nav is-open' : 'adm-nav'} aria-label={t('admin.nav.label')}>
               <div className="adm-group">
                 {LINKS.map((link) => (
-                  <NavLink key={link.to} to={link.to} end={link.end} className={linkClass}>
-                    <span className="adm-link-row">
-                      {t(link.labelKey)}
-                      {link.count && newMessages > 0 ? (
-                        <span className="adm-nav-count" aria-label={t('admin.nav.newCount', { count: newMessages, n: num(newMessages) })}>
-                          {num(newMessages)}
-                        </span>
-                      ) : null}
-                    </span>
-                  </NavLink>
+                  <div key={link.to}>
+                    <NavLink to={link.to} end={link.end} className={linkClass}>
+                      <span className="adm-link-row">{t(link.labelKey)}</span>
+                    </NavLink>
+                    {/* students and website enquiries, counted apart */}
+                    {link.count && (counts.students > 0 || counts.website > 0) ? (
+                      <div className="adm-nav-sub">
+                        {counts.students > 0 ? (
+                          <Link to="/admin/messages">
+                            {t('inbox.nav.students', { count: counts.students, n: num(counts.students) })}
+                          </Link>
+                        ) : null}
+                        {counts.website > 0 ? (
+                          <Link to="/admin/messages?tab=website">
+                            {t('inbox.nav.website', { count: counts.website, n: num(counts.website) })}
+                          </Link>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
                 ))}
               </div>
               <NavLink to={HELP.to} className={({ isActive }) => `adm-nav-help${isActive ? ' is-active' : ''}`}>

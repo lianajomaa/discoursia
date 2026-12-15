@@ -125,7 +125,10 @@ function LockedCourse({ course, what = 'lesson', onUnlocked }) {
         </Link>
       </div>
       <p className="locked-small">
-        {tr('learn.locked.payment', { contact: <Link to="/contact">{t('learn.locked.contact')}</Link> })}
+        {tr('learn.locked.payment', {
+          // a student asks the team from Help (part 10); a visitor uses Contact
+          contact: <Link to={user ? '/help?topic=plan#message' : '/contact'}>{t('learn.locked.contact')}</Link>,
+        })}
         {preview && !pathname.endsWith(`/lessons/${preview.id}`) ? (
           <>
             {' '}

@@ -119,8 +119,10 @@ const blank = (v) => !String(v ?? '').trim()
 
 /** Every part is optional: one that fails to load is left out. */
 async function loadAttention() {
-  const [messages, courses, modules, lessons, content, quizzes, questions, exercises, resources] = await Promise.all([
+  const [messages, waiting, courses, modules, lessons, content, quizzes, questions, exercises, resources] = await Promise.all([
     supabase.from('contact_messages').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+    // students waiting for a reply (part 10; unknown before update 011)
+    supabase.from('support_threads').select('id', { count: 'exact', head: true }).eq('status', 'sent'),
     supabase.from('courses').select('*').order('sort_order'),
     supabase.from('modules').select('*'),
     supabase.from('lessons').select('*'),
@@ -132,6 +134,7 @@ async function loadAttention() {
   ])
   const out = {
     newMessages: messages.error ? null : messages.count ?? 0,
+    studentsWaiting: waiting.error ? null : waiting.count ?? 0,
     empty: [],
     arabic: [],
     hidden: [],
@@ -246,16 +249,25 @@ function Attention() {
   // if even this fails, the rest of the page still works
   if (query.status === 'error' || !query.data) return null
 
-  const { newMessages, empty, arabic, hidden, noQuestions, noTask, noFile, finalEmpty } = query.data
+  const { newMessages, studentsWaiting, empty, arabic, hidden, noQuestions, noTask, noFile, finalEmpty } = query.data
   const items = []
   const lessonRows = (list, anchor) =>
     list.map((l) => ({ key: l.id, to: `/admin/courses/${l.course_id}/lessons/${l.id}#${anchor}`, title: l.title, sub: l.courseTitle }))
 
+  // students and website enquiries are counted apart, each to its own tab (part 10)
+  if (studentsWaiting > 0) {
+    items.push(
+      <li key="students-waiting">
+        <MessageSquare size={16} aria-hidden="true" />
+        <Link to="/admin/messages">{t('inbox.attn.students', { count: studentsWaiting, n: num(studentsWaiting) })}</Link>
+      </li>
+    )
+  }
   if (newMessages > 0) {
     items.push(
       <li key="messages">
         <Mail size={16} aria-hidden="true" />
-        <Link to="/admin/messages">{t('admin.home.attn.messages', { count: newMessages, n: num(newMessages) })}</Link>
+        <Link to="/admin/messages?tab=website">{t('inbox.attn.website', { count: newMessages, n: num(newMessages) })}</Link>
       </li>
     )
   }
@@ -602,7 +614,7 @@ function Overview({ data, range, onRefresh, refreshing }) {
           <ul className="an-activity">
             {data.activity.map((a) => {
               const kind = ACTIVITY[a.kind] || ACTIVITY.signup
-              const to = a.kind === 'message' ? '/admin/messages' : a.user_id ? `/admin/students/${a.user_id}` : null
+              const to = a.kind === 'message' ? '/admin/messages?tab=website' : a.user_id ? `/admin/students/${a.user_id}` : null
               const inner = (
                 <>
                   <span className={`an-act-icon is-${a.kind}`} aria-hidden="true">

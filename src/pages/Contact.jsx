@@ -10,8 +10,15 @@
  * insert, which the database still allowed then), so the form works either
  * way. If both fail, the visitor is offered the email address instead.
  *
- * `?topic=organisations` (or general / account) picks the topic in advance.
+ * `?topic=organisations` (or general) picks the topic in advance.
  * The email and LinkedIn link come from Site settings.
+ *
+ * Part 10: this page is for visitors: general questions, and universities
+ * and organisations. (The database still accepts the old 'account' topic,
+ * so older messages keep their label.) A signed-in student sees a clear
+ * line at the top sending them to Help, where the team replies inside
+ * their account; the form still works for them. The contact address is
+ * shown once, in the card beside the form (and in the footer).
  */
 
 import { useId, useState } from 'react'
@@ -27,7 +34,7 @@ import { useT } from '../i18n/index.jsx'
 
 const DEFAULT_EMAIL = 'discoursiaai@gmail.com'
 const DEFAULT_LINKEDIN = 'https://www.linkedin.com/in/jana-saab/'
-const TOPICS = ['general', 'organisations', 'account']
+const TOPICS = ['general', 'organisations']
 const LIMITS = { name: 120, email: 320, message: 5000 }
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
@@ -59,7 +66,7 @@ async function sendMessage(form) {
   return 'failed'
 }
 
-function ContactForm({ email }) {
+function ContactForm() {
   const { t } = useT()
   const { profile, user } = useAuth()
   const [params] = useSearchParams()
@@ -201,8 +208,7 @@ function ContactForm({ email }) {
 
       {problem ? (
         <p className="notice notice--error" role="alert">
-          {t(`contact.problem.${problem}`)}{' '}
-          <a className="cf-mail" href={`mailto:${email}`} dir="ltr">{email}</a>
+          {t(`contact.problem.${problem}`)}
         </p>
       ) : null}
 
@@ -220,6 +226,7 @@ function ContactForm({ email }) {
 function Contact() {
   const { settings } = useCatalog()
   const { t, tr } = useT()
+  const { user, isAdmin } = useAuth()
   const EMAIL = settings.contact_email || DEFAULT_EMAIL
   const LINKEDIN = settings.social_links?.linkedin || DEFAULT_LINKEDIN
   return (
@@ -232,6 +239,19 @@ function Contact() {
 
       <section className="band band--surface">
         <div className="wrap">
+          {/* a signed-in student: questions about their learning go to Help */}
+          {user && !isAdmin ? (
+            <div className="hp-student" role="note">
+              <div>
+                <h2>{t('help.contact.title')}</h2>
+                <p>{t('help.contact.text')}</p>
+              </div>
+              <Link className="btn btn--ghost" to="/help#message">
+                {t('help.contact.cta')}
+                <span className="arw" aria-hidden="true">&rarr;</span>
+              </Link>
+            </div>
+          ) : null}
           <SectionHead
             no="01"
             label={t('contact.s1.label')}
@@ -241,7 +261,7 @@ function Contact() {
 
           <div className="cf-grid">
             <Reveal className="fill">
-              <ContactForm email={EMAIL} />
+              <ContactForm />
             </Reveal>
 
             <div className="cf-side">

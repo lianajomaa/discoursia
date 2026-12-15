@@ -22,6 +22,7 @@ const PENDING = [
   '008-course-content.sql',
   '009-visitor-preview.sql',
   '010-journey.sql',
+  '011-student-help.sql',
 ]
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'updates')
@@ -47,6 +48,7 @@ const out = `-- ================================================================
 --   009 visitor preview: the free first lesson opens without an account,
 --       preview-only answer checks that save nothing, study goal and days
 --   010 journey: enrollments.last_step, so Continue reopens the exact step
+--   011 student help: messages between students and the team, replies inside the platform
 -- The last result is one row: every column should be true.
 -- =====================================================================
 
@@ -101,7 +103,20 @@ select
     and has_column_privilege('authenticated', 'public.enrollments', 'last_step', 'UPDATE')
     and not has_column_privilege('authenticated', 'public.enrollments', 'full_access', 'UPDATE')
     and not has_column_privilege('anon', 'public.enrollments', 'last_step', 'UPDATE')
-    as journey_ready;
+    as journey_ready,
+  (select count(*) from pg_tables where schemaname = 'public'
+    and tablename in ('support_threads', 'support_messages') and rowsecurity) = 2
+    and exists (select 1 from pg_proc where proname = 'send_support_message')
+    and exists (select 1 from pg_proc where proname = 'admin_reply_support')
+    and not has_table_privilege('anon', 'public.support_messages', 'SELECT')
+    and not has_table_privilege('authenticated', 'public.support_messages', 'INSERT')
+    and not has_table_privilege('authenticated', 'public.support_messages', 'UPDATE')
+    and not has_table_privilege('authenticated', 'public.support_threads', 'INSERT')
+    and not has_table_privilege('authenticated', 'public.support_threads', 'UPDATE')
+    and not has_function_privilege('anon', 'public.send_support_message(text, text, uuid, uuid)', 'execute')
+    and not exists (select 1 from information_schema.columns where table_schema = 'public'
+                    and table_name = 'support_messages' and column_name in ('admin_id', 'author_id'))
+    as student_help_ready;
 `
 writeFileSync(join(dir, 'run-all-pending.sql'), out)
 console.log('Wrote run-all-pending.sql')

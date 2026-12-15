@@ -1,0 +1,132 @@
+/* Part 10: student help messages, the dot on Help, the inbox for admins,
+   the line on Contact for signed-in students, "Email us" in the footer.
+   Class rules only; element rules belong in @layer base. */
+
+/* ---------- the dot on Help (header, phone menu, phone bar) ---------- */
+.hp-dot {
+  display: inline-block; inline-size: 8px; block-size: 8px; border-radius: 50%;
+  background: #E0675F; box-shadow: 0 0 0 2px var(--navy, #232942); flex: none;
+}
+.nav .hp-has-dot, .m-link .hp-has-dot { display: inline-flex; align-items: center; gap: 7px; }
+.phbar a { position: relative; }
+.phbar .hp-dot { position: absolute; inset-block-start: 6px; inset-inline-start: calc(50% + 7px); box-shadow: 0 0 0 2px #fff; }
+.hp-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- /help: the alert, the form, My messages ---------- */
+.hp-alert {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 18px;
+  padding: 14px 18px; background: var(--surface); border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent); font-size: 15px;
+}
+.hp-alert .hp-dot { box-shadow: none; }
+.fl-help-jump a.hp-jump-main { border-color: var(--accent); color: var(--accent); }
+.hp-visitor { margin-top: 10px !important; font-size: 14px !important; }
+.hp-visitor a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.hp-section { margin-top: clamp(36px, 5vw, 56px); scroll-margin-top: 90px; }
+.hp-section h2 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); color: var(--navy-deep); }
+.hp-lead { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 62ch; }
+.hp-card { margin-top: 18px; }
+
+.hp-attached {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 14px;
+  background: var(--tint, #F4F6FA); border: 1px solid var(--line);
+}
+.hp-attached-k { font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-weight: 600; flex-basis: 100%; }
+.hp-attached-v { display: flex; flex-direction: column; gap: 2px; font-weight: 600; color: var(--navy-deep); min-width: 0; flex: 1 1 200px; }
+.hp-attached-v small { font-weight: 400; color: var(--muted); font-size: 13px; }
+.hp-attached-v:hover { color: var(--accent); }
+.hp-detach {
+  display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 4px 0;
+  font: inherit; font-size: 13.5px; color: var(--muted); cursor: pointer;
+}
+.hp-detach:hover { color: var(--danger); }
+
+.hp-empty { margin-top: 14px; padding: 22px 20px; background: var(--surface); border: 1px dashed var(--line); color: var(--muted); font-size: 15px; line-height: 1.6; }
+.hp-empty .cf-link { margin-top: 8px; }
+.hp-threads { margin-top: 16px; display: grid; gap: 14px; list-style: none; padding: 0; }
+.hp-thread { background: var(--surface); border: 1px solid var(--line); padding: 18px 20px; min-width: 0; }
+@media (max-width: 520px) { .hp-thread { padding: 16px 14px; } }
+.hp-thread-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.hp-topic { font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.hp-status { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border: 1px solid var(--line); color: var(--muted); }
+.hp-status.is-answered { color: var(--ok, #2E7D5B); border-color: currentColor; }
+.hp-status.is-sent { color: var(--navy-deep); }
+.hp-thread-lesson { margin-top: 6px; font-size: 14px; }
+.hp-thread-lesson a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.hp-msgs { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 10px; }
+.hp-msg { padding: 12px 14px; background: var(--paper, #FAFAF7); border: 1px solid var(--line); }
+.hp-msg.is-team { background: var(--accent-soft); border-color: transparent; border-inline-start: 3px solid var(--accent); }
+.hp-msg-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; color: var(--muted); }
+.hp-msg-who strong { color: var(--navy-deep); font-size: 14px; }
+.hp-new { font-size: 11px; font-weight: 700; color: #fff; background: var(--accent); padding: 1px 7px; }
+.hp-msg-body { margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.6; unicode-bidi: plaintext; }
+.hp-waiting { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.hp-writeback { margin-top: 12px; }
+.hp-reply { margin-top: 12px; display: grid; gap: 8px; }
+.hp-reply-label { font-size: 12.5px; font-weight: 500; }
+.hp-reply textarea {
+  font: inherit; font-size: 15px; line-height: 1.6; padding: 10px 12px; border: 1px solid var(--line);
+  background: var(--surface); width: 100%; min-width: 0; resize: vertical; unicode-bidi: plaintext;
+}
+.hp-reply textarea:focus { outline: none; border-color: var(--accent); }
+.hp-reply-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+
+/* ---------- lesson side panel: Ask about this lesson ---------- */
+.hp-ask { margin-top: auto; padding: 16px 20px 20px; border-top: 1px solid var(--line); }
+.hp-ask h3 { font-size: 1rem; color: var(--navy-deep); }
+.hp-ask p { margin-top: 4px; font-size: 14px; color: var(--muted); line-height: 1.55; }
+.hp-ask .btn { margin-top: 12px; }
+
+/* ---------- /contact for a signed-in student ---------- */
+.hp-student {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+  margin-bottom: 26px; padding: 18px 22px; background: var(--accent-soft); border-inline-start: 3px solid var(--accent);
+}
+.hp-student h2 { font-size: 1.15rem; color: var(--navy-deep); }
+.hp-student p { margin-top: 4px; font-size: 15px; line-height: 1.6; color: var(--text); max-width: 60ch; }
+
+/* ---------- footer: Email us ---------- */
+.foot-email { display: inline-flex; flex-direction: column; gap: 2px; margin-top: 18px; font-size: 14px; color: rgba(255, 255, 255, 0.82); }
+.foot-email span { font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+.foot-email a { color: #fff; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.foot-email a:hover { opacity: 0.85; }
+
+/* ---------- the end of a lesson / My learning without a plan ---------- */
+.hp-plans { margin-top: 10px; font-size: 14px; color: var(--muted); line-height: 1.55; }
+.hp-plans a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+/* ---------- lesson meta line: no stray "·" when it wraps (part 9 fix) ---------- */
+p.lp-meta > .lf-mark::before, p.lp-meta > .lp-done::before { content: none; }
+.lp-meta > .lf-mark, .lp-meta > .lp-done { margin-inline-start: 16px; }
+@media (max-width: 880px) {
+  p.lp-meta { gap: 4px 14px; }
+  p.lp-meta > * + *::before { content: none; }
+  .lp-meta > .lf-mark, .lp-meta > .lp-done { margin-inline-start: 0; flex-basis: 100%; justify-content: flex-start; text-align: start; }
+}
+
+/* ---------- admin inbox ---------- */
+.adm-inbox-tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.adm-inbox-tabs button {
+  display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; border-bottom: 2px solid transparent;
+  padding: 10px 16px; margin-bottom: -1px; font: inherit; font-size: 15px; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.adm-inbox-tabs button.is-on { color: var(--navy-deep); border-bottom-color: var(--accent); }
+.adm-inbox-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.adm-inbox-tabs .adm-nav-count { position: static; }
+.adm-thread-meta { display: grid; gap: 6px; margin-bottom: 12px; font-size: 14px; }
+.adm-thread-meta dt { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.adm-thread-meta dd { margin: 0 0 6px; }
+@media (min-width: 720px) { .adm-thread-meta { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; } }
+.adm-convo { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 10px; }
+.adm-convo li { padding: 10px 12px; border: 1px solid var(--line); background: var(--surface); }
+.adm-convo li.is-team { background: var(--accent-soft); border-color: transparent; }
+.adm-convo .who { font-size: 12.5px; color: var(--muted); }
+.adm-convo .who strong { color: var(--navy-deep); }
+.adm-convo .adm-pre { margin-top: 4px; }
+.adm-reply-box { display: grid; gap: 8px; margin-bottom: 12px; }
+.adm-reply-box textarea { min-height: 110px; }
+.adm-nav-sub { display: flex; flex-direction: column; gap: 2px; padding-inline-start: 14px; margin: -2px 0 6px; }
+.adm-nav-sub a { font-size: 13px; color: var(--muted); padding: 2px 0; }
+.adm-nav-sub a:hover { color: var(--accent); }
+.adm-inbox-lead { margin: 0 0 14px; font-size: 14px; }

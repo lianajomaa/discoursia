@@ -175,7 +175,7 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   settings (setting "instructor"); the course page has a visitor order
   (CourseVisitor.jsx: included, certificate preview, questions and answers).
 - After sign-in (upgrade part 9): signed-in header = Home, Courses, My
-  learning, Help (/help = Help.jsx; part 10 adds messages) + account menu
+  learning, Help (/help = Help.jsx; messages: part 10) + account menu
   (Account, My plan = /account#plan, Certificates = /account#certificates);
   phones get a bottom bar (.phbar in AcademyLayout, sets --phone-bar-h; not
   on LearnLayout pages, which have their own back and Next). A lesson is a
@@ -185,7 +185,25 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   resumeTarget in lessonTools). Finishing a lesson goes through useLessonEnd
   (lesson / module / course screens in Celebration.jsx). Course page for
   students = CourseMap.jsx; NextCourse.jsx suggests the next course.
-- Styles for parts 5, 6, 8 and 9 live in src/styles/*.css, imported at the top
+- Messages (upgrade part 10): /contact is for visitors (topics general |
+  organisations; 'account' stays valid in the database for old messages); a
+  signed-in student sees a line sending them to Help. The contact address
+  (site setting contact_email) shows once on Contact and in the footer as
+  "Email us". Students write from /help (src/components/help/HelpMessages.jsx,
+  src/lib/help.js): topics account | plan | lesson | certificate | other,
+  ?lesson=<lesson uuid> attaches a lesson ("Ask about this lesson" in
+  LessonPanel), "My messages" shows Sent / Answered / Closed and replies
+  signed "The Discoursia team". Update 011: support_threads +
+  support_messages, read-only tables for students (own rows), written only
+  by send_support_message (5 an hour, 20 a day), mark_support_read,
+  admin_reply_support and admin_set_support_status; the replying admin is
+  kept only in admin_audit_log, never shown to students. The dot on Help
+  = unread team replies (useHelpUnread). Admin Messages has two tabs that
+  are never mixed: Students (?tab default) and Website enquiries
+  (?tab=website); counts apart in the sidebar and "Needs your attention"
+  (src/lib/inbox.js). "See plans" also on the lesson-complete screen and My
+  learning when the plan cannot open the course.
+- Styles for parts 5, 6, 8, 9 and 10 live in src/styles/*.css, imported at the top
   of src/index.css.
 - Pending updates: node scripts/build-pending.mjs writes
   supabase/updates/run-all-pending.sql (edit its PENDING list once run).
