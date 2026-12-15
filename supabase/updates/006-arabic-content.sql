@@ -90,6 +90,10 @@ update public.modules set title_ar = 'تحديد محور بحثك'
  where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-m1' and title_ar = '';
 update public.lessons set title_ar = 'اختيار موضوع بحثي وتضييق نطاقه'
  where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-l1' and title_ar = '';
+update public.quizzes set title_ar = 'اختبار قصير'
+ where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-q0' and title_ar = '';
+update public.exercises set title_ar = 'ضيّق موضوعك بنفسك'
+ where lesson_id = (select id from public.lessons where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-l1') and key = 'arw-e0' and title_ar = '';
 update public.lessons set title_ar = 'صياغة أسئلة البحث'
  where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-l2' and title_ar = '';
 update public.quizzes set title_ar = 'اختبار قصير'
@@ -162,6 +166,10 @@ update public.modules set title_ar = 'مدخل إلى هندسة الأوامر'
  where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-m1' and title_ar = '';
 update public.lessons set title_ar = 'ما هندسة الأوامر؟'
  where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-l1' and title_ar = '';
+update public.quizzes set title_ar = 'اختبار قصير'
+ where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-q0' and title_ar = '';
+update public.exercises set title_ar = 'أعد صياغة طلب غامض'
+ where lesson_id = (select id from public.lessons where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-l1') and key = 'pe-e0' and title_ar = '';
 update public.lessons set title_ar = 'لماذا يهمّ اختيار الكلمات؟'
  where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-l2' and title_ar = '';
 update public.quizzes set title_ar = 'اختبار قصير'

@@ -158,6 +158,9 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   Written-lesson format (LessonText.jsx): "## " heading, "- " bullet,
   "> " highlighted box, blank line = new paragraph. No video = no video box,
   the written lesson is the main content.
+  The free first lessons (arw-l1, pe-l1) have a knowledge check (arw-q0,
+  pe-q0) and an exercise (arw-e0, pe-e0); update 008 creates these rows
+  when the database was seeded without them.
 - Before sign-in (upgrade part 8): visitor header = Home, Courses (dropdown:
   For students / For professionals), Packages, About, Contact, Sign in,
   "Start free" (/start = WelcomeQuiz.jsx: role, goal, days -> course and

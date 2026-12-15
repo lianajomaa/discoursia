@@ -3,6 +3,112 @@
 // "correct" is the index of the right option and is shared by both languages.
 
 export const quizzes = {
+  /* ---------- arw-q0: lesson arw-l1, Developing and Narrowing a Research Topic ---------- */
+  'arw-q0': [
+    {
+      correct: 1,
+      en: {
+        prompt: "Which of these is the best-narrowed topic for a short semester project?",
+        options: [
+          "Social media and its effects on society",
+          "How parents in Kuwait describe the rules they set for their teenagers' social media use",
+          "The role of technology in education around the world",
+          "The full history of the internet from its beginnings to today",
+        ],
+        explanation:
+          "It names a place, a group and an angle, so it can be covered well in a short project. The others are broad areas that would leave you summarising a huge field.",
+      },
+      ar: {
+        prompt: "أيّ هذه الموضوعات هو الأفضل تضييقًا لمشروع قصير خلال فصل دراسي واحد؟",
+        options: [
+          "وسائل التواصل الاجتماعي وآثارها في المجتمع",
+          "كيف يصف الآباء في الكويت القواعد التي يضعونها لاستخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي",
+          "دور التكنولوجيا في التعليم حول العالم",
+          "التاريخ الكامل للإنترنت منذ بداياته حتى اليوم",
+        ],
+        explanation:
+          "يحدّد هذا الموضوع مكانًا وفئة وزاوية، فيمكن تغطيته جيدًا في مشروع قصير. أما الخيارات الأخرى فهي مجالات واسعة ستجعلك تلخّص حقلًا ضخمًا.",
+      },
+    },
+    {
+      correct: 3,
+      en: {
+        prompt: "The lesson suggests adding limits one at a time to narrow a broad area. Which four limits are they?",
+        options: [
+          "Length, font, citation style and deadline",
+          "Title, abstract, method and conclusion",
+          "Sources, quotes, statistics and figures",
+          "Place, group, time and angle",
+        ],
+        explanation:
+          "Asking where, who, when and which angle cuts the material you need to cover and points you towards a clearer question.",
+      },
+      ar: {
+        prompt: "يقترح الدرس إضافة حدود واحدًا تلو الآخر لتضييق مجال واسع. ما هذه الحدود الأربعة؟",
+        options: [
+          "الطول ونوع الخط وأسلوب التوثيق والموعد النهائي",
+          "العنوان والملخص والمنهج والخاتمة",
+          "المصادر والاقتباسات والإحصاءات والأرقام",
+          "المكان والفئة والزمن والزاوية",
+        ],
+        explanation:
+          "السؤال عن المكان والفئة والزمن والزاوية يقلّل المادة التي عليك تغطيتها ويقودك إلى سؤال أوضح.",
+      },
+    },
+    {
+      correct: 0,
+      en: {
+        prompt:
+          "A student cannot find any related sources for her topic, even through her university library. What is the best next step?",
+        options: [
+          "Widen one of her limits slightly and search again",
+          "Keep the topic and rely on her personal opinion",
+          "Narrow the topic further so there is less to read",
+          "Go back to a very broad area such as 'energy'",
+        ],
+        explanation:
+          "A topic so narrow that nothing related has been written is a problem too. Widening one limit a little usually brings related sources back without losing focus.",
+      },
+      ar: {
+        prompt:
+          "لم تجد طالبة أي مصادر مرتبطة بموضوعها، حتى عبر مكتبة جامعتها. ما أفضل خطوة تالية؟",
+        options: [
+          "أن توسّع أحد حدود موضوعها قليلًا ثم تبحث من جديد",
+          "أن تُبقي الموضوع كما هو وتعتمد على رأيها الشخصي",
+          "أن تضيّق الموضوع أكثر حتى تقلّ القراءة المطلوبة",
+          "أن تعود إلى مجال واسع جدًا مثل «الطاقة»",
+        ],
+        explanation:
+          "الموضوع الضيّق إلى حدّ ألا يُكتب عنه شيء مشكلة أيضًا. وتوسيع أحد الحدود قليلًا يعيد عادةً المصادر المرتبطة دون أن يفقد الموضوع تركيزه.",
+      },
+    },
+    {
+      correct: 2,
+      en: {
+        prompt: "Why is 'Climate change in the Gulf' a poor topic for a short assignment?",
+        options: [
+          "It is too narrow, so almost nothing has been written about it.",
+          "It has no connection to any subject taught at university.",
+          "It is so large that you would summarise a field instead of saying something of your own.",
+          "It can only be researched with expensive equipment.",
+        ],
+        explanation:
+          "The topic sounds important but is far too big for a short piece. Without clear limits you end up repeating what others have said rather than building your own point.",
+      },
+      ar: {
+        prompt: "لماذا يُعدّ «التغيّر المناخي في الخليج» موضوعًا غير مناسب لواجب قصير؟",
+        options: [
+          "لأنه ضيّق جدًا ولم يُكتب عنه شيء تقريبًا.",
+          "لأنه لا يرتبط بأي مادة تُدرَّس في الجامعة.",
+          "لأنه واسع إلى حد أنك ستلخّص حقلًا كاملًا بدل أن تقول شيئًا خاصًا بك.",
+          "لأنه لا يمكن بحثه إلا بأجهزة باهظة الثمن.",
+        ],
+        explanation:
+          "يبدو الموضوع مهمًا لكنه أكبر بكثير من واجب قصير. ومن دون حدود واضحة ستكرّر ما قاله غيرك بدل أن تبني فكرتك الخاصة.",
+      },
+    },
+  ],
+
   /* ---------- arw-q1: lesson arw-l2, Formulating Research Questions ---------- */
   'arw-q1': [
     {
@@ -321,6 +427,42 @@ export const quizzes = {
 }
 
 export const exercises = {
+  /* ---------- arw-e0: lesson arw-l1, Narrow Your Own Topic ---------- */
+  'arw-e0': {
+    en: {
+      scenario:
+        "You are a first-year student at a university in Kuwait. Your course asks for a 1,500-word research project on a social issue, due in eight weeks. You have chosen a broad area that interests you: social media and families.\n\nRight now it is an area, not a topic. You need to narrow it before you start reading.",
+      task:
+        "Narrow 'social media and families' into a workable topic (100 to 200 words). Add one limit at a time (a place, a group, a time and an angle) and write the topic after each step. Then test your final topic against the brief, the word count and deadline, the sources available, how you will get information, and your own interest. End with one or two sentences on why it fits the assignment.",
+      modelAnswer:
+        "Broad area: social media and families.\n\nAdd a place: social media and families in Kuwait.\n\nAdd a group: how parents in Kuwait manage their teenagers' social media use.\n\nAdd a time: how parents in Kuwait manage their teenagers' social media use during the summer holidays.\n\nAdd an angle: how parents in Kuwait describe the rules they set for their teenagers' social media use during the summer holidays.\n\nTesting the topic:\n- The brief: it is a social issue, as the assignment asks.\n- Size: one group, one setting and one season can be covered in 1,500 words and eight weeks.\n- Sources: library searches on parents, teenagers and social media should give related reading, even if few studies look at Kuwait.\n- Information: I could talk to a small number of parents I can reach, with their permission.\n- Interest: I see this in my own family every summer, so it will hold my attention.\n\nWhy it fits: the topic is small enough to cover properly in the time I have, but it still connects to the wider question of how families live with social media. If I cannot find related sources, I will widen the time limit to the whole year.",
+      keyPoints: [
+        "Starts from the broad area and adds one limit at a time.",
+        "Each step makes the topic clearly smaller: place, group, time, angle.",
+        "The final topic is specific but still linked to a wider issue.",
+        "Checks the topic against the brief, the word count and the deadline.",
+        "Thinks about sources and information, and knows which limit to widen if needed.",
+        "Gives a short, honest reason why the topic is manageable.",
+      ],
+    },
+    ar: {
+      scenario:
+        "أنت طالب في السنة الأولى بإحدى الجامعات في الكويت. مطلوب منك مشروع بحثي من 1,500 كلمة عن قضية اجتماعية، موعد تسليمه بعد ثمانية أسابيع. وقد اخترت مجالًا واسعًا يثير اهتمامك: وسائل التواصل الاجتماعي والأسرة.\n\nهذا الآن مجال وليس موضوعًا، وعليك تضييقه قبل أن تبدأ القراءة.",
+      task:
+        "ضيّق مجال «وسائل التواصل الاجتماعي والأسرة» إلى موضوع قابل للتنفيذ (من 100 إلى 200 كلمة). أضف حدًا واحدًا في كل مرة (المكان، ثم الفئة، ثم الزمن، ثم الزاوية)، واكتب الموضوع بعد كل خطوة. ثم اختبر موضوعك النهائي مقابل المطلوب في الواجب، وعدد الكلمات والموعد النهائي، والمصادر المتاحة، وطريقة حصولك على المعلومات، ومدى اهتمامك به. واختم بجملة أو جملتين توضّح فيهما لماذا يناسب الموضوع الواجب.",
+      modelAnswer:
+        "المجال الواسع: وسائل التواصل الاجتماعي والأسرة.\n\nإضافة المكان: وسائل التواصل الاجتماعي والأسرة في الكويت.\n\nإضافة الفئة: كيف يدير الآباء في الكويت استخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي.\n\nإضافة الزمن: كيف يدير الآباء في الكويت استخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي خلال العطلة الصيفية.\n\nإضافة الزاوية: كيف يصف الآباء في الكويت القواعد التي يضعونها لاستخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي خلال العطلة الصيفية.\n\nاختبار الموضوع:\n- المطلوب: إنه قضية اجتماعية كما يطلب الواجب.\n- الحجم: فئة واحدة وبيئة واحدة وموسم واحد، ويمكن تغطيتها في 1,500 كلمة وثمانية أسابيع.\n- المصادر: البحث في المكتبة عن الآباء والمراهقين ووسائل التواصل الاجتماعي سيعطي قراءات مرتبطة، حتى لو كانت الدراسات عن الكويت قليلة.\n- المعلومات: يمكنني التحدث مع عدد قليل من الآباء الذين أستطيع الوصول إليهم، بعد موافقتهم.\n- الاهتمام: أرى هذا في أسرتي كل صيف، لذا سيبقى الموضوع مثيرًا لاهتمامي.\n\nلماذا يناسب الواجب: الموضوع صغير بما يكفي لتغطيته جيدًا في الوقت المتاح، لكنه ما زال مرتبطًا بالسؤال الأوسع عن حياة الأسر مع وسائل التواصل الاجتماعي. وإن لم أجد مصادر مرتبطة، سأوسّع حدّ الزمن ليشمل السنة كلها.",
+      keyPoints: [
+        "يبدأ من المجال الواسع ويضيف حدًا واحدًا في كل مرة.",
+        "كل خطوة تصغّر الموضوع بوضوح: المكان، الفئة، الزمن، الزاوية.",
+        "الموضوع النهائي محدّد لكنه ما زال مرتبطًا بقضية أوسع.",
+        "يختبر الموضوع مقابل المطلوب في الواجب وعدد الكلمات والموعد النهائي.",
+        "يفكّر في المصادر والمعلومات، ويعرف أيّ حدّ يوسّعه عند الحاجة.",
+        "يقدّم سببًا قصيرًا وصادقًا يوضّح أن الموضوع قابل للتنفيذ.",
+      ],
+    },
+  },
+
   /* ---------- arw-e1: lesson arw-l4, Evaluate a Source ---------- */
   'arw-e1': {
     en: {

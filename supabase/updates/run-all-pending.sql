@@ -1045,6 +1045,10 @@ update public.modules set title_ar = 'تحديد محور بحثك'
  where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-m1' and title_ar = '';
 update public.lessons set title_ar = 'اختيار موضوع بحثي وتضييق نطاقه'
  where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-l1' and title_ar = '';
+update public.quizzes set title_ar = 'اختبار قصير'
+ where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-q0' and title_ar = '';
+update public.exercises set title_ar = 'ضيّق موضوعك بنفسك'
+ where lesson_id = (select id from public.lessons where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-l1') and key = 'arw-e0' and title_ar = '';
 update public.lessons set title_ar = 'صياغة أسئلة البحث'
  where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-l2' and title_ar = '';
 update public.quizzes set title_ar = 'اختبار قصير'
@@ -1117,6 +1121,10 @@ update public.modules set title_ar = 'مدخل إلى هندسة الأوامر'
  where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-m1' and title_ar = '';
 update public.lessons set title_ar = 'ما هندسة الأوامر؟'
  where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-l1' and title_ar = '';
+update public.quizzes set title_ar = 'اختبار قصير'
+ where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-q0' and title_ar = '';
+update public.exercises set title_ar = 'أعد صياغة طلب غامض'
+ where lesson_id = (select id from public.lessons where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-l1') and key = 'pe-e0' and title_ar = '';
 update public.lessons set title_ar = 'لماذا يهمّ اختيار الكلمات؟'
  where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-l2' and title_ar = '';
 update public.quizzes set title_ar = 'اختبار قصير'
@@ -1448,6 +1456,109 @@ update public.lesson_content set takeaways = '["A broad interest becomes a topic
 update public.lesson_content set takeaways_ar = '["يصبح الاهتمام العام موضوعًا حين تضيف إليه حدودًا واضحة","ضيّق بحسب المكان والفئة والزمن والزاوية، خطوة بعد خطوة","الموضوع الواسع جدًا والضيّق جدًا كلاهما مشكلة","اختبر موضوعك في ضوء تعليمات الواجب والوقت المتاح والمصادر المتوافرة"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') and takeaways_ar = '[]'::jsonb;
 
+-- arw-q0 Knowledge Check: created if missing
+insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
+select (select id from public.courses where slug = 'academic-research-writing'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1'), 'knowledge_check', 'arw-q0', 'Knowledge Check', 'اختبار قصير', '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') is not null
+on conflict do nothing;
+
+update public.quizzes set title_ar = 'اختبار قصير'
+ where key = 'arw-q0' and course_id = (select id from public.courses where slug = 'academic-research-writing') and title_ar = '';
+
+-- arw-q0: 4 questions, only while it has none
+with target as (
+  select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
+   where c.slug = 'academic-research-writing' and qz.key = 'arw-q0'
+     and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
+), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
+  values
+    (1, 'Which of these is the best-narrowed topic for a short semester project?', '["Social media and its effects on society","How parents in Kuwait describe the rules they set for their teenagers'' social media use","The role of technology in education around the world","The full history of the internet from its beginnings to today"]'::jsonb, 'أيّ هذه الموضوعات هو الأفضل تضييقًا لمشروع قصير خلال فصل دراسي واحد؟', '["وسائل التواصل الاجتماعي وآثارها في المجتمع","كيف يصف الآباء في الكويت القواعد التي يضعونها لاستخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي","دور التكنولوجيا في التعليم حول العالم","التاريخ الكامل للإنترنت منذ بداياته حتى اليوم"]'::jsonb, 1, 'It names a place, a group and an angle, so it can be covered well in a short project. The others are broad areas that would leave you summarising a huge field.', 'يحدّد هذا الموضوع مكانًا وفئة وزاوية، فيمكن تغطيته جيدًا في مشروع قصير. أما الخيارات الأخرى فهي مجالات واسعة ستجعلك تلخّص حقلًا ضخمًا.'),
+    (2, 'The lesson suggests adding limits one at a time to narrow a broad area. Which four limits are they?', '["Length, font, citation style and deadline","Title, abstract, method and conclusion","Sources, quotes, statistics and figures","Place, group, time and angle"]'::jsonb, 'يقترح الدرس إضافة حدود واحدًا تلو الآخر لتضييق مجال واسع. ما هذه الحدود الأربعة؟', '["الطول ونوع الخط وأسلوب التوثيق والموعد النهائي","العنوان والملخص والمنهج والخاتمة","المصادر والاقتباسات والإحصاءات والأرقام","المكان والفئة والزمن والزاوية"]'::jsonb, 3, 'Asking where, who, when and which angle cuts the material you need to cover and points you towards a clearer question.', 'السؤال عن المكان والفئة والزمن والزاوية يقلّل المادة التي عليك تغطيتها ويقودك إلى سؤال أوضح.'),
+    (3, 'A student cannot find any related sources for her topic, even through her university library. What is the best next step?', '["Widen one of her limits slightly and search again","Keep the topic and rely on her personal opinion","Narrow the topic further so there is less to read","Go back to a very broad area such as ''energy''"]'::jsonb, 'لم تجد طالبة أي مصادر مرتبطة بموضوعها، حتى عبر مكتبة جامعتها. ما أفضل خطوة تالية؟', '["أن توسّع أحد حدود موضوعها قليلًا ثم تبحث من جديد","أن تُبقي الموضوع كما هو وتعتمد على رأيها الشخصي","أن تضيّق الموضوع أكثر حتى تقلّ القراءة المطلوبة","أن تعود إلى مجال واسع جدًا مثل «الطاقة»"]'::jsonb, 0, 'A topic so narrow that nothing related has been written is a problem too. Widening one limit a little usually brings related sources back without losing focus.', 'الموضوع الضيّق إلى حدّ ألا يُكتب عنه شيء مشكلة أيضًا. وتوسيع أحد الحدود قليلًا يعيد عادةً المصادر المرتبطة دون أن يفقد الموضوع تركيزه.'),
+    (4, 'Why is ''Climate change in the Gulf'' a poor topic for a short assignment?', '["It is too narrow, so almost nothing has been written about it.","It has no connection to any subject taught at university.","It is so large that you would summarise a field instead of saying something of your own.","It can only be researched with expensive equipment."]'::jsonb, 'لماذا يُعدّ «التغيّر المناخي في الخليج» موضوعًا غير مناسب لواجب قصير؟', '["لأنه ضيّق جدًا ولم يُكتب عنه شيء تقريبًا.","لأنه لا يرتبط بأي مادة تُدرَّس في الجامعة.","لأنه واسع إلى حد أنك ستلخّص حقلًا كاملًا بدل أن تقول شيئًا خاصًا بك.","لأنه لا يمكن بحثه إلا بأجهزة باهظة الثمن."]'::jsonb, 2, 'The topic sounds important but is far too big for a short piece. Without clear limits you end up repeating what others have said rather than building your own point.', 'يبدو الموضوع مهمًا لكنه أكبر بكثير من واجب قصير. ومن دون حدود واضحة ستكرّر ما قاله غيرك بدل أن تبني فكرتك الخاصة.')
+), added as (
+  insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
+  select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s
+  returning id, position
+)
+insert into public.quiz_answer_keys (question_id, correct_index, explanation, explanation_ar)
+select a.id, s.correct, s.explanation, s.explanation_ar from added a join src s on s.pos = a.position;
+
+-- arw-e0 Narrow Your Own Topic: created if missing
+insert into public.exercises (lesson_id, key, title, title_ar)
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1'), 'arw-e0', 'Narrow Your Own Topic', 'ضيّق موضوعك بنفسك'
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l1') is not null
+on conflict do nothing;
+
+update public.exercises set title_ar = 'ضيّق موضوعك بنفسك'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and title_ar = '';
+
+update public.exercises set scenario = 'You are a first-year student at a university in Kuwait. Your course asks for a 1,500-word research project on a social issue, due in eight weeks. You have chosen a broad area that interests you: social media and families.
+
+Right now it is an area, not a topic. You need to narrow it before you start reading.'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and scenario = '';
+
+update public.exercises set scenario_ar = 'أنت طالب في السنة الأولى بإحدى الجامعات في الكويت. مطلوب منك مشروع بحثي من 1,500 كلمة عن قضية اجتماعية، موعد تسليمه بعد ثمانية أسابيع. وقد اخترت مجالًا واسعًا يثير اهتمامك: وسائل التواصل الاجتماعي والأسرة.
+
+هذا الآن مجال وليس موضوعًا، وعليك تضييقه قبل أن تبدأ القراءة.'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and scenario_ar = '';
+
+update public.exercises set task = 'Narrow ''social media and families'' into a workable topic (100 to 200 words). Add one limit at a time (a place, a group, a time and an angle) and write the topic after each step. Then test your final topic against the brief, the word count and deadline, the sources available, how you will get information, and your own interest. End with one or two sentences on why it fits the assignment.'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and task = '';
+
+update public.exercises set task_ar = 'ضيّق مجال «وسائل التواصل الاجتماعي والأسرة» إلى موضوع قابل للتنفيذ (من 100 إلى 200 كلمة). أضف حدًا واحدًا في كل مرة (المكان، ثم الفئة، ثم الزمن، ثم الزاوية)، واكتب الموضوع بعد كل خطوة. ثم اختبر موضوعك النهائي مقابل المطلوب في الواجب، وعدد الكلمات والموعد النهائي، والمصادر المتاحة، وطريقة حصولك على المعلومات، ومدى اهتمامك به. واختم بجملة أو جملتين توضّح فيهما لماذا يناسب الموضوع الواجب.'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and task_ar = '';
+
+insert into public.exercise_solutions (exercise_id)
+select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') is not null
+on conflict (exercise_id) do nothing;
+
+update public.exercise_solutions set model_answer = 'Broad area: social media and families.
+
+Add a place: social media and families in Kuwait.
+
+Add a group: how parents in Kuwait manage their teenagers'' social media use.
+
+Add a time: how parents in Kuwait manage their teenagers'' social media use during the summer holidays.
+
+Add an angle: how parents in Kuwait describe the rules they set for their teenagers'' social media use during the summer holidays.
+
+Testing the topic:
+- The brief: it is a social issue, as the assignment asks.
+- Size: one group, one setting and one season can be covered in 1,500 words and eight weeks.
+- Sources: library searches on parents, teenagers and social media should give related reading, even if few studies look at Kuwait.
+- Information: I could talk to a small number of parents I can reach, with their permission.
+- Interest: I see this in my own family every summer, so it will hold my attention.
+
+Why it fits: the topic is small enough to cover properly in the time I have, but it still connects to the wider question of how families live with social media. If I cannot find related sources, I will widen the time limit to the whole year.'
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and model_answer = '';
+
+update public.exercise_solutions set model_answer_ar = 'المجال الواسع: وسائل التواصل الاجتماعي والأسرة.
+
+إضافة المكان: وسائل التواصل الاجتماعي والأسرة في الكويت.
+
+إضافة الفئة: كيف يدير الآباء في الكويت استخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي.
+
+إضافة الزمن: كيف يدير الآباء في الكويت استخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي خلال العطلة الصيفية.
+
+إضافة الزاوية: كيف يصف الآباء في الكويت القواعد التي يضعونها لاستخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي خلال العطلة الصيفية.
+
+اختبار الموضوع:
+- المطلوب: إنه قضية اجتماعية كما يطلب الواجب.
+- الحجم: فئة واحدة وبيئة واحدة وموسم واحد، ويمكن تغطيتها في 1,500 كلمة وثمانية أسابيع.
+- المصادر: البحث في المكتبة عن الآباء والمراهقين ووسائل التواصل الاجتماعي سيعطي قراءات مرتبطة، حتى لو كانت الدراسات عن الكويت قليلة.
+- المعلومات: يمكنني التحدث مع عدد قليل من الآباء الذين أستطيع الوصول إليهم، بعد موافقتهم.
+- الاهتمام: أرى هذا في أسرتي كل صيف، لذا سيبقى الموضوع مثيرًا لاهتمامي.
+
+لماذا يناسب الواجب: الموضوع صغير بما يكفي لتغطيته جيدًا في الوقت المتاح، لكنه ما زال مرتبطًا بالسؤال الأوسع عن حياة الأسر مع وسائل التواصل الاجتماعي. وإن لم أجد مصادر مرتبطة، سأوسّع حدّ الزمن ليشمل السنة كلها.'
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and model_answer_ar = '';
+
+update public.exercise_solutions set key_considerations = '["Starts from the broad area and adds one limit at a time.","Each step makes the topic clearly smaller: place, group, time, angle.","The final topic is specific but still linked to a wider issue.","Checks the topic against the brief, the word count and the deadline.","Thinks about sources and information, and knows which limit to widen if needed.","Gives a short, honest reason why the topic is manageable."]'::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and key_considerations = '[]'::jsonb;
+
+update public.exercise_solutions set key_considerations_ar = '["يبدأ من المجال الواسع ويضيف حدًا واحدًا في كل مرة.","كل خطوة تصغّر الموضوع بوضوح: المكان، الفئة، الزمن، الزاوية.","الموضوع النهائي محدّد لكنه ما زال مرتبطًا بقضية أوسع.","يختبر الموضوع مقابل المطلوب في الواجب وعدد الكلمات والموعد النهائي.","يفكّر في المصادر والمعلومات، ويعرف أيّ حدّ يوسّعه عند الحاجة.","يقدّم سببًا قصيرًا وصادقًا يوضّح أن الموضوع قابل للتنفيذ."]'::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e0') and key_considerations_ar = '[]'::jsonb;
+
 -- arw-l2 Formulating Research Questions
 insert into public.lesson_content (lesson_id)
 select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') is not null
@@ -1566,6 +1677,15 @@ update public.lesson_content set takeaways = '["A research question states exact
 
 update public.lesson_content set takeaways_ar = '["سؤال البحث يحدّد بالضبط ما تريد أن تكتشفه","أسئلة البحث الجيدة مفتوحة، لا يُجاب عنها بنعم أو لا","تجنّب الأسئلة الواسعة جدًا على الإجابة أو الضيّقة جدًا على النقاش","تأكّد أن سؤالك مركّز وقابل للبحث والتنفيذ والنقاش، وذو صلة، وأخلاقي"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') and takeaways_ar = '[]'::jsonb;
+
+-- arw-q1 Knowledge Check: created if missing
+insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
+select (select id from public.courses where slug = 'academic-research-writing'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2'), 'knowledge_check', 'arw-q1', 'Knowledge Check', 'اختبار قصير', '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l2') is not null
+on conflict do nothing;
+
+update public.quizzes set title_ar = 'اختبار قصير'
+ where key = 'arw-q1' and course_id = (select id from public.courses where slug = 'academic-research-writing') and title_ar = '';
 
 -- arw-q1: 4 questions, only while it has none
 with target as (
@@ -1808,7 +1928,14 @@ update public.lesson_content set takeaways = '["Start your search in your univer
 update public.lesson_content set takeaways_ar = '["ابدأ بحثك في مكتبة جامعتك، لا في محرك بحث عام","اربط المفاهيم الرئيسية بـ AND، والمرادفات بـ OR، واستخدم علامات التنصيص للعبارات","التحكيم العلمي مصفاة مهمة للجودة، لكنه ليس ضمانًا","افحص كل مصدر من حيث الحداثة والصلة والمرجعية والدقة والغرض"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') and takeaways_ar = '[]'::jsonb;
 
--- arw-e1 Evaluate a Source
+-- arw-e1 Evaluate a Source: created if missing
+insert into public.exercises (lesson_id, key, title, title_ar)
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4'), 'arw-e1', 'Evaluate a Source', 'قيّم مصدرًا'
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l4') is not null
+on conflict do nothing;
+
+update public.exercises set title_ar = 'قيّم مصدرًا'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e1') and title_ar = '';
 
 update public.exercises set scenario = 'You are a second-year student at a university in Kuwait, writing an essay on how remote work is changing office life in the Gulf. While searching online, you find a report that looks useful. The source below is invented for practice.
 
@@ -1998,6 +2125,15 @@ update public.lesson_content set takeaways = '["Read the abstract, introduction 
 
 update public.lesson_content set takeaways_ar = '["اقرأ الملخّص والمقدمة والخاتمة أولًا، ثم قرّر كم تقرأ بعد ذلك","افصل بوضوح في ملاحظاتك بين الاقتباسات وإعادة الصياغة وأفكارك","مصفوفة التأليف تنظّم المصادر بحسب المحاور وتكشف الفجوات","برنامج إدارة المراجع مفيد، لكن راجع ما ينتجه دائمًا"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') and takeaways_ar = '[]'::jsonb;
+
+-- arw-q2 Knowledge Check: created if missing
+insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
+select (select id from public.courses where slug = 'academic-research-writing'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5'), 'knowledge_check', 'arw-q2', 'Knowledge Check', 'اختبار قصير', '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l5') is not null
+on conflict do nothing;
+
+update public.quizzes set title_ar = 'اختبار قصير'
+ where key = 'arw-q2' and course_id = (select id from public.courses where slug = 'academic-research-writing') and title_ar = '';
 
 -- arw-q2: 4 questions, only while it has none
 with target as (
@@ -2369,7 +2505,14 @@ update public.lesson_content set takeaways = '["Introductions move from general 
 update public.lesson_content set takeaways_ar = '["تنتقل المقدمة من العام إلى الخاص وتنتهي بالأطروحة","لكل فقرة عرض جملة مفتاحية ودليل وتحليل وربط","الخاتمة تعيد العرض وتربط وتتأمل، دون أدلة جديدة","العبارات الإرشادية تُري القارئ موقعه في حجّتك"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') and takeaways_ar = '[]'::jsonb;
 
--- arw-e2 Structure an Argument
+-- arw-e2 Structure an Argument: created if missing
+insert into public.exercises (lesson_id, key, title, title_ar)
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8'), 'arw-e2', 'Structure an Argument', 'ابنِ هيكل حجّة'
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l8') is not null
+on conflict do nothing;
+
+update public.exercises set title_ar = 'ابنِ هيكل حجّة'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and e.key = 'arw-e2') and title_ar = '';
 
 update public.exercises set scenario = 'Noura is a first-year student at a university in Kuwait. She must write a 1,000-word argumentative essay on the question: ''Should universities in Kuwait offer more courses online?'' She has done her research, but her first draft jumps between ideas and her tutor says it is hard to follow. The sources in her notes are invented for practice.
 
@@ -2614,6 +2757,15 @@ update public.lesson_content set takeaways = '["Plagiarism includes copying, pat
 update public.lesson_content set takeaways_ar = '["يشمل الانتحال العلمي النسخ والترقيع ونسبة أفكار الغير إلى نفسك والانتحال الذاتي","وثّق كل اقتباس وإعادة صياغة وتلخيص وكل معلومة محددة من غيرك","راجع سياسة جامعتك بشأن الذكاء الاصطناعي، وتحقّق من كل ما تنتجه أدواته","الأسلوب الأكاديمي الواضح دقيق ومتّسق ومتناسب مع أدلتك"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') and takeaways_ar = '[]'::jsonb;
 
+-- arw-q3 Knowledge Check: created if missing
+insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
+select (select id from public.courses where slug = 'academic-research-writing'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9'), 'knowledge_check', 'arw-q3', 'Knowledge Check', 'اختبار قصير', '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'academic-research-writing' and l.key = 'arw-l9') is not null
+on conflict do nothing;
+
+update public.quizzes set title_ar = 'اختبار قصير'
+ where key = 'arw-q3' and course_id = (select id from public.courses where slug = 'academic-research-writing') and title_ar = '';
+
 -- arw-q3: 4 questions, only while it has none
 with target as (
   select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
@@ -2787,6 +2939,101 @@ update public.lesson_content set takeaways = '["A prompt is everything the AI to
 update public.lesson_content set takeaways_ar = '["الأمر هو كل ما تعرفه أداة الذكاء الاصطناعي عن طلبك","المدخلات المحدّدة تُنتج نتائج أنفع وأنسب","أدوات الذكاء الاصطناعي قد تخطئ، ولا تعرف إلا السياق الذي تعطيها إياه","التزم بسياسة مؤسستك في استخدام الذكاء الاصطناعي، وراجع كل نتيجة قبل استخدامها"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') and takeaways_ar = '[]'::jsonb;
 
+-- pe-q0 Knowledge Check: created if missing
+insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
+select (select id from public.courses where slug = 'prompt-engineering'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1'), 'knowledge_check', 'pe-q0', 'Knowledge Check', 'اختبار قصير', '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') is not null
+on conflict do nothing;
+
+update public.quizzes set title_ar = 'اختبار قصير'
+ where key = 'pe-q0' and course_id = (select id from public.courses where slug = 'prompt-engineering') and title_ar = '';
+
+-- pe-q0: 4 questions, only while it has none
+with target as (
+  select qz.id from public.quizzes qz join public.courses c on c.id = qz.course_id
+   where c.slug = 'prompt-engineering' and qz.key = 'pe-q0'
+     and not exists (select 1 from public.quiz_questions x where x.quiz_id = qz.id)
+), src (pos, prompt, options, prompt_ar, options_ar, correct, explanation, explanation_ar) as (
+  values
+    (1, 'What is a prompt?', '["A setting that controls how quickly an AI tool replies","A piece of code that programs how an AI tool works","The instruction you give an AI tool, which is all it knows about your request","A saved answer that an AI tool repeats every time you ask"]'::jsonb, 'ما الأمر؟', '["إعداد يتحكّم في سرعة ردّ أداة الذكاء الاصطناعي","شيفرة برمجية تحدّد طريقة عمل أداة الذكاء الاصطناعي","التعليمات التي تعطيها لأداة الذكاء الاصطناعي، وهي كل ما تعرفه عن طلبك","إجابة محفوظة تكرّرها أداة الذكاء الاصطناعي كلما سألتها"]'::jsonb, 2, 'A prompt is whatever you type to the tool, from one line to several paragraphs. The tool treats it as everything it knows about your request.', 'الأمر هو كل ما تكتبه للأداة، من سطر واحد إلى عدة فقرات. والأداة تعدّه كل ما تعرفه عن طلبك.'),
+    (2, 'Two colleagues use the same AI tool. One gets generic answers and the other gets answers that fit the task. What is the most likely reason?', '["The second colleague gives clearer and more specific instructions.","The second colleague uses the tool at a quieter time of day.","The first colleague has an older version of the same tool.","The first colleague asks the tool too many questions each day."]'::jsonb, 'يستخدم زميلان أداة الذكاء الاصطناعي نفسها. يحصل أحدهما على إجابات عامة، ويحصل الآخر على إجابات تناسب المهمة. ما السبب الأرجح؟', '["أن الزميل الثاني يعطي تعليمات أوضح وأكثر تحديدًا.","أن الزميل الثاني يستخدم الأداة في وقت أهدأ من اليوم.","أن لدى الزميل الأول نسخة أقدم من الأداة نفسها.","أن الزميل الأول يسأل الأداة أسئلة كثيرة جدًا كل يوم."]'::jsonb, 0, 'A short, general prompt tends to get a general answer. A specific prompt gives the tool more to work with, so the difference is usually the instruction, not the tool.', 'الأمر القصير العام يأتي غالبًا بإجابة عامة. أما الأمر المحدّد فيمنح الأداة ما تعمل عليه، لذا يكون الفرق عادةً في التعليمات لا في الأداة.'),
+    (3, 'Which statement about AI tools is true?', '["They check every fact against reliable sources before they answer.","They can read your inbox and project files once you sign in.","They take responsibility for any text you send using their output.","They can state wrong facts or figures with complete confidence."]'::jsonb, 'أيّ العبارات التالية صحيحة عن أدوات الذكاء الاصطناعي؟', '["تتحقّق من كل معلومة في مصادر موثوقة قبل أن تجيب.","تستطيع قراءة بريدك وملفات مشروعك بمجرد تسجيل الدخول.","تتحمّل مسؤولية أي نص ترسله اعتمادًا على ما أنتجته.","قد تذكر معلومات أو أرقامًا خاطئة بثقة تامة."]'::jsonb, 3, 'AI tools sometimes produce incorrect facts, dates or figures in a confident tone. They only know the context you give them, and you stay accountable for what you use.', 'تُنتج أدوات الذكاء الاصطناعي أحيانًا معلومات أو تواريخ أو أرقامًا خاطئة بنبرة واثقة. وهي لا تعرف إلا السياق الذي تقدّمه لها، وتبقى أنت المسؤول عمّا تستخدمه.'),
+    (4, 'You want an AI chat assistant to summarise a report that contains client names. What should you do first?', '["Translate the report into English so the tool understands it better.","Check your organisation''s AI policy and keep client data out of unapproved tools.","Shorten the report so the tool can answer more quickly.","Add a line asking the tool to keep the information private."]'::jsonb, 'تريد من مساعد محادثة بالذكاء الاصطناعي أن يلخّص تقريرًا فيه أسماء عملاء. ماذا تفعل أولًا؟', '["تترجم التقرير إلى الإنجليزية لتفهمه الأداة بشكل أفضل.","تراجع سياسة جهة عملك للذكاء الاصطناعي وتُبعد بيانات العملاء عن الأدوات غير المعتمدة.","تختصر التقرير لتجيب الأداة بسرعة أكبر.","تضيف سطرًا تطلب فيه من الأداة الحفاظ على سرية المعلومات."]'::jsonb, 1, 'Confidential, personal or client data should not go into tools your organisation has not approved. Asking the tool to keep a secret does not protect the data.', 'لا ينبغي إدخال البيانات السرية أو الشخصية أو بيانات العملاء في أدوات لم تعتمدها جهة عملك. وطلب السرية من الأداة لا يحمي البيانات.')
+), added as (
+  insert into public.quiz_questions (quiz_id, position, prompt, options, prompt_ar, options_ar)
+  select t.id, s.pos, s.prompt, s.options, s.prompt_ar, s.options_ar from target t cross join src s
+  returning id, position
+)
+insert into public.quiz_answer_keys (question_id, correct_index, explanation, explanation_ar)
+select a.id, s.correct, s.explanation, s.explanation_ar from added a join src s on s.pos = a.position;
+
+-- pe-e0 Rewrite a Vague Request: created if missing
+insert into public.exercises (lesson_id, key, title, title_ar)
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1'), 'pe-e0', 'Rewrite a Vague Request', 'أعد صياغة طلب غامض'
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l1') is not null
+on conflict do nothing;
+
+update public.exercises set title_ar = 'أعد صياغة طلب غامض'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and title_ar = '';
+
+update public.exercises set scenario = 'You are an HR coordinator at a family-owned trading company in Kuwait. Office hours change during Ramadan, and you need to tell all staff by email. Your first prompt to an AI chat assistant was:
+
+''Write an email about Ramadan hours.''
+
+The facts you are allowed to share (invented for practice):
+
+- Office hours during Ramadan: 9:00 to 14:00, Sunday to Thursday.
+- The customer service desk stays open until 15:00, with staff taking turns.
+- Staff agree their turn with their line manager by the end of this week.
+- Normal hours return after Eid.'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and scenario = '';
+
+update public.exercises set scenario_ar = 'تعمل منسّقًا للموارد البشرية في شركة تجارية عائلية في الكويت. تتغيّر ساعات الدوام في رمضان، وعليك إبلاغ جميع الموظفين بالبريد الإلكتروني. كان أمرك الأول لمساعد المحادثة بالذكاء الاصطناعي:
+
+«اكتب رسالة عن دوام رمضان.»
+
+المعلومات المسموح لك بمشاركتها (مُختلَقة لأغراض التدريب):
+
+- ساعات الدوام في رمضان: من 9:00 إلى 14:00، من الأحد إلى الخميس.
+- يبقى مكتب خدمة العملاء مفتوحًا حتى 15:00، ويتناوب عليه الموظفون.
+- يتفق كل موظف على دوره مع مديره المباشر قبل نهاية هذا الأسبوع.
+- يعود الدوام المعتاد بعد العيد.'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and scenario_ar = '';
+
+update public.exercises set task = 'Rewrite the prompt so the tool can produce an email you could actually use. Include who you are, who the email is for, the facts, the tone, the length and the format. Then write two or three sentences on what you would check in the tool''s answer before sending it.'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and task = '';
+
+update public.exercises set task_ar = 'أعد كتابة الأمر بحيث تكتب الأداة رسالة يمكنك استخدامها فعلًا. اذكر من أنت، ولمن الرسالة، والمعلومات، والنبرة، والطول، والشكل. ثم اكتب جملتين أو ثلاثًا عمّا ستراجعه في إجابة الأداة قبل الإرسال.'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and task_ar = '';
+
+insert into public.exercise_solutions (exercise_id)
+select (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') where (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') is not null
+on conflict (exercise_id) do nothing;
+
+update public.exercise_solutions set model_answer = 'Improved prompt:
+
+I am an HR coordinator at a family-owned trading company in Kuwait. Write a short email to all staff announcing our office hours during Ramadan. The facts: office hours will be 9:00 to 14:00, Sunday to Thursday. The customer service desk will stay open until 15:00, with staff taking turns. Staff should agree their turn with their line manager by the end of this week. Normal hours return after Eid. Start with a brief, warm Ramadan greeting and keep a professional tone. Keep it under 120 words, put the hours in a short list, and end by saying that questions can go to the HR team.
+
+Before sending:
+
+I would check that every time and deadline matches the facts exactly, and that the tool has not added details I did not give, such as dates or exceptions. I would also make sure the greeting and tone suit our staff, then edit the text so it reads as my own.'
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and model_answer = '';
+
+update public.exercise_solutions set model_answer_ar = 'الأمر المحسَّن:
+
+أنا منسّق موارد بشرية في شركة تجارية عائلية في الكويت. اكتب رسالة بريد إلكتروني قصيرة لجميع الموظفين تعلن ساعات الدوام في رمضان. المعلومات: ساعات الدوام من 9:00 إلى 14:00، من الأحد إلى الخميس. يبقى مكتب خدمة العملاء مفتوحًا حتى 15:00، ويتناوب عليه الموظفون. على كل موظف أن يتفق على دوره مع مديره المباشر قبل نهاية هذا الأسبوع. يعود الدوام المعتاد بعد العيد. ابدأ بتهنئة رمضانية قصيرة ودافئة، وحافظ على نبرة مهنية. اجعل الرسالة أقل من 120 كلمة، وضع الساعات في قائمة قصيرة، واختم بأن الأسئلة تُوجَّه إلى فريق الموارد البشرية.
+
+قبل الإرسال:
+
+سأتأكّد من أن كل وقت وموعد يطابق المعلومات تمامًا، وأن الأداة لم تُضف تفاصيل لم أذكرها مثل تواريخ أو استثناءات. وسأتأكّد كذلك من أن التهنئة والنبرة تناسبان موظفينا، ثم أعدّل النص ليعبّر عني.'
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and model_answer_ar = '';
+
+update public.exercise_solutions set key_considerations = '["Says who is writing and for which organisation.","Names the audience: all staff.","Gives every fact in the prompt instead of leaving the tool to guess.","Sets the tone, the length and the format.","Shares only information the company allows, with no personal data.","Plans to check the facts and remove invented details before sending."]'::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and key_considerations = '[]'::jsonb;
+
+update public.exercise_solutions set key_considerations_ar = '["يذكر من يكتب ولأي جهة.","يحدّد الجمهور: جميع الموظفين.","يقدّم كل المعلومات في الأمر بدل أن يترك الأداة تخمّن.","يحدّد النبرة والطول والشكل.","يشارك فقط ما تسمح به الشركة، دون بيانات شخصية.","يخطّط لمراجعة المعلومات وحذف التفاصيل المُختلَقة قبل الإرسال."]'::jsonb
+ where exercise_id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e0') and key_considerations_ar = '[]'::jsonb;
+
 -- pe-l2 Why Word Choice Matters
 insert into public.lesson_content (lesson_id)
 select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') is not null
@@ -2891,6 +3138,15 @@ update public.lesson_content set takeaways = '["Choose verbs that name the exact
 
 update public.lesson_content set takeaways_ar = '["اختر أفعالًا تسمّي الإجراء المطلوب بالضبط","استبدل كلمات مثل قصير أو قريبًا بحدود قابلة للقياس","الأسماء والأرقام المحدّدة تضبط حجم الإجابة وتركيزها","أرفق كل تعليمة مهمة بصيغة النفي بتعليمة واضحة بصيغة الإثبات"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') and takeaways_ar = '[]'::jsonb;
+
+-- pe-q1 Knowledge Check: created if missing
+insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
+select (select id from public.courses where slug = 'prompt-engineering'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2'), 'knowledge_check', 'pe-q1', 'Knowledge Check', 'اختبار قصير', '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l2') is not null
+on conflict do nothing;
+
+update public.quizzes set title_ar = 'اختبار قصير'
+ where key = 'pe-q1' and course_id = (select id from public.courses where slug = 'prompt-engineering') and title_ar = '';
 
 -- pe-q1: 4 questions, only while it has none
 with target as (
@@ -3119,7 +3375,14 @@ update public.lesson_content set takeaways = '["Give background, audience and pu
 update public.lesson_content set takeaways_ar = '["قدّم الخلفية والجمهور والغرض في جمل قليلة وواضحة","التحديد يعني التفاصيل المناسبة، لا كل التفاصيل","صِف المواقف من دون بيانات سرّية أو شخصية أو خاصة بالعملاء","اختبر أمرك: هل يستطيع شخص كفء لا يعرفك أن ينجز المهمة من دون أن يسألك؟"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') and takeaways_ar = '[]'::jsonb;
 
--- pe-e1 Improve This Prompt
+-- pe-e1 Improve This Prompt: created if missing
+insert into public.exercises (lesson_id, key, title, title_ar)
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4'), 'pe-e1', 'Improve This Prompt', 'حسّن هذا الأمر'
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l4') is not null
+on conflict do nothing;
+
+update public.exercises set title_ar = 'حسّن هذا الأمر'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e1') and title_ar = '';
 
 update public.exercises set scenario = 'You are an administrative officer at an engineering consultancy in Kuwait City. Your manager has organised a half-day workshop on working safely in the summer heat. It runs next Tuesday from 9:00 to 12:30 in the main meeting room. Places are limited, so staff must register through the HR form by Sunday.
 
@@ -3311,6 +3574,15 @@ update public.lesson_content set takeaways = '["A specific, relevant role sets t
 
 update public.lesson_content set takeaways_ar = '["الدور المحدّد والمناسب يضبط زاوية الأداة ومفرداتها","صُغ المهمة إجراءً واحدًا واضحًا، أو خطوات منفصلة","الهدف المصحوب بمعايير نجاح يُبقي النتيجة مفيدة","الدور يغيّر الأسلوب لا الدقة، فتحقّق من الإجابات التي تبدو صادرة عن خبير"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') and takeaways_ar = '[]'::jsonb;
+
+-- pe-q2 Knowledge Check: created if missing
+insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
+select (select id from public.courses where slug = 'prompt-engineering'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5'), 'knowledge_check', 'pe-q2', 'Knowledge Check', 'اختبار قصير', '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l5') is not null
+on conflict do nothing;
+
+update public.quizzes set title_ar = 'اختبار قصير'
+ where key = 'pe-q2' and course_id = (select id from public.courses where slug = 'prompt-engineering') and title_ar = '';
 
 -- pe-q2: 4 questions, only while it has none
 with target as (
@@ -3634,7 +3906,14 @@ update public.lesson_content set takeaways = '["Say who a summary is for, why, a
 update public.lesson_content set takeaways_ar = '["حدّد لمن الملخّص، ولماذا، وكم يجب أن يكون طوله","اطلب البنية التي تحتاجها بالضبط، مثل جدول أو أقسام بعناوين","حوّل الأوامر المتكرّرة إلى قوالب تتضمّن عناصر مؤقتة بين قوسين مربعين","راجع كل حقيقة ورقم في الملخّص مقابل المصدر"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') and takeaways_ar = '[]'::jsonb;
 
--- pe-e2 Build a Reusable Workplace Prompt
+-- pe-e2 Build a Reusable Workplace Prompt: created if missing
+insert into public.exercises (lesson_id, key, title, title_ar)
+select (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8'), 'pe-e2', 'Build a Reusable Workplace Prompt', 'ابنِ أمرًا قابلًا لإعادة الاستخدام في العمل'
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l8') is not null
+on conflict do nothing;
+
+update public.exercises set title_ar = 'ابنِ أمرًا قابلًا لإعادة الاستخدام في العمل'
+ where id = (select e.id from public.exercises e join public.lessons l on l.id = e.lesson_id join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and e.key = 'pe-e2') and title_ar = '';
 
 update public.exercises set scenario = 'You are a project coordinator at a construction company in Kuwait City. Every Thursday afternoon you send a weekly status update on your project to your director and to the client''s representative. During the week you write rough notes, then paste them into an AI chat assistant and type a new prompt each time.
 
@@ -3846,6 +4125,15 @@ update public.lesson_content set takeaways = '["Name the problem first, then fix
 
 update public.lesson_content set takeaways_ar = '["سمِّ المشكلة أولًا، ثم أصلح الجزء المقابل لها في الأمر","الملاحظات المحدّدة في أوامر المتابعة أفضل من البدء من جديد","السماح للأداة بطرح الأسئلة يكشف غالبًا السياق الناقص","راجع كل نتيجة من حيث الدقة والتحيّز والملاءمة قبل استخدامها"]'::jsonb
  where lesson_id = (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') and takeaways_ar = '[]'::jsonb;
+
+-- pe-q3 Knowledge Check: created if missing
+insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)
+select (select id from public.courses where slug = 'prompt-engineering'), (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9'), 'knowledge_check', 'pe-q3', 'Knowledge Check', 'اختبار قصير', '', 70
+ where (select l.id from public.lessons l join public.courses c on c.id = l.course_id where c.slug = 'prompt-engineering' and l.key = 'pe-l9') is not null
+on conflict do nothing;
+
+update public.quizzes set title_ar = 'اختبار قصير'
+ where key = 'pe-q3' and course_id = (select id from public.courses where slug = 'prompt-engineering') and title_ar = '';
 
 -- pe-q3: 4 questions, only while it has none
 with target as (

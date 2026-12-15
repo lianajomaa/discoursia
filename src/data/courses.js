@@ -131,8 +131,19 @@ export const courses = [
             objectives: [],
             takeaways: [],
             resource: null,
-            quiz: null,
-            exercise: null,
+            quiz: {
+              id: 'arw-q0',
+              title: 'Knowledge Check',
+              questions: [],
+            },
+            exercise: {
+              id: 'arw-e0',
+              title: 'Narrow Your Own Topic',
+              scenario: '',
+              task: '',
+              modelAnswer: '',
+              keyConsiderations: [],
+            },
           },
           {
             id: 'arw-l2',
@@ -357,8 +368,19 @@ export const courses = [
             objectives: [],
             takeaways: [],
             resource: null,
-            quiz: null,
-            exercise: null,
+            quiz: {
+              id: 'pe-q0',
+              title: 'Knowledge Check',
+              questions: [],
+            },
+            exercise: {
+              id: 'pe-e0',
+              title: 'Rewrite a Vague Request',
+              scenario: '',
+              task: '',
+              modelAnswer: '',
+              keyConsiderations: [],
+            },
           },
           {
             id: 'pe-l2',

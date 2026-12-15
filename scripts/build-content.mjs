@@ -15,7 +15,10 @@
  *
  * Nothing already written in the admin is ever overwritten: every text is
  * set only where the field is still empty, and a knowledge check or final
- * assessment gets its questions only while it has none.
+ * assessment gets its questions only while it has none. A knowledge check
+ * or exercise that src/data/courses.js has but the database lacks (the ones
+ * added to the free first lessons after seeding) is created first, with
+ * "on conflict do nothing".
  */
 
 import { writeFileSync } from 'node:fs'
@@ -178,6 +181,16 @@ for (const course of courses) {
       md.push(`**المقدمة**\n\n${draft.ar.intro}\n\n**ما ستتعلّمه**\n\n${bullets(draft.ar.objectives)}\n\n**الدرس المكتوب**\n\n${quote(draft.ar.body)}\n\n**أهم ما تخرج به**\n\n${bullets(draft.ar.takeaways)}\n`)
 
       if (lesson.quiz) {
+        // Create the check first if the live database was seeded without it
+        // (arw-q0, pe-q0 were added to the free first lessons later).
+        const qTitleAr = ar.lessons?.[lesson.id]?.quiz?.title || ''
+        sql.push(
+          `-- ${lesson.quiz.id} ${lesson.quiz.title}: created if missing\n` +
+            `insert into public.quizzes (course_id, lesson_id, kind, key, title, title_ar, description, passing_score)\n` +
+            `select ${courseId(slug)}, ${id}, 'knowledge_check', ${q(lesson.quiz.id)}, ${q(lesson.quiz.title)}, ${q(qTitleAr)}, '', ${lesson.quiz.passingScore || 70}\n` +
+            ` where ${id} is not null\non conflict do nothing;\n`
+        )
+        sql.push(fill('quizzes', 'title_ar', qTitleAr, `key = ${q(lesson.quiz.id)} and course_id = ${courseId(slug)}`))
         const list = quizzes[lesson.quiz.id] || []
         need(list.length === 4, `${lesson.quiz.id}: 4 questions`)
         list.forEach((x, i) => checkQuestion(x, `${lesson.quiz.id} q${i + 1}`))
@@ -194,7 +207,15 @@ for (const course of courses) {
           }
           const e = exerciseId(slug, lesson.exercise.id)
           const ew = `id = ${e}`
-          sql.push(`-- ${lesson.exercise.id} ${lesson.exercise.title}\n`)
+          // Created first if missing (arw-e0, pe-e0 were added later).
+          const eTitleAr = ar.lessons?.[lesson.id]?.exercise?.title || ''
+          sql.push(
+            `-- ${lesson.exercise.id} ${lesson.exercise.title}: created if missing\n` +
+              `insert into public.exercises (lesson_id, key, title, title_ar)\n` +
+              `select ${id}, ${q(lesson.exercise.id)}, ${q(lesson.exercise.title)}, ${q(eTitleAr)}\n` +
+              ` where ${id} is not null\non conflict do nothing;\n`
+          )
+          sql.push(fill('exercises', 'title_ar', eTitleAr, ew))
           sql.push(fill('exercises', 'scenario', ex.en.scenario, ew))
           sql.push(fill('exercises', 'scenario_ar', ex.ar.scenario, ew))
           sql.push(fill('exercises', 'task', ex.en.task, ew))

@@ -6,6 +6,112 @@
  */
 
 export const quizzes = {
+  /* ---------------- Lesson pe-l1: What Is Prompt Engineering? ---------------- */
+  'pe-q0': [
+    {
+      correct: 2,
+      en: {
+        prompt: "What is a prompt?",
+        options: [
+          "A setting that controls how quickly an AI tool replies",
+          "A piece of code that programs how an AI tool works",
+          "The instruction you give an AI tool, which is all it knows about your request",
+          "A saved answer that an AI tool repeats every time you ask",
+        ],
+        explanation:
+          "A prompt is whatever you type to the tool, from one line to several paragraphs. The tool treats it as everything it knows about your request.",
+      },
+      ar: {
+        prompt: "ما الأمر؟",
+        options: [
+          "إعداد يتحكّم في سرعة ردّ أداة الذكاء الاصطناعي",
+          "شيفرة برمجية تحدّد طريقة عمل أداة الذكاء الاصطناعي",
+          "التعليمات التي تعطيها لأداة الذكاء الاصطناعي، وهي كل ما تعرفه عن طلبك",
+          "إجابة محفوظة تكرّرها أداة الذكاء الاصطناعي كلما سألتها",
+        ],
+        explanation:
+          "الأمر هو كل ما تكتبه للأداة، من سطر واحد إلى عدة فقرات. والأداة تعدّه كل ما تعرفه عن طلبك.",
+      },
+    },
+    {
+      correct: 0,
+      en: {
+        prompt:
+          "Two colleagues use the same AI tool. One gets generic answers and the other gets answers that fit the task. What is the most likely reason?",
+        options: [
+          "The second colleague gives clearer and more specific instructions.",
+          "The second colleague uses the tool at a quieter time of day.",
+          "The first colleague has an older version of the same tool.",
+          "The first colleague asks the tool too many questions each day.",
+        ],
+        explanation:
+          "A short, general prompt tends to get a general answer. A specific prompt gives the tool more to work with, so the difference is usually the instruction, not the tool.",
+      },
+      ar: {
+        prompt:
+          "يستخدم زميلان أداة الذكاء الاصطناعي نفسها. يحصل أحدهما على إجابات عامة، ويحصل الآخر على إجابات تناسب المهمة. ما السبب الأرجح؟",
+        options: [
+          "أن الزميل الثاني يعطي تعليمات أوضح وأكثر تحديدًا.",
+          "أن الزميل الثاني يستخدم الأداة في وقت أهدأ من اليوم.",
+          "أن لدى الزميل الأول نسخة أقدم من الأداة نفسها.",
+          "أن الزميل الأول يسأل الأداة أسئلة كثيرة جدًا كل يوم.",
+        ],
+        explanation:
+          "الأمر القصير العام يأتي غالبًا بإجابة عامة. أما الأمر المحدّد فيمنح الأداة ما تعمل عليه، لذا يكون الفرق عادةً في التعليمات لا في الأداة.",
+      },
+    },
+    {
+      correct: 3,
+      en: {
+        prompt: "Which statement about AI tools is true?",
+        options: [
+          "They check every fact against reliable sources before they answer.",
+          "They can read your inbox and project files once you sign in.",
+          "They take responsibility for any text you send using their output.",
+          "They can state wrong facts or figures with complete confidence.",
+        ],
+        explanation:
+          "AI tools sometimes produce incorrect facts, dates or figures in a confident tone. They only know the context you give them, and you stay accountable for what you use.",
+      },
+      ar: {
+        prompt: "أيّ العبارات التالية صحيحة عن أدوات الذكاء الاصطناعي؟",
+        options: [
+          "تتحقّق من كل معلومة في مصادر موثوقة قبل أن تجيب.",
+          "تستطيع قراءة بريدك وملفات مشروعك بمجرد تسجيل الدخول.",
+          "تتحمّل مسؤولية أي نص ترسله اعتمادًا على ما أنتجته.",
+          "قد تذكر معلومات أو أرقامًا خاطئة بثقة تامة.",
+        ],
+        explanation:
+          "تُنتج أدوات الذكاء الاصطناعي أحيانًا معلومات أو تواريخ أو أرقامًا خاطئة بنبرة واثقة. وهي لا تعرف إلا السياق الذي تقدّمه لها، وتبقى أنت المسؤول عمّا تستخدمه.",
+      },
+    },
+    {
+      correct: 1,
+      en: {
+        prompt: "You want an AI chat assistant to summarise a report that contains client names. What should you do first?",
+        options: [
+          "Translate the report into English so the tool understands it better.",
+          "Check your organisation's AI policy and keep client data out of unapproved tools.",
+          "Shorten the report so the tool can answer more quickly.",
+          "Add a line asking the tool to keep the information private.",
+        ],
+        explanation:
+          "Confidential, personal or client data should not go into tools your organisation has not approved. Asking the tool to keep a secret does not protect the data.",
+      },
+      ar: {
+        prompt: "تريد من مساعد محادثة بالذكاء الاصطناعي أن يلخّص تقريرًا فيه أسماء عملاء. ماذا تفعل أولًا؟",
+        options: [
+          "تترجم التقرير إلى الإنجليزية لتفهمه الأداة بشكل أفضل.",
+          "تراجع سياسة جهة عملك للذكاء الاصطناعي وتُبعد بيانات العملاء عن الأدوات غير المعتمدة.",
+          "تختصر التقرير لتجيب الأداة بسرعة أكبر.",
+          "تضيف سطرًا تطلب فيه من الأداة الحفاظ على سرية المعلومات.",
+        ],
+        explanation:
+          "لا ينبغي إدخال البيانات السرية أو الشخصية أو بيانات العملاء في أدوات لم تعتمدها جهة عملك. وطلب السرية من الأداة لا يحمي البيانات.",
+      },
+    },
+  ],
+
   /* ---------------- Lesson pe-l2: Why Word Choice Matters ---------------- */
   'pe-q1': [
     {
@@ -333,6 +439,42 @@ export const quizzes = {
 }
 
 export const exercises = {
+  /* ---------------- Lesson pe-l1: Rewrite a Vague Request ---------------- */
+  'pe-e0': {
+    en: {
+      scenario:
+        "You are an HR coordinator at a family-owned trading company in Kuwait. Office hours change during Ramadan, and you need to tell all staff by email. Your first prompt to an AI chat assistant was:\n\n'Write an email about Ramadan hours.'\n\nThe facts you are allowed to share (invented for practice):\n\n- Office hours during Ramadan: 9:00 to 14:00, Sunday to Thursday.\n- The customer service desk stays open until 15:00, with staff taking turns.\n- Staff agree their turn with their line manager by the end of this week.\n- Normal hours return after Eid.",
+      task:
+        "Rewrite the prompt so the tool can produce an email you could actually use. Include who you are, who the email is for, the facts, the tone, the length and the format. Then write two or three sentences on what you would check in the tool's answer before sending it.",
+      modelAnswer:
+        "Improved prompt:\n\nI am an HR coordinator at a family-owned trading company in Kuwait. Write a short email to all staff announcing our office hours during Ramadan. The facts: office hours will be 9:00 to 14:00, Sunday to Thursday. The customer service desk will stay open until 15:00, with staff taking turns. Staff should agree their turn with their line manager by the end of this week. Normal hours return after Eid. Start with a brief, warm Ramadan greeting and keep a professional tone. Keep it under 120 words, put the hours in a short list, and end by saying that questions can go to the HR team.\n\nBefore sending:\n\nI would check that every time and deadline matches the facts exactly, and that the tool has not added details I did not give, such as dates or exceptions. I would also make sure the greeting and tone suit our staff, then edit the text so it reads as my own.",
+      keyPoints: [
+        "Says who is writing and for which organisation.",
+        "Names the audience: all staff.",
+        "Gives every fact in the prompt instead of leaving the tool to guess.",
+        "Sets the tone, the length and the format.",
+        "Shares only information the company allows, with no personal data.",
+        "Plans to check the facts and remove invented details before sending.",
+      ],
+    },
+    ar: {
+      scenario:
+        "تعمل منسّقًا للموارد البشرية في شركة تجارية عائلية في الكويت. تتغيّر ساعات الدوام في رمضان، وعليك إبلاغ جميع الموظفين بالبريد الإلكتروني. كان أمرك الأول لمساعد المحادثة بالذكاء الاصطناعي:\n\n«اكتب رسالة عن دوام رمضان.»\n\nالمعلومات المسموح لك بمشاركتها (مُختلَقة لأغراض التدريب):\n\n- ساعات الدوام في رمضان: من 9:00 إلى 14:00، من الأحد إلى الخميس.\n- يبقى مكتب خدمة العملاء مفتوحًا حتى 15:00، ويتناوب عليه الموظفون.\n- يتفق كل موظف على دوره مع مديره المباشر قبل نهاية هذا الأسبوع.\n- يعود الدوام المعتاد بعد العيد.",
+      task:
+        "أعد كتابة الأمر بحيث تكتب الأداة رسالة يمكنك استخدامها فعلًا. اذكر من أنت، ولمن الرسالة، والمعلومات، والنبرة، والطول، والشكل. ثم اكتب جملتين أو ثلاثًا عمّا ستراجعه في إجابة الأداة قبل الإرسال.",
+      modelAnswer:
+        "الأمر المحسَّن:\n\nأنا منسّق موارد بشرية في شركة تجارية عائلية في الكويت. اكتب رسالة بريد إلكتروني قصيرة لجميع الموظفين تعلن ساعات الدوام في رمضان. المعلومات: ساعات الدوام من 9:00 إلى 14:00، من الأحد إلى الخميس. يبقى مكتب خدمة العملاء مفتوحًا حتى 15:00، ويتناوب عليه الموظفون. على كل موظف أن يتفق على دوره مع مديره المباشر قبل نهاية هذا الأسبوع. يعود الدوام المعتاد بعد العيد. ابدأ بتهنئة رمضانية قصيرة ودافئة، وحافظ على نبرة مهنية. اجعل الرسالة أقل من 120 كلمة، وضع الساعات في قائمة قصيرة، واختم بأن الأسئلة تُوجَّه إلى فريق الموارد البشرية.\n\nقبل الإرسال:\n\nسأتأكّد من أن كل وقت وموعد يطابق المعلومات تمامًا، وأن الأداة لم تُضف تفاصيل لم أذكرها مثل تواريخ أو استثناءات. وسأتأكّد كذلك من أن التهنئة والنبرة تناسبان موظفينا، ثم أعدّل النص ليعبّر عني.",
+      keyPoints: [
+        "يذكر من يكتب ولأي جهة.",
+        "يحدّد الجمهور: جميع الموظفين.",
+        "يقدّم كل المعلومات في الأمر بدل أن يترك الأداة تخمّن.",
+        "يحدّد النبرة والطول والشكل.",
+        "يشارك فقط ما تسمح به الشركة، دون بيانات شخصية.",
+        "يخطّط لمراجعة المعلومات وحذف التفاصيل المُختلَقة قبل الإرسال.",
+      ],
+    },
+  },
+
   /* ---------------- Lesson pe-l4: Improve This Prompt ---------------- */
   'pe-e1': {
     en: {

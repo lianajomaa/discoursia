@@ -123,6 +123,21 @@ values ((select id from public.lessons where course_id = (select id from public.
         '[]'::jsonb, '[]'::jsonb)
 on conflict (lesson_id) do nothing;
 
+insert into public.quizzes (course_id, lesson_id, kind, key, title, description, passing_score)
+values ((select id from public.courses where slug = 'academic-research-writing'), (select id from public.lessons where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-l1'), 'knowledge_check', 'arw-q0', 'Knowledge Check',
+        '', 70)
+on conflict (course_id, key) do nothing;
+
+insert into public.exercises (lesson_id, key, title, scenario, task)
+values ((select id from public.lessons where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-l1'), 'arw-e0', 'Narrow Your Own Topic',
+        '', '')
+on conflict (lesson_id) do nothing;
+
+insert into public.exercise_solutions (exercise_id, model_answer, key_considerations)
+values ((select id from public.exercises where lesson_id = (select id from public.lessons where course_id = (select id from public.courses where slug = 'academic-research-writing') and key = 'arw-l1')),
+        '', '[]'::jsonb)
+on conflict (exercise_id) do nothing;
+
 insert into public.lessons
   (course_id, module_id, key, title, duration_minutes, position, is_preview, status)
 values
@@ -328,6 +343,21 @@ insert into public.lesson_content (lesson_id, video_url, intro, objectives, take
 values ((select id from public.lessons where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-l1'), '', '',
         '[]'::jsonb, '[]'::jsonb)
 on conflict (lesson_id) do nothing;
+
+insert into public.quizzes (course_id, lesson_id, kind, key, title, description, passing_score)
+values ((select id from public.courses where slug = 'prompt-engineering'), (select id from public.lessons where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-l1'), 'knowledge_check', 'pe-q0', 'Knowledge Check',
+        '', 70)
+on conflict (course_id, key) do nothing;
+
+insert into public.exercises (lesson_id, key, title, scenario, task)
+values ((select id from public.lessons where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-l1'), 'pe-e0', 'Rewrite a Vague Request',
+        '', '')
+on conflict (lesson_id) do nothing;
+
+insert into public.exercise_solutions (exercise_id, model_answer, key_considerations)
+values ((select id from public.exercises where lesson_id = (select id from public.lessons where course_id = (select id from public.courses where slug = 'prompt-engineering') and key = 'pe-l1')),
+        '', '[]'::jsonb)
+on conflict (exercise_id) do nothing;
 
 insert into public.lessons
   (course_id, module_id, key, title, duration_minutes, position, is_preview, status)

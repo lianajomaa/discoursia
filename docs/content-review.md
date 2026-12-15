@@ -190,6 +190,148 @@ In this lesson you will learn how to move from a general interest to a focused t
 - اختبر موضوعك في ضوء تعليمات الواجب والوقت المتاح والمصادر المتوافرة
 
 
+#### Knowledge check (arw-q0)
+
+1. Which of these is the best-narrowed topic for a short semester project?
+   A. Social media and its effects on society
+   B. How parents in Kuwait describe the rules they set for their teenagers' social media use  ✔
+   C. The role of technology in education around the world
+   D. The full history of the internet from its beginnings to today
+   Why: It names a place, a group and an angle, so it can be covered well in a short project. The others are broad areas that would leave you summarising a huge field.
+
+   أيّ هذه الموضوعات هو الأفضل تضييقًا لمشروع قصير خلال فصل دراسي واحد؟
+   A. وسائل التواصل الاجتماعي وآثارها في المجتمع
+   B. كيف يصف الآباء في الكويت القواعد التي يضعونها لاستخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي  ✔
+   C. دور التكنولوجيا في التعليم حول العالم
+   D. التاريخ الكامل للإنترنت منذ بداياته حتى اليوم
+   السبب: يحدّد هذا الموضوع مكانًا وفئة وزاوية، فيمكن تغطيته جيدًا في مشروع قصير. أما الخيارات الأخرى فهي مجالات واسعة ستجعلك تلخّص حقلًا ضخمًا.
+
+2. The lesson suggests adding limits one at a time to narrow a broad area. Which four limits are they?
+   A. Length, font, citation style and deadline
+   B. Title, abstract, method and conclusion
+   C. Sources, quotes, statistics and figures
+   D. Place, group, time and angle  ✔
+   Why: Asking where, who, when and which angle cuts the material you need to cover and points you towards a clearer question.
+
+   يقترح الدرس إضافة حدود واحدًا تلو الآخر لتضييق مجال واسع. ما هذه الحدود الأربعة؟
+   A. الطول ونوع الخط وأسلوب التوثيق والموعد النهائي
+   B. العنوان والملخص والمنهج والخاتمة
+   C. المصادر والاقتباسات والإحصاءات والأرقام
+   D. المكان والفئة والزمن والزاوية  ✔
+   السبب: السؤال عن المكان والفئة والزمن والزاوية يقلّل المادة التي عليك تغطيتها ويقودك إلى سؤال أوضح.
+
+3. A student cannot find any related sources for her topic, even through her university library. What is the best next step?
+   A. Widen one of her limits slightly and search again  ✔
+   B. Keep the topic and rely on her personal opinion
+   C. Narrow the topic further so there is less to read
+   D. Go back to a very broad area such as 'energy'
+   Why: A topic so narrow that nothing related has been written is a problem too. Widening one limit a little usually brings related sources back without losing focus.
+
+   لم تجد طالبة أي مصادر مرتبطة بموضوعها، حتى عبر مكتبة جامعتها. ما أفضل خطوة تالية؟
+   A. أن توسّع أحد حدود موضوعها قليلًا ثم تبحث من جديد  ✔
+   B. أن تُبقي الموضوع كما هو وتعتمد على رأيها الشخصي
+   C. أن تضيّق الموضوع أكثر حتى تقلّ القراءة المطلوبة
+   D. أن تعود إلى مجال واسع جدًا مثل «الطاقة»
+   السبب: الموضوع الضيّق إلى حدّ ألا يُكتب عنه شيء مشكلة أيضًا. وتوسيع أحد الحدود قليلًا يعيد عادةً المصادر المرتبطة دون أن يفقد الموضوع تركيزه.
+
+4. Why is 'Climate change in the Gulf' a poor topic for a short assignment?
+   A. It is too narrow, so almost nothing has been written about it.
+   B. It has no connection to any subject taught at university.
+   C. It is so large that you would summarise a field instead of saying something of your own.  ✔
+   D. It can only be researched with expensive equipment.
+   Why: The topic sounds important but is far too big for a short piece. Without clear limits you end up repeating what others have said rather than building your own point.
+
+   لماذا يُعدّ «التغيّر المناخي في الخليج» موضوعًا غير مناسب لواجب قصير؟
+   A. لأنه ضيّق جدًا ولم يُكتب عنه شيء تقريبًا.
+   B. لأنه لا يرتبط بأي مادة تُدرَّس في الجامعة.
+   C. لأنه واسع إلى حد أنك ستلخّص حقلًا كاملًا بدل أن تقول شيئًا خاصًا بك.  ✔
+   D. لأنه لا يمكن بحثه إلا بأجهزة باهظة الثمن.
+   السبب: يبدو الموضوع مهمًا لكنه أكبر بكثير من واجب قصير. ومن دون حدود واضحة ستكرّر ما قاله غيرك بدل أن تبني فكرتك الخاصة.
+
+
+#### Exercise: Narrow Your Own Topic (arw-e0)
+
+**Scenario**
+
+You are a first-year student at a university in Kuwait. Your course asks for a 1,500-word research project on a social issue, due in eight weeks. You have chosen a broad area that interests you: social media and families.
+
+Right now it is an area, not a topic. You need to narrow it before you start reading.
+
+**Task**
+
+Narrow 'social media and families' into a workable topic (100 to 200 words). Add one limit at a time (a place, a group, a time and an angle) and write the topic after each step. Then test your final topic against the brief, the word count and deadline, the sources available, how you will get information, and your own interest. End with one or two sentences on why it fits the assignment.
+
+**Model answer**
+
+> Broad area: social media and families.
+> 
+> Add a place: social media and families in Kuwait.
+> 
+> Add a group: how parents in Kuwait manage their teenagers' social media use.
+> 
+> Add a time: how parents in Kuwait manage their teenagers' social media use during the summer holidays.
+> 
+> Add an angle: how parents in Kuwait describe the rules they set for their teenagers' social media use during the summer holidays.
+> 
+> Testing the topic:
+> - The brief: it is a social issue, as the assignment asks.
+> - Size: one group, one setting and one season can be covered in 1,500 words and eight weeks.
+> - Sources: library searches on parents, teenagers and social media should give related reading, even if few studies look at Kuwait.
+> - Information: I could talk to a small number of parents I can reach, with their permission.
+> - Interest: I see this in my own family every summer, so it will hold my attention.
+> 
+> Why it fits: the topic is small enough to cover properly in the time I have, but it still connects to the wider question of how families live with social media. If I cannot find related sources, I will widen the time limit to the whole year.
+
+**A good answer covers**
+
+- Starts from the broad area and adds one limit at a time.
+- Each step makes the topic clearly smaller: place, group, time, angle.
+- The final topic is specific but still linked to a wider issue.
+- Checks the topic against the brief, the word count and the deadline.
+- Thinks about sources and information, and knows which limit to widen if needed.
+- Gives a short, honest reason why the topic is manageable.
+
+**السيناريو**
+
+أنت طالب في السنة الأولى بإحدى الجامعات في الكويت. مطلوب منك مشروع بحثي من 1,500 كلمة عن قضية اجتماعية، موعد تسليمه بعد ثمانية أسابيع. وقد اخترت مجالًا واسعًا يثير اهتمامك: وسائل التواصل الاجتماعي والأسرة.
+
+هذا الآن مجال وليس موضوعًا، وعليك تضييقه قبل أن تبدأ القراءة.
+
+**المهمة**
+
+ضيّق مجال «وسائل التواصل الاجتماعي والأسرة» إلى موضوع قابل للتنفيذ (من 100 إلى 200 كلمة). أضف حدًا واحدًا في كل مرة (المكان، ثم الفئة، ثم الزمن، ثم الزاوية)، واكتب الموضوع بعد كل خطوة. ثم اختبر موضوعك النهائي مقابل المطلوب في الواجب، وعدد الكلمات والموعد النهائي، والمصادر المتاحة، وطريقة حصولك على المعلومات، ومدى اهتمامك به. واختم بجملة أو جملتين توضّح فيهما لماذا يناسب الموضوع الواجب.
+
+**الإجابة النموذجية**
+
+> المجال الواسع: وسائل التواصل الاجتماعي والأسرة.
+> 
+> إضافة المكان: وسائل التواصل الاجتماعي والأسرة في الكويت.
+> 
+> إضافة الفئة: كيف يدير الآباء في الكويت استخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي.
+> 
+> إضافة الزمن: كيف يدير الآباء في الكويت استخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي خلال العطلة الصيفية.
+> 
+> إضافة الزاوية: كيف يصف الآباء في الكويت القواعد التي يضعونها لاستخدام أبنائهم المراهقين لوسائل التواصل الاجتماعي خلال العطلة الصيفية.
+> 
+> اختبار الموضوع:
+> - المطلوب: إنه قضية اجتماعية كما يطلب الواجب.
+> - الحجم: فئة واحدة وبيئة واحدة وموسم واحد، ويمكن تغطيتها في 1,500 كلمة وثمانية أسابيع.
+> - المصادر: البحث في المكتبة عن الآباء والمراهقين ووسائل التواصل الاجتماعي سيعطي قراءات مرتبطة، حتى لو كانت الدراسات عن الكويت قليلة.
+> - المعلومات: يمكنني التحدث مع عدد قليل من الآباء الذين أستطيع الوصول إليهم، بعد موافقتهم.
+> - الاهتمام: أرى هذا في أسرتي كل صيف، لذا سيبقى الموضوع مثيرًا لاهتمامي.
+> 
+> لماذا يناسب الواجب: الموضوع صغير بما يكفي لتغطيته جيدًا في الوقت المتاح، لكنه ما زال مرتبطًا بالسؤال الأوسع عن حياة الأسر مع وسائل التواصل الاجتماعي. وإن لم أجد مصادر مرتبطة، سأوسّع حدّ الزمن ليشمل السنة كلها.
+
+**ما تغطيه الإجابة الجيدة**
+
+- يبدأ من المجال الواسع ويضيف حدًا واحدًا في كل مرة.
+- كل خطوة تصغّر الموضوع بوضوح: المكان، الفئة، الزمن، الزاوية.
+- الموضوع النهائي محدّد لكنه ما زال مرتبطًا بقضية أوسع.
+- يختبر الموضوع مقابل المطلوب في الواجب وعدد الكلمات والموعد النهائي.
+- يفكّر في المصادر والمعلومات، ويعرف أيّ حدّ يوسّعه عند الحاجة.
+- يقدّم سببًا قصيرًا وصادقًا يوضّح أن الموضوع قابل للتنفيذ.
+
+
 ### ARW-L2 · Formulating Research Questions · صياغة أسئلة البحث
 
 *About 499 words in the written lesson.*
@@ -2056,6 +2198,140 @@ In this lesson you meet Noura, a project coordinator at a mid-sized logistics co
 - المدخلات المحدّدة تُنتج نتائج أنفع وأنسب
 - أدوات الذكاء الاصطناعي قد تخطئ، ولا تعرف إلا السياق الذي تعطيها إياه
 - التزم بسياسة مؤسستك في استخدام الذكاء الاصطناعي، وراجع كل نتيجة قبل استخدامها
+
+
+#### Knowledge check (pe-q0)
+
+1. What is a prompt?
+   A. A setting that controls how quickly an AI tool replies
+   B. A piece of code that programs how an AI tool works
+   C. The instruction you give an AI tool, which is all it knows about your request  ✔
+   D. A saved answer that an AI tool repeats every time you ask
+   Why: A prompt is whatever you type to the tool, from one line to several paragraphs. The tool treats it as everything it knows about your request.
+
+   ما الأمر؟
+   A. إعداد يتحكّم في سرعة ردّ أداة الذكاء الاصطناعي
+   B. شيفرة برمجية تحدّد طريقة عمل أداة الذكاء الاصطناعي
+   C. التعليمات التي تعطيها لأداة الذكاء الاصطناعي، وهي كل ما تعرفه عن طلبك  ✔
+   D. إجابة محفوظة تكرّرها أداة الذكاء الاصطناعي كلما سألتها
+   السبب: الأمر هو كل ما تكتبه للأداة، من سطر واحد إلى عدة فقرات. والأداة تعدّه كل ما تعرفه عن طلبك.
+
+2. Two colleagues use the same AI tool. One gets generic answers and the other gets answers that fit the task. What is the most likely reason?
+   A. The second colleague gives clearer and more specific instructions.  ✔
+   B. The second colleague uses the tool at a quieter time of day.
+   C. The first colleague has an older version of the same tool.
+   D. The first colleague asks the tool too many questions each day.
+   Why: A short, general prompt tends to get a general answer. A specific prompt gives the tool more to work with, so the difference is usually the instruction, not the tool.
+
+   يستخدم زميلان أداة الذكاء الاصطناعي نفسها. يحصل أحدهما على إجابات عامة، ويحصل الآخر على إجابات تناسب المهمة. ما السبب الأرجح؟
+   A. أن الزميل الثاني يعطي تعليمات أوضح وأكثر تحديدًا.  ✔
+   B. أن الزميل الثاني يستخدم الأداة في وقت أهدأ من اليوم.
+   C. أن لدى الزميل الأول نسخة أقدم من الأداة نفسها.
+   D. أن الزميل الأول يسأل الأداة أسئلة كثيرة جدًا كل يوم.
+   السبب: الأمر القصير العام يأتي غالبًا بإجابة عامة. أما الأمر المحدّد فيمنح الأداة ما تعمل عليه، لذا يكون الفرق عادةً في التعليمات لا في الأداة.
+
+3. Which statement about AI tools is true?
+   A. They check every fact against reliable sources before they answer.
+   B. They can read your inbox and project files once you sign in.
+   C. They take responsibility for any text you send using their output.
+   D. They can state wrong facts or figures with complete confidence.  ✔
+   Why: AI tools sometimes produce incorrect facts, dates or figures in a confident tone. They only know the context you give them, and you stay accountable for what you use.
+
+   أيّ العبارات التالية صحيحة عن أدوات الذكاء الاصطناعي؟
+   A. تتحقّق من كل معلومة في مصادر موثوقة قبل أن تجيب.
+   B. تستطيع قراءة بريدك وملفات مشروعك بمجرد تسجيل الدخول.
+   C. تتحمّل مسؤولية أي نص ترسله اعتمادًا على ما أنتجته.
+   D. قد تذكر معلومات أو أرقامًا خاطئة بثقة تامة.  ✔
+   السبب: تُنتج أدوات الذكاء الاصطناعي أحيانًا معلومات أو تواريخ أو أرقامًا خاطئة بنبرة واثقة. وهي لا تعرف إلا السياق الذي تقدّمه لها، وتبقى أنت المسؤول عمّا تستخدمه.
+
+4. You want an AI chat assistant to summarise a report that contains client names. What should you do first?
+   A. Translate the report into English so the tool understands it better.
+   B. Check your organisation's AI policy and keep client data out of unapproved tools.  ✔
+   C. Shorten the report so the tool can answer more quickly.
+   D. Add a line asking the tool to keep the information private.
+   Why: Confidential, personal or client data should not go into tools your organisation has not approved. Asking the tool to keep a secret does not protect the data.
+
+   تريد من مساعد محادثة بالذكاء الاصطناعي أن يلخّص تقريرًا فيه أسماء عملاء. ماذا تفعل أولًا؟
+   A. تترجم التقرير إلى الإنجليزية لتفهمه الأداة بشكل أفضل.
+   B. تراجع سياسة جهة عملك للذكاء الاصطناعي وتُبعد بيانات العملاء عن الأدوات غير المعتمدة.  ✔
+   C. تختصر التقرير لتجيب الأداة بسرعة أكبر.
+   D. تضيف سطرًا تطلب فيه من الأداة الحفاظ على سرية المعلومات.
+   السبب: لا ينبغي إدخال البيانات السرية أو الشخصية أو بيانات العملاء في أدوات لم تعتمدها جهة عملك. وطلب السرية من الأداة لا يحمي البيانات.
+
+
+#### Exercise: Rewrite a Vague Request (pe-e0)
+
+**Scenario**
+
+You are an HR coordinator at a family-owned trading company in Kuwait. Office hours change during Ramadan, and you need to tell all staff by email. Your first prompt to an AI chat assistant was:
+
+'Write an email about Ramadan hours.'
+
+The facts you are allowed to share (invented for practice):
+
+- Office hours during Ramadan: 9:00 to 14:00, Sunday to Thursday.
+- The customer service desk stays open until 15:00, with staff taking turns.
+- Staff agree their turn with their line manager by the end of this week.
+- Normal hours return after Eid.
+
+**Task**
+
+Rewrite the prompt so the tool can produce an email you could actually use. Include who you are, who the email is for, the facts, the tone, the length and the format. Then write two or three sentences on what you would check in the tool's answer before sending it.
+
+**Model answer**
+
+> Improved prompt:
+> 
+> I am an HR coordinator at a family-owned trading company in Kuwait. Write a short email to all staff announcing our office hours during Ramadan. The facts: office hours will be 9:00 to 14:00, Sunday to Thursday. The customer service desk will stay open until 15:00, with staff taking turns. Staff should agree their turn with their line manager by the end of this week. Normal hours return after Eid. Start with a brief, warm Ramadan greeting and keep a professional tone. Keep it under 120 words, put the hours in a short list, and end by saying that questions can go to the HR team.
+> 
+> Before sending:
+> 
+> I would check that every time and deadline matches the facts exactly, and that the tool has not added details I did not give, such as dates or exceptions. I would also make sure the greeting and tone suit our staff, then edit the text so it reads as my own.
+
+**A good answer covers**
+
+- Says who is writing and for which organisation.
+- Names the audience: all staff.
+- Gives every fact in the prompt instead of leaving the tool to guess.
+- Sets the tone, the length and the format.
+- Shares only information the company allows, with no personal data.
+- Plans to check the facts and remove invented details before sending.
+
+**السيناريو**
+
+تعمل منسّقًا للموارد البشرية في شركة تجارية عائلية في الكويت. تتغيّر ساعات الدوام في رمضان، وعليك إبلاغ جميع الموظفين بالبريد الإلكتروني. كان أمرك الأول لمساعد المحادثة بالذكاء الاصطناعي:
+
+«اكتب رسالة عن دوام رمضان.»
+
+المعلومات المسموح لك بمشاركتها (مُختلَقة لأغراض التدريب):
+
+- ساعات الدوام في رمضان: من 9:00 إلى 14:00، من الأحد إلى الخميس.
+- يبقى مكتب خدمة العملاء مفتوحًا حتى 15:00، ويتناوب عليه الموظفون.
+- يتفق كل موظف على دوره مع مديره المباشر قبل نهاية هذا الأسبوع.
+- يعود الدوام المعتاد بعد العيد.
+
+**المهمة**
+
+أعد كتابة الأمر بحيث تكتب الأداة رسالة يمكنك استخدامها فعلًا. اذكر من أنت، ولمن الرسالة، والمعلومات، والنبرة، والطول، والشكل. ثم اكتب جملتين أو ثلاثًا عمّا ستراجعه في إجابة الأداة قبل الإرسال.
+
+**الإجابة النموذجية**
+
+> الأمر المحسَّن:
+> 
+> أنا منسّق موارد بشرية في شركة تجارية عائلية في الكويت. اكتب رسالة بريد إلكتروني قصيرة لجميع الموظفين تعلن ساعات الدوام في رمضان. المعلومات: ساعات الدوام من 9:00 إلى 14:00، من الأحد إلى الخميس. يبقى مكتب خدمة العملاء مفتوحًا حتى 15:00، ويتناوب عليه الموظفون. على كل موظف أن يتفق على دوره مع مديره المباشر قبل نهاية هذا الأسبوع. يعود الدوام المعتاد بعد العيد. ابدأ بتهنئة رمضانية قصيرة ودافئة، وحافظ على نبرة مهنية. اجعل الرسالة أقل من 120 كلمة، وضع الساعات في قائمة قصيرة، واختم بأن الأسئلة تُوجَّه إلى فريق الموارد البشرية.
+> 
+> قبل الإرسال:
+> 
+> سأتأكّد من أن كل وقت وموعد يطابق المعلومات تمامًا، وأن الأداة لم تُضف تفاصيل لم أذكرها مثل تواريخ أو استثناءات. وسأتأكّد كذلك من أن التهنئة والنبرة تناسبان موظفينا، ثم أعدّل النص ليعبّر عني.
+
+**ما تغطيه الإجابة الجيدة**
+
+- يذكر من يكتب ولأي جهة.
+- يحدّد الجمهور: جميع الموظفين.
+- يقدّم كل المعلومات في الأمر بدل أن يترك الأداة تخمّن.
+- يحدّد النبرة والطول والشكل.
+- يشارك فقط ما تسمح به الشركة، دون بيانات شخصية.
+- يخطّط لمراجعة المعلومات وحذف التفاصيل المُختلَقة قبل الإرسال.
 
 
 ### PE-L2 · Why Word Choice Matters · لماذا يهمّ اختيار الكلمات؟

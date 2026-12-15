@@ -168,7 +168,10 @@ export const arabic = {
         'arw-m3': 'الكتابة والنزاهة الأكاديمية',
       },
       lessons: {
-        'arw-l1': emptyLesson('اختيار موضوع بحثي وتضييق نطاقه'),
+        'arw-l1': emptyLesson('اختيار موضوع بحثي وتضييق نطاقه', {
+          quiz: knowledgeCheck,
+          exercise: emptyExercise('ضيّق موضوعك بنفسك'),
+        }),
         'arw-l2': emptyLesson('صياغة أسئلة البحث', { quiz: knowledgeCheck }),
         'arw-l3': emptyLesson('فهم مناهج البحث الأساسية', {
           resource: 'ورقة عمل مناهج البحث',
@@ -236,7 +239,10 @@ export const arabic = {
         'pe-m3': 'كتابة الأوامر في العمل',
       },
       lessons: {
-        'pe-l1': emptyLesson('ما هندسة الأوامر؟'),
+        'pe-l1': emptyLesson('ما هندسة الأوامر؟', {
+          quiz: knowledgeCheck,
+          exercise: emptyExercise('أعد صياغة طلب غامض'),
+        }),
         'pe-l2': emptyLesson('لماذا يهمّ اختيار الكلمات؟', { quiz: knowledgeCheck }),
         'pe-l3': emptyLesson('مكوّنات الأمر القوي', {
           resource: 'ورقة عمل بنية الأمر',
