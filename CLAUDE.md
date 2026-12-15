@@ -140,7 +140,7 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   starts with "View site". /account holds the student's details.
   The course page's one main button and the lesson's "Next: …" button come
   from src/lib/lessonTools.js (lessonForward, stepAfterLesson). Admin
-  sidebar: Home, Courses, Students (+ Certificates tab), Messages,
+  sidebar: Home, Courses (+ Groups tab), Students (+ Certificates tab), Messages,
   Settings (/admin/settings/plans|site|admins|payments), plus /admin/help.
   Home quick actions use /admin/courses?new=course|lesson and
   /admin/students?task=access. Course editor steps: ?step=1|2|3.
@@ -219,7 +219,23 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   without welcome answers starts a course; PlanBar on the course map and
   Account; EnsurePlans). Today's goal and the once-a-day goal celebration
   (Celebration kind 'goal') come from the plan.
-- Styles for parts 5, 6, 8, 9, 10 and 11 live in src/styles/*.css, imported at the top
+- Groups (upgrade part 12, update 013): course_groups (course, name +
+  name_ar, starts_on = a Sunday, join_mode open | code, status open |
+  closed), group_invite_codes (admins only; made by admin_new_group_code),
+  group_milestones (week, title + title_ar, optional module: reached when
+  every lesson of it is done), group_members (unique user + course,
+  hidden_from_board). Students write nothing directly: join_group (an open
+  group, or any group by its code), move_group (only to a later group;
+  progress is per student so nothing is lost), leave_group,
+  set_board_visibility. my_groups() / my_course_group() give the week, days
+  left and milestones; group_board() (members and admins only) gives first
+  name + initial, steps this Kuwait week and a shared rank, never ids or
+  emails; admin_group_progress() is the admin view. Pages: /groups (My
+  groups + invite code) and /courses/:slug/group; GroupStrip on the course
+  map, the group slot in My learning's This week; admin Courses > Groups tab
+  (/admin/courses/groups, /admin/courses/groups/:id). src/lib/groups.js,
+  src/components/groups/GroupParts.jsx.
+- Styles for parts 5, 6, 8, 9, 10, 11 and 12 live in src/styles/*.css, imported at the top
   of src/index.css.
 - Pending updates: node scripts/build-pending.mjs writes
   supabase/updates/run-all-pending.sql (edit its PENDING list once run).

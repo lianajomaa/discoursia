@@ -8,7 +8,8 @@
  *   the exact step left (enrollments.last_step), the only solid button
  * 3 This week: study plan (part 11: the current course's plan and where it
  *   stands), streak with the week's days and streak freezes, weekly goal in
- *   steps; the group milestone slot (part 12) shows nothing until groups exist
+ *   steps; the group milestone (part 12: each group's milestone this week and
+ *   the days left, or one quiet line to /groups)
  * 4 My courses + learning path (and the plan strip)   5 A suggested next course
  * 6 Achievements and certificates: four numbers, badges, certificates
  *   (then a quiet link to Your details on /account)
@@ -36,11 +37,13 @@ import {
   Check,
   CircleCheck,
   Clock,
+  Flag,
   Flame,
   GraduationCap,
   Layers,
   Lock,
   Snowflake,
+  Users,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
@@ -51,6 +54,8 @@ import { lessonUrl, resumeStepFor } from '../lib/lessonTools'
 import { daysList, goalCelebrated, kuwaitToday, markGoalCelebrated, statusWords, useStudyPlans, weekday } from '../lib/studyPlan'
 import { EnsurePlans, PlanStatus } from '../components/plan/PlanParts'
 import PlanSetup from '../components/plan/PlanSetup'
+import { MilestoneNow } from '../components/groups/GroupParts'
+import { groupName, useMyGroups } from '../lib/groups'
 import Celebration from '../components/learn/Celebration'
 import NextCourse from '../components/academy/NextCourse'
 import CountUp from '../components/academy/CountUp'
@@ -864,11 +869,48 @@ function StudyPlanCard({ stats, plan, course }) {
 }
 
 /**
- * The group's milestone for this week. Groups arrive with part 12; until a
- * student is in a group this shows nothing at all (no empty box).
+ * The group's milestone for this week (part 12): each group the student is
+ * in, with this week's milestone and the days left, linking to its group
+ * page. Not in a group: one quiet line to /groups (open groups, invite
+ * code). Nothing at all before update 013 is run.
  */
-function GroupMilestone() {
-  return null
+function GroupMilestone({ userId }) {
+  const groups = useMyGroups(userId)
+  const { getCourseById } = useCatalog()
+  const { t, lang } = useT()
+  if (groups.status !== 'ready') return null
+  const list = groups.groups.map((g) => ({ g, course: getCourseById(g.course_id) })).filter((x) => x.course)
+  if (list.length === 0) {
+    return (
+      <p className="gr-slot-none">
+        <Users size={15} aria-hidden="true" />
+        <span>{t('groups.slot.none')}</span>
+        <Link to="/groups" className="pt-head-link">
+          {t('groups.slot.noneLink')} <span className="arw" aria-hidden="true">&rarr;</span>
+        </Link>
+      </p>
+    )
+  }
+  return (
+    <ul className="gr-slot" aria-label={t('groups.slot.label')}>
+      {list.map(({ g, course }) => (
+        <li key={g.id}>
+          <Link to={`/courses/${course.slug}/group`} className="gr-strip">
+            <Flag size={17} aria-hidden="true" className="gr-strip-ic" />
+            <span className="gr-strip-main">
+              <span className="gr-strip-k">
+                {t('groups.slot.k')} · {groupName(g, lang)} · {course.title}
+              </span>
+              <MilestoneNow group={g} compact />
+            </span>
+            <span className="gr-strip-go">
+              {t('groups.strip.open')} <span className="arw" aria-hidden="true">&rarr;</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 function ThisWeek({ stats, userId, plan, course }) {
@@ -883,7 +925,7 @@ function ThisWeek({ stats, userId, plan, course }) {
         <StreakCard stats={stats} />
         <GoalCard stats={stats} userId={userId} />
       </div>
-      <GroupMilestone />
+      <GroupMilestone userId={userId} />
     </section>
   )
 }

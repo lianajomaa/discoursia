@@ -9,6 +9,7 @@
  *   ?new=course  opens "Add a course", then goes to the new course's step 1
  *   ?new=lesson  asks which course the lesson is for, then goes to that
  *                course's step 2 with the "add a lesson" box ready
+ * Part 12: two tabs, Courses | Groups (src/pages/admin/Groups.jsx).
  */
 
 import { useState } from 'react'
@@ -19,6 +20,7 @@ import { uniqueSlug } from '../../lib/adminCourse'
 import { useCatalog } from '../../context/CatalogContext'
 import { useT } from '../../i18n/index.jsx'
 import { AdminPage, Card, Empty, MoveButtons, Query, Select, TextInput, useAdmin, useSave } from '../../components/admin/AdminUI'
+import { CoursesTabs } from './Groups'
 
 async function loadCourses() {
   const [courses, lessons] = await Promise.all([
@@ -247,6 +249,7 @@ function Courses() {
         ) : null
       }
     >
+      <CoursesTabs />
       <Query query={query} label={t('ac.list.loading')}>
         {(list) => (
           <>

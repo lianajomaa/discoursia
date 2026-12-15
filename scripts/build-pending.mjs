@@ -24,6 +24,7 @@ const PENDING = [
   '010-journey.sql',
   '011-student-help.sql',
   '012-study-plan.sql',
+  '013-groups.sql',
 ]
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'updates')
@@ -51,6 +52,7 @@ const out = `-- ================================================================
 --   010 journey: enrollments.last_step, so Continue reopens the exact step
 --   011 student help: messages between students and the team, replies inside the platform
 --   012 study plan: plans per course, today's goal, streak freezes and badges (worked out in the database)
+--   013 groups: course groups with weekly milestones, invite codes and a weekly board (first name + initial only)
 -- The last result is one row: every column should be true.
 -- =====================================================================
 
@@ -131,7 +133,23 @@ select
     and not has_table_privilege('authenticated', 'public.study_plans', 'UPDATE')
     and not has_table_privilege('authenticated', 'public.study_plans', 'DELETE')
     and not has_table_privilege('anon', 'public.study_plans', 'SELECT')
-    as study_plan_ready;
+    as study_plan_ready,
+  (select count(*) from pg_tables where schemaname = 'public' and rowsecurity
+    and tablename in ('course_groups', 'group_milestones', 'group_members', 'group_invite_codes')) = 4
+    and exists (select 1 from pg_proc where proname = 'group_board')
+    and exists (select 1 from pg_proc where proname = 'join_group')
+    and has_function_privilege('authenticated', 'public.group_board(uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.group_board(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'public.group_board_on(uuid, uuid, date)', 'execute')
+    and not has_function_privilege('authenticated', 'public.group_summary(uuid, uuid, date)', 'execute')
+    and not has_table_privilege('authenticated', 'public.group_members', 'INSERT')
+    and not has_table_privilege('authenticated', 'public.group_members', 'UPDATE')
+    and not has_table_privilege('authenticated', 'public.group_invite_codes', 'INSERT')
+    and not has_table_privilege('authenticated', 'public.group_invite_codes', 'UPDATE')
+    and not has_table_privilege('anon', 'public.course_groups', 'SELECT')
+    and not exists (select 1 from pg_policies where schemaname = 'public'
+                    and tablename = 'group_invite_codes' and policyname not like 'admin%')
+    as groups_ready;
 `
 writeFileSync(join(dir, 'run-all-pending.sql'), out)
 console.log('Wrote run-all-pending.sql')

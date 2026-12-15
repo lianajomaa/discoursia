@@ -9,6 +9,9 @@
  * Part 11: the study plan sits at the top of the map: "On track", "Ahead"
  * or "N steps behind", the days and finish date, and quiet buttons to
  * change it, add it to a calendar or restart it (PlanBar).
+ * Part 12: under it, the student's group strip (this week's milestone and
+ * the days left, linking to the group page), or one quiet line to the
+ * group page to join a group (GroupStrip).
  */
 
 import { Link } from 'react-router-dom'
@@ -16,6 +19,7 @@ import { Award, Check, CheckCircle2, ClipboardCheck, Lock, PenLine, PlayCircle }
 import { useProgress } from '../../context/ProgressContext'
 import { finalParts, lessonParts, lessonUrl, resumeTarget } from '../../lib/lessonTools'
 import { PlanBar } from '../plan/PlanParts'
+import { GroupStrip } from '../groups/GroupParts'
 import { useT } from '../../i18n/index.jsx'
 
 function Node({ state, icon: Icon }) {
@@ -51,6 +55,7 @@ function CourseMap({ course }) {
   return (
     <div className="cm" id="course-map">
       <PlanBar course={course} />
+      <GroupStrip course={course} />
       {course.modules.map((module, moduleIndex) => {
         const doneCount = module.lessons.filter((l) => isLessonComplete(course.slug, l.id)).length
         const moduleDone = module.lessons.length > 0 && doneCount === module.lessons.length

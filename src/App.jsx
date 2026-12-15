@@ -21,6 +21,8 @@ import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
 import WelcomeQuiz from './pages/WelcomeQuiz'
 import Help from './pages/Help'
+import GroupPage from './pages/GroupPage'
+import Groups from './pages/Groups'
 
 import RequireAuth from './components/auth/RequireAuth'
 import SignIn from './pages/auth/SignIn'
@@ -45,6 +47,8 @@ import VerifyPage from './pages/VerifyPage'
 import Account from './pages/Account'
 import SettingsHub from './pages/admin/SettingsHub'
 import AdminHelp from './pages/admin/AdminHelp'
+import AdminGroups from './pages/admin/Groups'
+import GroupEdit from './pages/admin/GroupEdit'
 import Certificates from './pages/admin/Certificates'
 import CatalogGate from './components/CatalogGate'
 import LearnLayout from './components/learn/LearnLayout'
@@ -96,6 +100,9 @@ function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/account" element={<Account />} />
             <Route path="/certificate/:slug" element={<CertificatePage />} />
+            {/* study groups with weekly milestones (part 12) */}
+            <Route path="/groups" element={<Groups />} />
+            <Route path="/courses/:slug/group" element={<GroupPage />} />
           </Route>
         </Route>
 
@@ -107,6 +114,9 @@ function App() {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminHome />} />
             <Route path="courses" element={<AdminCourses />} />
+            {/* groups: a tab of Courses (part 12) */}
+            <Route path="courses/groups" element={<AdminGroups />} />
+            <Route path="courses/groups/:groupId" element={<GroupEdit />} />
             <Route path="courses/:courseId" element={<CourseEdit />} />
             <Route path="courses/:courseId/lessons/:lessonId" element={<LessonEdit />} />
             <Route path="courses/:courseId/assessment" element={<AssessmentEdit />} />

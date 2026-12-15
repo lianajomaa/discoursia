@@ -1,0 +1,159 @@
+/* =====================================================================
+   GROUPS WITH WEEKLY MILESTONES (platform upgrade part 12)
+   gr-   the student's group page, My groups, the course map strip and
+         My learning's group slot.   gra-  the admin group page.
+   White and paper only (no navy here). Calm colours, no alarm red.
+   ===================================================================== */
+
+/* ---------- the strip: a real link card (course map, My learning, My groups) ---------- */
+.gr-strip {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 14px;
+  margin-bottom: 22px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); color: var(--text);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s;
+}
+.gr-strip::before {
+  content: ""; position: absolute; inset-block-start: -1px; inset-inline: -1px; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: var(--start-edge); transition: transform 0.35s var(--ease);
+}
+.gr-strip:hover, .gr-strip:focus-visible { transform: translateY(-2px); border-color: #CBD2E1; box-shadow: 0 14px 30px -20px rgba(35, 41, 66, 0.45); }
+.gr-strip:hover::before, .gr-strip:focus-visible::before { transform: scaleX(1); }
+.gr-strip-ic { color: var(--accent); flex: none; }
+.gr-strip-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.gr-strip-main > strong { color: var(--navy-deep); font-weight: 600; }
+.gr-strip-main > span:not(.gr-now):not(.gr-strip-k) { font-size: 14px; color: var(--muted); }
+.gr-strip-k { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); overflow-wrap: anywhere; }
+.gr-strip-go { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.gr-strip > .arw, .gr-strip-go .arw {
+  width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); display: inline-grid; place-items: center;
+  font-size: 14px; color: var(--accent); transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+.gr-strip:hover .arw, .gr-strip:focus-visible .arw { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (max-width: 560px) {
+  .gr-strip { grid-template-columns: auto minmax(0, 1fr); }
+  .gr-strip-go { grid-column: 2; }
+  .gr-strip > .arw { grid-column: 3; grid-row: 1; }
+}
+
+/* ---------- this week's milestone ---------- */
+.gr-now { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.gr-now.is-compact { margin-top: 0; gap: 2px; }
+.gr-now-k { font-size: 13px; font-weight: 600; color: var(--accent); }
+.gr-now-of { color: var(--muted); font-weight: 500; }
+.gr-now-title { font-family: var(--display); font-size: 1.25rem; line-height: 1.3; color: var(--navy-deep); overflow-wrap: anywhere; }
+.gr-now.is-compact .gr-now-title { font-size: 1.05rem; }
+.gr-now-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13.5px; color: var(--muted); }
+.gr-reached { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-weight: 600; }
+
+/* ---------- the page ---------- */
+.gr-page .gr-wrap { max-width: 980px; display: flex; flex-direction: column; gap: 18px; }
+.gr-panel { position: relative; min-width: 0; padding: clamp(18px, 3vw, 26px); background: var(--surface); border: 1px solid var(--line); }
+.gr-panel > p { color: var(--text); }
+.gr-mine::before { content: ""; position: absolute; inset-block: -1px; inset-inline-start: -1px; width: 3px; background: var(--accent); }
+.gr-k { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.gr-mine h2 { margin-top: 6px; font-size: clamp(1.5rem, 3vw, 2rem); color: var(--navy-deep); overflow-wrap: anywhere; }
+.gr-sub { margin-top: 4px; font-size: 14px; color: var(--muted) !important; }
+.gr-main { margin-top: 18px; }
+.gr-h2 { font-size: clamp(1.2rem, 2vw, 1.45rem); color: var(--navy-deep); }
+.gr-note { margin-top: 6px; font-size: 14px; color: var(--muted) !important; }
+.gr-empty { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.gr-cols { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 860px) { .gr-cols { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } }
+.gr-state { display: flex; align-items: center; gap: 12px; padding: 30px 0; color: var(--muted); }
+.gr-msg { padding: 12px 14px; background: var(--ok-soft); color: var(--ok); font-size: 14px; font-weight: 500; }
+.gr-msg.is-error { background: var(--warn-soft); color: var(--warn); }
+.gr-back { display: flex; flex-wrap: wrap; gap: 10px 24px; padding-top: 4px; }
+.gr-alone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+
+/* ---------- milestones ---------- */
+.gr-ms { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; }
+.gr-ms-item { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding-bottom: 16px; }
+.gr-ms-item:not(:last-child)::before {
+  content: ""; position: absolute; inset-inline-start: 14px; inset-block: 30px 0; width: 2px; background: var(--line);
+}
+.gr-ms-node {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 600;
+  border: 2px solid var(--line); background: var(--surface); color: var(--muted);
+}
+.gr-ms-item.is-now .gr-ms-node { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 4px var(--tint); }
+.gr-ms-item.is-reached .gr-ms-node { border-color: var(--ok); background: var(--ok); color: #fff; }
+.gr-ms-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-top: 4px; }
+.gr-ms-k { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; color: var(--muted); }
+.gr-ms-title { font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
+.gr-ms-item.is-now .gr-ms-title { font-weight: 600; color: var(--navy-deep); }
+.gr-tag { padding: 1px 8px; font-size: 11.5px; font-weight: 600; background: var(--tint); color: var(--accent); border-radius: 999px; }
+
+/* ---------- the board ---------- */
+.gr-board { margin-top: 14px; }
+.gr-board-week { font-size: 13px; color: var(--muted); }
+.gr-board-list { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.gr-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.gr-row.is-me { background: var(--tint); padding-inline: 10px; margin-inline: -10px; }
+.gr-row.is-hidden .gr-who strong { color: var(--muted); }
+.gr-rank {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600;
+  background: var(--paper); color: var(--navy-deep); border: 1px solid var(--line);
+}
+.gr-who { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gr-who strong { font-weight: 600; color: var(--navy-deep); overflow-wrap: anywhere; }
+.gr-word { font-size: 12.5px; color: var(--muted); }
+.gr-steps { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.gr-steps strong { font-family: var(--display); font-size: 1.2rem; color: var(--navy-deep); font-weight: 500; }
+.gr-hide { margin-top: 16px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.gr-hide input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.gr-hide span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--text); }
+.gr-hide small { font-size: 12.5px; color: var(--muted); }
+.gr-hide-ic { color: var(--muted); margin-top: 3px; flex: none; }
+
+/* ---------- groups to join or move to ---------- */
+.gr-cards { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.gr-card {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px;
+  padding: 16px 18px; border: 1px solid var(--line); background: var(--paper);
+}
+.gr-card-main { flex: 1 1 260px; min-width: 0; }
+.gr-card h3 { font-size: 1.15rem; color: var(--navy-deep); overflow-wrap: anywhere; }
+.gr-card-meta { margin-top: 4px; font-size: 13.5px; color: var(--muted) !important; }
+.gr-card-ms { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; color: var(--text); }
+.gr-card-ms span { font-weight: 600; color: var(--accent); }
+.gr-card-more { color: var(--muted); }
+
+/* ---------- invite code ---------- */
+.gr-code { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+.gr-code label { font-size: 14px; font-weight: 500; color: var(--text); }
+.gr-code-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.gr-code input {
+  flex: 1 1 180px; min-width: 0; min-height: 42px; padding: 8px 12px; font-size: 16px; letter-spacing: 0.12em;
+  border: 1px solid var(--line); background: var(--surface); color: var(--navy-deep);
+}
+.gr-code input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gr-code small { font-size: 12.5px; color: var(--muted); }
+.gr-code .gr-msg { margin-top: 4px; }
+.gr-change .gr-code { margin-top: 20px; }
+.gr-leave { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.gr-textbtn { font-size: 13.5px; font-weight: 500; color: var(--muted); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.gr-textbtn:hover { color: var(--navy-deep); }
+.gr-panel .sp-confirm { margin-top: 12px; }
+
+/* ---------- My learning: This week ---------- */
+.gr-slot { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.gr-slot .gr-strip { margin-bottom: 0; }
+.gr-slot-none { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; color: var(--muted); }
+.gr-slot-none svg { color: var(--accent); }
+.gr-links { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.gr-links .gr-strip { margin-bottom: 0; }
+
+/* ---------- admin ---------- */
+.gra-code { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.gra-code-v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: clamp(1.4rem, 4vw, 1.9rem); letter-spacing: 0.14em; color: var(--navy-deep); padding: 8px 14px; background: var(--paper); border: 1px dashed var(--line); }
+.gra-code .btn svg { display: inline; vertical-align: -2px; }
+.gra-course { font-size: 14px; color: var(--muted); }
+.gra-course strong { color: var(--text); }
+.gra-ms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.gra-ms-row { display: flex; flex-direction: column; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.gra-ms-row:first-child { padding-top: 0; }
+.gra-ms-week { font-weight: 600; color: var(--navy-deep); }
+.gra-ms-week span { font-weight: 400; color: var(--muted); }
+.gra-email { font-size: 13px; }
+.gra-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-weight: 600; }
+.gra-status { margin-bottom: 14px; font-size: 14px; color: var(--muted); }
+.gra-status strong { color: var(--text); }

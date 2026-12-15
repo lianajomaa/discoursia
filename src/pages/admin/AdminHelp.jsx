@@ -20,6 +20,7 @@ const JOBS = [
   { id: 'admins', to: '/admin/settings/admins' },
   { id: 'arabic', to: '/admin/courses' },
   { id: 'certificates', to: '/admin/students/certificates' },
+  { id: 'groups', to: '/admin/courses/groups' },
 ]
 
 function AdminHelp() {
