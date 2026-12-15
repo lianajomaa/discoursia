@@ -235,8 +235,8 @@ export default {
   'site.courses.access.compare': 'Compare all packages',
 
   /* ---------- course page (/courses/:slug) ---------- */
-  'site.course.videoMin': 'Video — {count} min',
-  'site.course.videoMin_other': 'Video — {count} min',
+  'site.course.videoMin': 'Lesson — {count} min',
+  'site.course.videoMin_other': 'Lesson — {count} min',
   'site.course.knowledgeCheck': 'Knowledge Check',
   'site.course.worksheet': 'Worksheet',
   'site.course.exercise': 'Practical Exercise',
@@ -267,8 +267,10 @@ export default {
   'site.course.final.notPassed': '(not yet passed)',
   'site.course.final.retake': 'Retake Final Assessment',
   'site.course.final.start': 'Start Final Assessment',
-  'site.course.resources.title': 'Course Resources',
-  'site.course.resources.lead': 'Downloadable materials to use alongside the lessons.',
+  'site.course.resources.title': 'Files included',
+  'site.course.resources.lead': 'Workbooks, checklists, templates and worksheets to download and use alongside the lessons.',
+  'site.course.files.inLesson': 'Lesson {n}',
+  'site.course.files.wholeCourse': 'Whole course',
   'site.course.viewCertificate': 'View Certificate',
   'site.course.buy.title': 'Get full access to this course',
   'site.course.buy.text': 'Every lesson, worksheet, quiz and the Certificate of Completion — from 3 KWD. Start free first if you would rather see the course before you decide.',

@@ -391,6 +391,11 @@ alter table public.lesson_content
   add column if not exists intro_ar      text  not null default '' check (char_length(intro_ar) <= 20000),
   add column if not exists objectives_ar jsonb not null default '[]' check (jsonb_typeof(objectives_ar) = 'array'),
   add column if not exists takeaways_ar  jsonb not null default '[]' check (jsonb_typeof(takeaways_ar) = 'array');
+-- The written lesson (update 008): shown under the video, or as the main
+-- content while a lesson has no video.
+alter table public.lesson_content
+  add column if not exists body    text not null default '' check (char_length(body) <= 20000),
+  add column if not exists body_ar text not null default '' check (char_length(body_ar) <= 20000);
 alter table public.resources
   add column if not exists title_ar text not null default '' check (char_length(title_ar) <= 200);
 alter table public.quizzes

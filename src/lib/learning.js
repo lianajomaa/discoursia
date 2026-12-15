@@ -61,7 +61,7 @@ export function errorKey(error, fallback = 'learn.err.load') {
   return isNetworkError(error) ? 'learn.err.network' : fallback
 }
 
-/** Lesson video, intro, objectives and takeaways. */
+/** Lesson video, intro, objectives, the written lesson (body) and takeaways. */
 export function useLessonContent(lessonDbId) {
   const { lang } = useT()
   return useLoader(lessonDbId ? `${lessonDbId}:${lang}` : null, async () => {
@@ -78,6 +78,8 @@ export function useLessonContent(lessonDbId) {
       data: {
         videoUrl: data.video_url || '',
         intro: data.intro || '',
+        // the written lesson (update 008); missing before it has run
+        body: data.body || '',
         objectives: data.objectives || [],
         takeaways: data.takeaways || [],
       },

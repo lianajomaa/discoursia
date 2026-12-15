@@ -243,6 +243,10 @@ export default {
   'ac.content.videoProblem': 'The video link should start with https:// — copy it again from the address bar of the video page.',
   'ac.content.intro': 'Introduction text',
   'ac.content.introHint': 'Line breaks are kept as you type them.',
+  'ac.ls.written': 'Written lesson',
+  'ac.ls.writtenHelp': 'The full lesson students read under the video. When there is no video yet, this is the main content.',
+  'ac.content.body': 'Lesson text',
+  'ac.content.bodyHint': 'Start a line with "## " for a heading, "- " for a bullet point and "> " for a highlighted example box. Leave an empty line between paragraphs.',
   'ac.content.objectives': 'What students will be able to do',
   'ac.content.takeaways': 'Main points to remember',
 

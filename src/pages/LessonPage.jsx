@@ -19,11 +19,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, FileText } from 'lucide-react'
+import { ArrowLeft, Check, FileText, PlayCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
-import { getLesson, getLessonNeighbours } from '../lib/courseHelpers'
+import { getLesson, getLessonNeighbours, videoEmbedUrl } from '../lib/courseHelpers'
 import { useExercise, useLessonContent } from '../lib/learning'
 import { exerciseIsEmpty, lessonForward, lessonParts, recordLessonView, stepLabel } from '../lib/lessonTools'
 import LockedCourse from '../components/academy/LockedCourse'
@@ -31,6 +31,7 @@ import ResourceLink from '../components/academy/ResourceLink'
 import LearnBar from '../components/learn/LearnBar'
 import CourseContent from '../components/learn/CourseContent'
 import VideoStage from '../components/learn/VideoStage'
+import LessonText from '../components/learn/LessonText'
 import KnowledgeCheck from '../components/learn/KnowledgeCheck'
 import NotesPanel from '../components/learn/NotesPanel'
 import Celebration from '../components/learn/Celebration'
@@ -90,7 +91,7 @@ function Tabs({ tabs, active, onChange }) {
 
 function Overview({ lesson }) {
   const { t } = useT()
-  const empty = !lesson.objectives.length && !lesson.intro && !lesson.takeaways.length
+  const empty = !lesson.objectives.length && !lesson.intro && !lesson.body && !lesson.takeaways.length
   if (empty) {
     return (
       <div className="pt-empty">
@@ -98,8 +99,10 @@ function Overview({ lesson }) {
       </div>
     )
   }
+  // Introduction, what you will learn, the written lesson, key takeaways
   return (
     <div className="lov">
+      {lesson.intro ? <p className="lov-intro">{lesson.intro}</p> : null}
       {lesson.objectives.length ? (
         <section className="lov-goals">
           <h2>{t('learn.overview.goals')}</h2>
@@ -113,7 +116,12 @@ function Overview({ lesson }) {
           </ol>
         </section>
       ) : null}
-      {lesson.intro ? <p className="lov-intro">{lesson.intro}</p> : null}
+      {lesson.body ? (
+        <section className="lov-body" aria-labelledby="lesson-written">
+          <h2 id="lesson-written">{t('learn.overview.written')}</h2>
+          <LessonText text={lesson.body} />
+        </section>
+      ) : null}
       {lesson.takeaways.length ? (
         <section className="lov-take">
           <h2>{t('learn.overview.takeaways')}</h2>
@@ -259,6 +267,8 @@ function LessonPage() {
   const complete = isLessonComplete(course.slug, lesson.id)
   const locked = content.status === 'locked'
   const moduleIndex = course.modules.findIndex((m) => m.id === lesson.moduleId)
+  // No video yet: the written lesson is the main content, not an empty video box.
+  const noVideo = opened && !videoEmbedUrl(lesson.videoUrl)
 
   const includes = []
   if (parts.check) includes.push(t('learn.lesson.includeCheck'))
@@ -300,7 +310,9 @@ function LessonPage() {
       <LearnBar course={course} />
       <div className="lp">
         <main className="lp-main" id="lesson-main">
-          <VideoStage key={lesson.id} lesson={lesson} locked={locked} loading={content.status === 'loading'} />
+          {noVideo ? null : (
+            <VideoStage key={lesson.id} lesson={lesson} locked={locked} loading={content.status === 'loading'} />
+          )}
 
           <div className="lp-head">
             <p className="lp-module">{t('learn.lesson.module', { n: moduleIndex + 1, title: lesson.moduleTitle })}</p>
@@ -323,6 +335,12 @@ function LessonPage() {
                 </button>
               ) : null}
             </p>
+            {noVideo ? (
+              <p className="lp-novideo">
+                <PlayCircle size={15} aria-hidden="true" />
+                {lesson.body ? t('learn.video.soonWritten') : t('learn.video.soon')}
+              </p>
+            ) : null}
           </div>
 
           {progress.status === 'error' ? (

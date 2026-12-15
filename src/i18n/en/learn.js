@@ -62,6 +62,7 @@ export default {
   'learn.video.playWith': 'Play video · {duration}',
   'learn.video.loading': 'Loading the lesson…',
   'learn.video.soon': 'Video coming soon',
+  'learn.video.soonWritten': 'Video coming soon. The full lesson is written below.',
   'learn.video.about_one': 'About {count} minute',
   'learn.video.about_other': 'About {count} minutes',
 
@@ -136,14 +137,15 @@ export default {
   'learn.celebrate.back': 'Back to My learning',
 
   // LessonPage
-  'learn.tab.overview': 'Overview',
+  'learn.tab.overview': 'Lesson',
   'learn.tab.notes': 'My notes',
   'learn.tab.check': 'Knowledge check',
   'learn.tab.exercise': 'Exercise',
   'learn.tab.resources': 'Resources',
   'learn.tabs.label': 'Lesson sections',
-  'learn.overview.empty': 'The written part of this lesson is on its way. Start with the video.',
-  'learn.overview.goals': 'In this lesson',
+  'learn.overview.empty': 'The written part of this lesson is on its way.',
+  'learn.overview.written': 'The lesson',
+  'learn.overview.goals': 'What you will learn',
   'learn.overview.takeaways': 'Key takeaways',
   'learn.exTab.kicker': 'Exercise',
   'learn.exTab.submitted': 'You submitted your response on {date}. Open it to compare with the model answer.',

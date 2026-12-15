@@ -51,7 +51,7 @@ async function loadLesson(courseId, lessonId) {
 /* ---------------- the form behind the Save bar ---------------- */
 
 const LESSON_FIELDS = ['title', 'title_ar', 'duration_minutes', 'module_id']
-const CONTENT_FIELDS = ['video_url', 'intro', 'objectives', 'takeaways', 'intro_ar', 'objectives_ar', 'takeaways_ar']
+const CONTENT_FIELDS = ['video_url', 'intro', 'objectives', 'takeaways', 'intro_ar', 'objectives_ar', 'takeaways_ar', 'body', 'body_ar']
 const EXERCISE_FIELDS = ['ex_title', 'ex_title_ar', 'scenario', 'scenario_ar', 'task', 'task_ar']
 const SOLUTION_FIELDS = ['model_answer', 'model_answer_ar', 'key_considerations', 'key_considerations_ar']
 
@@ -74,6 +74,8 @@ function startForm(data, lesson) {
   const arL = hasAr(lesson)
   const content = data.content
   const arC = hasAr(content, 'intro_ar', hasAr(data.course))
+  // the written lesson arrives with update 008; before that there is no field
+  const withBody = hasAr(content, 'body')
   return {
     title: lesson.title,
     ...(arL ? { title_ar: lesson.title_ar || '' } : {}),
@@ -90,6 +92,7 @@ function startForm(data, lesson) {
           takeaways_ar: listToLines(content?.takeaways_ar),
         }
       : {}),
+    ...(withBody ? { body: content.body || '', body_ar: content.body_ar || '' } : {}),
     ...exerciseForm(data.exercise, data.solution),
   }
 }
@@ -203,6 +206,7 @@ function LessonBody({ data, setData, lesson }) {
                     takeaways_ar: linesToList(f.takeaways_ar),
                   }
                 : {}),
+              ...(has(f, 'body') ? { body: f.body.trim(), body_ar: f.body_ar.trim() } : {}),
             })
             .select('*')
             .single()
@@ -464,6 +468,12 @@ function LessonBody({ data, setData, lesson }) {
           <BilingualField {...bi('takeaways')} kind="list" label={t('ac.content.takeaways')} rows={4} />
         </div>
       </Card>
+
+      {has(form, 'body') ? (
+        <Card id="written-lesson" title={t('ac.ls.written')} lead={t('ac.ls.writtenHelp')}>
+          <BilingualField {...bi('body')} kind="textarea" label={t('ac.content.body')} optional rows={16} maxLength={20000} hint={t('ac.content.bodyHint')} />
+        </Card>
+      ) : null}
 
       <QuizSection
         id="knowledge-check"

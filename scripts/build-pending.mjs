@@ -19,6 +19,7 @@ const PENDING = [
   '005-arabic.sql',
   '006-arabic-content.sql',
   '007-contact-form.sql',
+  '008-course-content.sql',
 ]
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'updates')
@@ -38,6 +39,9 @@ const out = `-- ================================================================
 --   005 Arabic: profiles.language, Arabic columns, Arabic in functions
 --   006 Arabic course content (first draft; fills empty fields only)
 --   007 contact form (honeypot, sending limits) and the new contact email
+--   008 course content: the written lesson field, and a first draft of every
+--       lesson, knowledge check, exercise and final assessment (fills empty
+--       fields only, never replaces what is already written)
 -- The last result is one row: every column should be true.
 -- =====================================================================
 
@@ -57,7 +61,27 @@ select
     and not has_column_privilege('authenticated', 'public.profiles', 'role', 'UPDATE') as language_ready,
   (select count(*) from public.courses where title_ar <> '') > 0 as arabic_content_ready,
   exists (select 1 from pg_proc where proname = 'send_contact_message')
-    and not has_any_column_privilege('anon', 'public.contact_messages', 'INSERT') as contact_form_ready;
+    and not has_any_column_privilege('anon', 'public.contact_messages', 'INSERT') as contact_form_ready,
+  not exists (
+    select 1 from public.lessons l
+      join public.courses c on c.id = l.course_id
+      left join public.lesson_content lc on lc.lesson_id = l.id
+     where c.slug in ('academic-research-writing', 'prompt-engineering')
+       and (lc.lesson_id is null or lc.body = '' or lc.body_ar = '' or lc.intro = '')
+  )
+  and not exists (
+    select 1 from public.quizzes qz
+      join public.courses c on c.id = qz.course_id
+     where c.slug in ('academic-research-writing', 'prompt-engineering')
+       and (select count(*) from public.quiz_questions x where x.quiz_id = qz.id) < 4
+  )
+  and not exists (
+    select 1 from public.exercises e
+      join public.lessons l on l.id = e.lesson_id
+      join public.courses c on c.id = l.course_id
+     where c.slug in ('academic-research-writing', 'prompt-engineering')
+       and (e.scenario = '' or e.task = '')
+  ) as content_ready;
 `
 writeFileSync(join(dir, 'run-all-pending.sql'), out)
 console.log('Wrote run-all-pending.sql')

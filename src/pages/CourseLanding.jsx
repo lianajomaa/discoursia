@@ -286,6 +286,13 @@ function CourseLanding() {
   // counted as the course was always counted: every knowledge check and exercise, written yet or not
   const checks = getLessons(course).filter((l) => lessonParts(l).check).length
   const final = finalParts(course)
+  // every download: the course files first, then each lesson's worksheet
+  const files = [
+    ...course.resources.map((resource) => ({ resource, lesson: null })),
+    ...getLessons(course)
+      .map((lesson, i) => ({ resource: lesson.resource, lesson: { id: lesson.id, number: i + 1 } }))
+      .filter((file) => file.resource),
+  ]
 
   const info = [
     { icon: GraduationCap, label: t('site.course.info.level'), value: course.level },
@@ -392,30 +399,9 @@ function CourseLanding() {
       </section>
 
       {/* ============================================================
-       * WHAT YOU'LL LEARN
-       * ============================================================ */}
-      <section className="border-b border-slate-100 bg-slate-50 px-8 py-16 md:px-12 md:py-20">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="font-serif text-3xl font-medium tracking-tight text-navy md:text-4xl">
-            {t('site.course.learn.title')}
-          </h2>
-          <p className="mt-3 text-sm text-navy/70 md:text-base">
-            {t('site.course.learn.lead')}
-          </p>
-
-          <ul className="mt-8 grid gap-x-10 gap-y-3 md:grid-cols-2">
-            {course.outcomes.map((outcome) => (
-              <li key={outcome} className="flex gap-3 text-sm leading-relaxed text-navy/80">
-                <Check size={16} className="mt-0.5 flex-shrink-0 text-navy" aria-hidden="true" />
-                {outcome}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ============================================================
-       * COURSE STRUCTURE
+       * COURSE STRUCTURE — high on the page, right after the main button:
+       * every module and lesson with its tags, the final assessment and
+       * the certificate.
        * ============================================================ */}
       <section className="border-b border-slate-100 bg-white px-8 py-16 md:px-12 md:py-20">
         <div className="mx-auto max-w-5xl">
@@ -434,7 +420,7 @@ function CourseLanding() {
                 index={index}
                 slug={course.slug}
                 isLessonComplete={isLessonComplete}
-                defaultOpen={index === 0}
+                defaultOpen
               />
             ))}
           </div>
@@ -472,13 +458,30 @@ function CourseLanding() {
               )}
             </div>
           )}
+
+          {/* CERTIFICATE */}
+          {course.hasCertificate && (
+            <div className="mt-4 flex max-w-3xl items-start gap-4 rounded-xl border border-slate-200 p-6 md:p-7">
+              <Award size={22} className="mt-0.5 flex-shrink-0 text-navy" aria-hidden="true" />
+              <div>
+                <span className="text-[11px] tracking-[0.18em] text-navy/60">{t('site.course.info.certificate')}</span>
+                <h3 className="mt-1.5 text-lg font-medium text-navy">{course.certificate.title}</h3>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-navy/80">{course.certificate.description}</p>
+                {certificate ? (
+                  <Link to={`/certificate/${course.slug}`} className="link-btn mt-3 inline-block text-sm">
+                    {t('journey.cert.view')}
+                  </Link>
+                ) : null}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
       {/* ============================================================
-       * COURSE RESOURCES
+       * FILES INCLUDED — the course downloads and every lesson worksheet
        * ============================================================ */}
-      {course.resources.length > 0 && (
+      {files.length > 0 && (
         <section className="border-b border-slate-100 bg-slate-50 px-8 py-16 md:px-12 md:py-20">
           <div className="mx-auto max-w-5xl">
             <h2 className="font-serif text-3xl font-medium tracking-tight text-navy md:text-4xl">
@@ -489,7 +492,7 @@ function CourseLanding() {
             </p>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {course.resources.map((resource) => {
+              {files.map(({ resource, lesson }) => {
                 return (
                   <div
                     key={resource.id}
@@ -500,6 +503,17 @@ function CourseLanding() {
                       <h3 className="mt-3 text-sm font-medium leading-snug text-navy">
                         {resource.title}
                       </h3>
+                      <p className="mt-1 text-[12px] text-navy/55">
+                        {lesson ? (
+                          <Link to={`/courses/${course.slug}/lessons/${lesson.id}`} className="hover:underline">
+                            {t('site.course.files.inLesson', { n: lesson.number })}
+                          </Link>
+                        ) : (
+                          t('site.course.files.wholeCourse')
+                        )}
+                        {' · '}
+                        {resource.type}
+                      </p>
                     </div>
 
                     {/* No file uploaded yet shows "Coming soon", never a fake link. */}
@@ -516,6 +530,29 @@ function CourseLanding() {
           </div>
         </section>
       )}
+
+      {/* ============================================================
+       * WHAT YOU'LL LEARN
+       * ============================================================ */}
+      <section className="border-b border-slate-100 bg-white px-8 py-16 md:px-12 md:py-20">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="font-serif text-3xl font-medium tracking-tight text-navy md:text-4xl">
+            {t('site.course.learn.title')}
+          </h2>
+          <p className="mt-3 text-sm text-navy/70 md:text-base">
+            {t('site.course.learn.lead')}
+          </p>
+
+          <ul className="mt-8 grid gap-x-10 gap-y-3 md:grid-cols-2">
+            {course.outcomes.map((outcome) => (
+              <li key={outcome} className="flex gap-3 text-sm leading-relaxed text-navy/80">
+                <Check size={16} className="mt-0.5 flex-shrink-0 text-navy" aria-hidden="true" />
+                {outcome}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       {/* ============================================================
        * CERTIFICATE

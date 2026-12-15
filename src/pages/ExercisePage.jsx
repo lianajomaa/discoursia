@@ -20,6 +20,7 @@ import CourseContent from '../components/learn/CourseContent'
 import NotFoundPanel from '../components/learn/NotFoundPanel'
 import LoadError from '../components/learn/LoadError'
 import Celebration from '../components/learn/Celebration'
+import LessonText from '../components/learn/LessonText'
 import ComingSoon from '../components/learn/ComingSoon'
 import { useT } from '../i18n/index.jsx'
 
@@ -127,11 +128,11 @@ function ExercisePage() {
               <section className="ex-brief">
                 <div className="ex-block">
                   <h2>{t('learn.ex.situation')}</h2>
-                  <p>{brief.data.scenario || t('learn.ex.situationMissing')}</p>
+                  {brief.data.scenario ? <LessonText text={brief.data.scenario} /> : <p>{t('learn.ex.situationMissing')}</p>}
                 </div>
                 <div className="ex-block">
                   <h2>{t('learn.ex.task')}</h2>
-                  <p>{brief.data.task || t('learn.ex.taskMissing')}</p>
+                  {brief.data.task ? <LessonText text={brief.data.task} /> : <p>{t('learn.ex.taskMissing')}</p>}
                 </div>
               </section>
 
@@ -174,7 +175,7 @@ function ExercisePage() {
                     <p className="notes-msg">{t('learn.ex.loadingModel')}</p>
                   ) : modelAnswer || considerations.length ? (
                     <>
-                      {modelAnswer ? <div className="ex-model">{modelAnswer}</div> : null}
+                      {modelAnswer ? <div className="ex-model"><LessonText text={modelAnswer} /></div> : null}
                       {considerations.length ? (
                         <div className="lov-take">
                           <h3>{t('learn.ex.considerations')}</h3>

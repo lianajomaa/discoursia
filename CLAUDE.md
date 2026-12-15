@@ -148,6 +148,15 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   whole site). Direct inserts into contact_messages are closed. Topics are
   codes general | organisations | account (topicLabel in src/lib/admin.js).
   /contact?topic=organisations preselects the topic.
+- Course content (first draft): content/courses/<arw|pe>/lessons.mjs,
+  assessments.mjs, resources.mjs. `npm run build-content` writes update 008
+  (lesson_content.body/body_ar = the written lesson; fills EMPTY fields only)
+  and docs/content-review.md (for Jana). `npm run build-resources` makes the
+  PDFs in content/resources/ (puppeteer-core + local Chrome); the owner runs
+  `npm run upload-resources` (asks for admin email/password, saves nothing).
+  Written-lesson format (LessonText.jsx): "## " heading, "- " bullet,
+  "> " highlighted box, blank line = new paragraph. No video = no video box,
+  the written lesson is the main content.
 - Styles for parts 5 and 6 live in src/styles/*.css, imported at the top of
   src/index.css.
 - Pending updates: node scripts/build-pending.mjs writes
@@ -159,7 +168,8 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
 - Payment provider (MyFatoorah or Tap); until then access is given by hand.
 - Own email service (SMTP) for confirmation and password emails.
 - Terms and Privacy are placeholder drafts (English and Arabic).
-- Arabic draft to review (docs/arabic-review.md); most lesson content empty.
+- Arabic draft to review (docs/arabic-review.md) and the full course content
+  draft to review (docs/content-review.md). No lesson videos yet.
 - No link preview image for WhatsApp or LinkedIn.
 
 ## Working style
