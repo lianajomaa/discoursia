@@ -23,6 +23,7 @@ const PENDING = [
   '009-visitor-preview.sql',
   '010-journey.sql',
   '011-student-help.sql',
+  '012-study-plan.sql',
 ]
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'updates')
@@ -49,6 +50,7 @@ const out = `-- ================================================================
 --       preview-only answer checks that save nothing, study goal and days
 --   010 journey: enrollments.last_step, so Continue reopens the exact step
 --   011 student help: messages between students and the team, replies inside the platform
+--   012 study plan: plans per course, today's goal, streak freezes and badges (worked out in the database)
 -- The last result is one row: every column should be true.
 -- =====================================================================
 
@@ -116,7 +118,20 @@ select
     and not has_function_privilege('anon', 'public.send_support_message(text, text, uuid, uuid)', 'execute')
     and not exists (select 1 from information_schema.columns where table_schema = 'public'
                     and table_name = 'support_messages' and column_name in ('admin_id', 'author_id'))
-    as student_help_ready;
+    as student_help_ready,
+  exists (select 1 from pg_tables where schemaname = 'public' and tablename = 'study_plans' and rowsecurity)
+    and exists (select 1 from pg_proc where proname = 'set_study_plan')
+    and exists (select 1 from pg_proc where proname = 'learning_streak')
+    and has_function_privilege('authenticated', 'public.my_study_plans()', 'execute')
+    and not has_function_privilege('authenticated', 'public.learning_streak(uuid, date)', 'execute')
+    and not has_function_privilege('authenticated', 'public.study_plan_status(uuid, uuid, date)', 'execute')
+    and not has_function_privilege('authenticated', 'public.done_steps(uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.set_study_plan(uuid, integer[], integer)', 'execute')
+    and not has_table_privilege('authenticated', 'public.study_plans', 'INSERT')
+    and not has_table_privilege('authenticated', 'public.study_plans', 'UPDATE')
+    and not has_table_privilege('authenticated', 'public.study_plans', 'DELETE')
+    and not has_table_privilege('anon', 'public.study_plans', 'SELECT')
+    as study_plan_ready;
 `
 writeFileSync(join(dir, 'run-all-pending.sql'), out)
 console.log('Wrote run-all-pending.sql')

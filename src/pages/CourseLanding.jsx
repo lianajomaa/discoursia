@@ -38,6 +38,8 @@ import HowItWorks from '../components/academy/HowItWorks'
 import Instructor from '../components/academy/Instructor'
 import { CourseFaq, CourseIncluded } from '../components/academy/CourseVisitor'
 import CourseMap from '../components/academy/CourseMap'
+import PlanSetup from '../components/plan/PlanSetup'
+import { useStudyPlans } from '../lib/studyPlan'
 import { useT } from '../i18n/index.jsx'
 
 /* Small labels for what a lesson contains: every part it has, written yet or not. */
@@ -202,7 +204,9 @@ function MainButton({ course, action, onDark = false }) {
   const navigate = useNavigate()
   const { t } = useT()
   const { subscription, unlockedSlugs, unlockCourse, enroll } = useProgress()
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
+  const plans = useStudyPlans(user?.id)
+  const [planning, setPlanning] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const solid = onDark ? 'btn btn--light' : 'btn btn--solid'
@@ -227,8 +231,17 @@ function MainButton({ course, action, onDark = false }) {
         return
       }
       const first = getLessons(course)[0]
+      // the course is open: its study plan first (part 11), then the first lesson
+      if (plans.status === 'ready' && !plans.get(course.id)) {
+        if (!profile?.study_days) {
+          setPlanning(true)
+          return
+        }
+        plans.start(course.id).catch(() => null)
+      }
       if (first) navigate(`/courses/${course.slug}/lessons/${first.id}`)
     }
+    const firstUrl = getLessons(course)[0] ? `/courses/${course.slug}/lessons/${getLessons(course)[0].id}` : `/courses/${course.slug}`
     return (
       <div className="lf-main">
         <button type="button" className={solid} onClick={unlock} disabled={busy}>
@@ -244,13 +257,24 @@ function MainButton({ course, action, onDark = false }) {
             {error}
           </p>
         ) : null}
+        {planning ? <PlanSetup course={course} mode="start" onDone={() => navigate(firstUrl)} onClose={() => setPlanning(false)} /> : null}
       </div>
     )
   }
 
-  // starting or continuing counts as enrolling (as before)
-  const onClick = () => {
+  // starting or continuing counts as enrolling (as before). Starting a
+  // course also starts its study plan (part 11): from the welcome answers,
+  // or, without them, ONE screen asks for the days and steps first.
+  const starting = user && ['start', 'free'].includes(action.kind) && plans.status === 'ready' && !plans.get(course.id)
+  const onClick = (event) => {
     if (user && ['start', 'continue', 'free'].includes(action.kind)) enroll(course.slug)
+    if (!starting) return
+    if (profile?.study_days) {
+      plans.start(course.id).catch(() => null)
+      return
+    }
+    event.preventDefault()
+    setPlanning(true)
   }
 
   return (
@@ -260,6 +284,7 @@ function MainButton({ course, action, onDark = false }) {
         <span className="arw" aria-hidden="true">&rarr;</span>
       </Link>
       {action.hint ? <p className="lf-hint">{action.hint}</p> : null}
+      {planning ? <PlanSetup course={course} mode="start" onDone={() => navigate(action.to)} onClose={() => setPlanning(false)} /> : null}
     </div>
   )
 }

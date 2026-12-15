@@ -6,12 +6,16 @@
  * the Final assessment and the Certificate. Every row is a real link to the
  * place it names (a knowledge check opens its lesson on the Check step).
  * The one Continue button is the page's main button, just above the map.
+ * Part 11: the study plan sits at the top of the map: "On track", "Ahead"
+ * or "N steps behind", the days and finish date, and quiet buttons to
+ * change it, add it to a calendar or restart it (PlanBar).
  */
 
 import { Link } from 'react-router-dom'
 import { Award, Check, CheckCircle2, ClipboardCheck, Lock, PenLine, PlayCircle } from 'lucide-react'
 import { useProgress } from '../../context/ProgressContext'
 import { finalParts, lessonParts, lessonUrl, resumeTarget } from '../../lib/lessonTools'
+import { PlanBar } from '../plan/PlanParts'
 import { useT } from '../../i18n/index.jsx'
 
 function Node({ state, icon: Icon }) {
@@ -46,6 +50,7 @@ function CourseMap({ course }) {
 
   return (
     <div className="cm" id="course-map">
+      <PlanBar course={course} />
       {course.modules.map((module, moduleIndex) => {
         const doneCount = module.lessons.filter((l) => isLessonComplete(course.slug, l.id)).length
         const moduleDone = module.lessons.length > 0 && doneCount === module.lessons.length

@@ -9,17 +9,22 @@
  *     what it held, the streak, and what comes next.
  * Part 10: a student whose plan cannot open the rest of the course (the
  * free lesson after sign-up) also gets a quiet "See plans" link.
+ * Part 11: when the step just finished meets today's goal of the study
+ * plan, the lesson and module screens say so (and that counts as the
+ * day's celebration); kind 'goal' is the short goal-met screen My
+ * learning shows once a day. Both read the plan from the database.
  */
 
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, Check, Layers, X } from 'lucide-react'
+import { Award, Check, Layers, Target, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useCatalog } from '../../context/CatalogContext'
 import { useProgress } from '../../context/ProgressContext'
 import { getLessons, questionCount } from '../../lib/courseHelpers'
 import { stepLabel, suggestCourse } from '../../lib/lessonTools'
 import { useLearningStats } from '../../lib/portal'
+import { markGoalCelebrated, useStudyPlans } from '../../lib/studyPlan'
 import { useT } from '../../i18n/index.jsx'
 
 /** The streak, once the database has counted today's work (signed in only). */
@@ -29,11 +34,13 @@ function useStreak() {
   return user && stats.data ? stats.data.streak_days ?? 0 : null
 }
 
-function Celebration({ course, onClose, kind = 'course', lesson = null, module = null, next = null }) {
+function Celebration({ course, onClose, kind = 'course', lesson = null, module = null, next = null, plan: givenPlan = null }) {
   const progress = useProgress()
   const { getQuizScore, getExercise, getAssessment, getCertificate, canUnlock } = progress
-  const { profile } = useAuth()
+  const { user, profile } = useAuth()
   const { courses } = useCatalog()
+  const plans = useStudyPlans(user?.id)
+  const reloadPlans = plans.reload
   const { t } = useT()
   const headingRef = useRef(null)
   const closeRef = useRef(onClose)
@@ -41,6 +48,17 @@ function Celebration({ course, onClose, kind = 'course', lesson = null, module =
     closeRef.current = onClose
   })
   const streak = useStreak()
+  // the plan after the step just finished (part 11)
+  const ended = kind === 'lesson' || kind === 'module'
+  useEffect(() => {
+    if (ended) reloadPlans()
+  }, [ended, reloadPlans])
+  const plan = givenPlan || plans.get(course.id)
+  const goalMet = Boolean(plan?.today_met)
+  useEffect(() => {
+    // the goal screen itself is marked when it is closed (My learning)
+    if (user && goalMet && kind !== 'goal') markGoalCelebrated(user.id)
+  }, [user, goalMet, kind])
 
   useEffect(() => {
     headingRef.current?.focus()
@@ -56,6 +74,47 @@ function Celebration({ course, onClose, kind = 'course', lesson = null, module =
   }, [])
 
   const streakFact = streak ? { id: 'streak', value: streak, label: t('flow.end.streak', { count: streak }) } : null
+  const goalFact = goalMet ? { id: 'goal', value: `${plan.today_done}/${plan.today_goal}`, label: t('plan.goal.fact') } : null
+
+  /* ---------- today's goal is met (part 11): short, one button ---------- */
+  if (kind === 'goal') {
+    const done = plan?.today_done || 0
+    return (
+      <div className="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebrate-title">
+        <div className="celebrate-card fl-end is-goal">
+          <button type="button" className="celebrate-x" onClick={onClose} aria-label={t('common.close')}>
+            <X size={18} />
+          </button>
+          <span className="celebrate-badge" aria-hidden="true">
+            <svg viewBox="0 0 120 120" className="celebrate-ring">
+              <circle cx="60" cy="60" r="54" />
+            </svg>
+            <Target size={34} />
+          </span>
+          <p className="pt-k">{t('plan.goal.k')}</p>
+          <h2 id="celebrate-title" ref={headingRef} tabIndex={-1}>
+            {t('plan.goal.title')}
+          </h2>
+          <p className="celebrate-course">{course.title}</p>
+          <p className="sp-goal-text">{t('plan.goal.text', { count: done })}</p>
+          {streakFact ? (
+            <ul className="celebrate-facts sp-goal-facts">
+              <li>
+                <strong>{streakFact.value}</strong>
+                <span>{streakFact.label}</span>
+              </li>
+            </ul>
+          ) : null}
+          <div className="celebrate-actions">
+            <button type="button" className="btn btn--solid" onClick={onClose}>
+              {t('plan.goal.keep')}
+              <span className="arw">&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   /* ---------- a lesson or a module is finished ---------- */
   if (kind === 'lesson' || kind === 'module') {
@@ -72,6 +131,7 @@ function Celebration({ course, onClose, kind = 'course', lesson = null, module =
       score ? { id: 'score', value: `${score.percentage}%`, label: t('flow.end.check') } : null,
       kind === 'module' && checksPassed ? { id: 'checks', value: `${checksPassed}/${checks.length}`, label: t('learn.celebrate.checks') } : null,
       exercisesDone ? { id: 'exercises', value: `${exercisesDone}/${exercises.length}`, label: t('learn.celebrate.exercises') } : null,
+      goalFact,
       streakFact,
     ].filter(Boolean)
     const Icon = kind === 'module' ? Layers : Check

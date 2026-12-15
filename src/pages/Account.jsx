@@ -9,8 +9,10 @@
  *   it is kept in this browser only).
  * 3 Your plan (#plan, "My plan" in the account menu): name and end date,
  *   with a link to Packages.
- * 4 Study plan (#study): days a week and goal (profiles.study_days and
- *   study_goal, from the welcome quiz; part 11 builds real plans on it).
+ * 4 Study plan (#study): each course's plan (part 11: status, days, finish
+ *   date; change, add to calendar, restart my plan), then the days a week
+ *   and goal for new courses (profiles.study_days and study_goal, from the
+ *   welcome quiz).
  * 5 Certificates (#certificates, "Certificates" in the account menu): each
  *   one links to its certificate page.
  * 6 Sign-in: change password (by email link) and sign out.
@@ -27,6 +29,8 @@ import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
 import { useProgress } from '../context/ProgressContext'
 import { saveProfile } from '../lib/portal'
+import { useStudyPlans } from '../lib/studyPlan'
+import { PlanBar } from '../components/plan/PlanParts'
 import PageHead from '../components/academy/PageHead'
 import { ChoiceCards, Field, Notice } from '../components/auth/AuthParts'
 import { useT } from '../i18n/index.jsx'
@@ -198,10 +202,13 @@ function PlanPanel() {
   )
 }
 
-/** Study plan: how many days a week, and the goal (from the welcome quiz). */
+/** Study plan: each course's plan (part 11), then days a week and goal for new courses (from the welcome quiz). */
 function StudyPanel() {
   const { user, profile, refreshProfile } = useAuth()
+  const { courses } = useCatalog()
+  const plans = useStudyPlans(user?.id)
   const { t } = useT()
+  const planned = courses.filter((course) => plans.get(course.id))
   const [status, setStatus] = useState('') // '' | 'saving' | 'saved' | 'error'
 
   async function choose(field, value) {
@@ -230,6 +237,16 @@ function StudyPanel() {
     <section className="acct-card" id="study" aria-labelledby="acct-study">
       <h2 id="acct-study">{t('flow.acct.study')}</h2>
       <p className="sub">{t('flow.acct.studyText')}</p>
+      {plans.status === 'ready' ? (
+        <div className="sp-acct">
+          <h3>{t('plan.acct.h')}</h3>
+          <p className="sub">{planned.length ? t('plan.acct.text') : t('plan.acct.none')}</p>
+          {planned.map((course) => (
+            <PlanBar key={course.id} course={course} showCourse />
+          ))}
+          <h3>{t('plan.acct.defaults')}</h3>
+        </div>
+      ) : null}
       <div className="auth-form">
         <ChoiceCards
           label={t('visitor.wq.days.q')}

@@ -56,7 +56,8 @@ union all select 'lesson_notes',         count(*) from public.lesson_notes
 union all select 'lesson_views',         count(*) from public.lesson_views
 union all select 'knowledge_answers',    count(*) from public.knowledge_answers
 union all select 'support_threads',      count(*) from public.support_threads
-union all select 'support_messages',     count(*) from public.support_messages;
+union all select 'support_messages',     count(*) from public.support_messages
+union all select 'study_plans',          count(*) from public.study_plans;
 
 -- 6. SUMMARY (this is the result the SQL Editor shows when you run the
 --    whole file). Every row should say PASS.
@@ -68,13 +69,13 @@ from (
   from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
   where ns.nspname = 'public' and c.relkind = 'r'
   union all
-  select 2, 'All 27 tables exist',
-         count(*) = 27, count(*) || ' tables'
+  select 2, 'All 28 tables exist',
+         count(*) = 28, count(*) || ' tables'
   from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
   where ns.nspname = 'public' and c.relkind = 'r'
   union all
-  select 3, 'All 65 policies are in place',
-         count(*) = 65, count(*) || ' policies'
+  select 3, 'All 67 policies are in place',
+         count(*) = 67, count(*) || ' policies'
   from pg_policies where schemaname = 'public'
   union all
   select 4, 'Storage buckets exist',

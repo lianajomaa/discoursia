@@ -1,7 +1,9 @@
 /**
  * STUDENT PORTAL DATA
  * my_learning_stats() works out the student's numbers, streak, week and
- * achievements in the database, from their own records only.
+ * achievements in the database, from their own records only. Part 11: the
+ * streak counts streak freezes, and the 3, 7, 14 and 30-day badges join the
+ * achievements (supabase/updates/012-study-plan.sql).
  */
 
 import { useCallback, useEffect, useState } from 'react'
@@ -71,7 +73,11 @@ export function hasActivity(stats) {
 export const ACHIEVEMENTS = {
   first_lesson: { titleKey: 'portal.ach.first_lesson.title', hintKey: 'portal.ach.first_lesson.hint' },
   first_check: { titleKey: 'portal.ach.first_check.title', hintKey: 'portal.ach.first_check.hint' },
+  streak_3: { titleKey: 'portal.ach.streak_3.title', hintKey: 'portal.ach.streak_3.hint' },
   streak_5: { titleKey: 'portal.ach.streak_5.title', hintKey: 'portal.ach.streak_5.hint' },
+  streak_7: { titleKey: 'portal.ach.streak_7.title', hintKey: 'portal.ach.streak_7.hint' },
+  streak_14: { titleKey: 'portal.ach.streak_14.title', hintKey: 'portal.ach.streak_14.hint' },
+  streak_30: { titleKey: 'portal.ach.streak_30.title', hintKey: 'portal.ach.streak_30.hint' },
   module_complete: { titleKey: 'portal.ach.module_complete.title', hintKey: 'portal.ach.module_complete.hint' },
   course_complete: { titleKey: 'portal.ach.course_complete.title', hintKey: 'portal.ach.course_complete.hint' },
   first_certificate: { titleKey: 'portal.ach.first_certificate.title', hintKey: 'portal.ach.first_certificate.hint' },

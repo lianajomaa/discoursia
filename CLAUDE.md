@@ -203,7 +203,23 @@ Full plan in docs/backend-plan.md (five phases, one at a time).
   (?tab=website); counts apart in the sidebar and "Needs your attention"
   (src/lib/inbox.js). "See plans" also on the lesson-complete screen and My
   learning when the plan cannot open the course.
-- Styles for parts 5, 6, 8, 9 and 10 live in src/styles/*.css, imported at the top
+- Study plan (upgrade part 11): study_plans (user + course: study_days 0-6,
+  steps_per_session, starts_on), written only by set_study_plan,
+  start_study_plan (from profiles.study_days: 2 = Sun+Wed, 3 = Sun+Tue+Thu,
+  5 = Sun-Thu) and restart_study_plan; my_study_plans() gives each plan's
+  status (on_track | ahead | behind | finished, steps, finish_on, today's
+  goal). Streak, freezes (one per week the weekly goal, now in steps, is
+  met; max two; used on a missed day) and the 3/7/14/30-day badges are
+  worked out on read by learning_streak() inside my_learning_stats(); no
+  reward table exists and the working functions (done_steps,
+  course_step_total, study_plan_status, learning_streak) have no grants.
+  Rules at the top of supabase/updates/012-study-plan.sql. Front end:
+  src/lib/studyPlan.js (useStudyPlans store), src/lib/calendar.js (.ics),
+  src/components/plan/ (PlanSetup = the one set-up screen when a student
+  without welcome answers starts a course; PlanBar on the course map and
+  Account; EnsurePlans). Today's goal and the once-a-day goal celebration
+  (Celebration kind 'goal') come from the plan.
+- Styles for parts 5, 6, 8, 9, 10 and 11 live in src/styles/*.css, imported at the top
   of src/index.css.
 - Pending updates: node scripts/build-pending.mjs writes
   supabase/updates/run-all-pending.sql (edit its PENDING list once run).
